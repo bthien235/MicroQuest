@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:microquest/routes/app_router.dart';
-import 'package:microquest/screens/main_screen.dart';
 
 void main() {
   runApp(
@@ -12,7 +11,9 @@ void main() {
     ),
   );
 }
-
+// void main() {
+//   runApp(const MyApp());
+// }
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -26,7 +27,7 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.blue,
         useMaterial3: true,
       ),
-      home: const MainScreen(),
+      initialRoute: '/',
       onGenerateRoute: AppRouter.generateRoute,
     );
   }
