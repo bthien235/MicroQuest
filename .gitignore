@@ -117,3 +117,29 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+
+# Firebase - Sensitive Configuration Files
+lib/firebase_options.dart
+firebase_options.dart
+**/android/**/google-services.json
+**/ios/**/GoogleService-Info.plist
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# API Keys and Secrets
+**/secrets/
+**/keys/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local configuration
+local.properties
+
+# Sensitive files
+*.jks
+*.keystore
