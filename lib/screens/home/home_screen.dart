@@ -1,70 +1,691 @@
 import 'package:flutter/material.dart';
-import 'package:microquest/widgets/lesson_card.dart';
+import 'package:microquest/routes/app_router.dart';
 
-class HomeScreen extends StatelessWidget {
+
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // Sample data for lessons
-    final List<Map<String, dynamic>> lessons = [
-      {
-        'title': 'Giới thiệu về Flutter',
-        'description': 'Các khái niệm cơ bản và cài đặt môi trường.',
-        'icon': Icons.school,
-        'iconColor': Colors.blue,
-        'isCompleted': true,
-        'isLocked': false,
-      },
-      {
-        'title': 'Widgets trong Flutter',
-        'description': 'Tìm hiểu về StatelessWidget và StatefulWidget.',
-        'icon': Icons.widgets,
-        'iconColor': Colors.orange,
-        'isCompleted': false,
-        'isLocked': false,
-      },
-      {
-        'title': 'Bố cục (Layouts)',
-        'description': 'Học cách sử dụng Row, Column, và Stack.',
-        'icon': Icons.layers,
-        'iconColor': Colors.purple,
-        'isCompleted': false,
-        'isLocked': true,
-      },
-      {
-        'title': 'Quản lý Trạng thái',
-        'description': 'Giới thiệu về Provider và BLoC.',
-        'icon': Icons.sync_alt,
-        'iconColor': Colors.green,
-        'isCompleted': false,
-        'isLocked': true,
-      },
-    ];
+  State<HomeScreen> createState() => _HomeScreenState();
+}
 
-    return Scaffold(
-      backgroundColor: const Color(0xFF121212), // Dark background color
-      appBar: AppBar(
-        title: const Text('Bài học của bạn'),
-        backgroundColor: const Color(0xFF1A1A1A),
-        elevation: 0,
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
+  final List<bool> streakDays = [true, true, true, false, false, false, false];
+  final List<String> dayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+  
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  // Function to get streak fire color based on days
+  Color _getStreakColor(int completedDays) {
+    if (completedDays == 0) return Colors.grey;
+    if (completedDays <= 2) return Colors.orange;
+    if (completedDays <= 4) return Colors.deepOrange;
+    return Colors.red;
+  }
+
+  int get _completedDays => streakDays.where((day) => day).length;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFF0A1628),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.home, color: Colors.white, size: 28),
+                        SizedBox(width: 12),
+                        Text(
+                          'Trang chủ',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E2749),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.star, color: Colors.amber, size: 18),
+                          SizedBox(width: 4),
+                          Text(
+                            '1,240 XP',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Greeting
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Xin chào!',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () {
+                        Navigator.pushNamed(context, AppRouter.quest);
+                      },
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.purple.shade600,
+                              Colors.purple.shade400,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.purple.withOpacity(0.4),
+                              blurRadius: 8,
+                              spreadRadius: 0,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.stars_rounded,
+                              color: Colors.white,
+                              size: 18,
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'Nhiệm vụ',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Streak Section với icon lửa hiển thị số ngày
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.grey.shade800,
+                      width: 1,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              // Stack để overlay số ngày lên icon lửa
+                              Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Gradient Fire Icon
+                                  ShaderMask(
+                                    shaderCallback: (bounds) => LinearGradient(
+                                      colors: [
+                                        _getStreakColor(_completedDays),
+                                        Colors.yellow.shade700,
+                                      ],
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                    ).createShader(bounds),
+                                    child: const Icon(
+                                      Icons.local_fire_department,
+                                      size: 40,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  // Số ngày streak
+                                  Positioned(
+                                    bottom: 2,
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withOpacity(0.7),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Text(
+                                        '$_completedDays',
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(width: 12),
+                              const Text(
+                                'Chuỗi tuần',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            'Mục tiêu: 5 ngày',
+                            style: TextStyle(
+                              color: Colors.grey.shade400,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: List.generate(7, (index) {
+                          return Column(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  gradient: streakDays[index]
+                                      ? LinearGradient(
+                                          colors: [
+                                            Colors.green.shade400,
+                                            Colors.green.shade700,
+                                          ],
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        )
+                                      : null,
+                                  color: streakDays[index] ? null : const Color(0xFF2D3748),
+                                  shape: BoxShape.circle,
+                                  boxShadow: streakDays[index]
+                                      ? [
+                                          BoxShadow(
+                                            color: Colors.green.withOpacity(0.4),
+                                            blurRadius: 8,
+                                            spreadRadius: 2,
+                                          ),
+                                        ]
+                                      : null,
+                                ),
+                                child: streakDays[index]
+                                    ? const Icon(
+                                        Icons.check,
+                                        color: Colors.white,
+                                        size: 20,
+                                      )
+                                    : null,
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                dayLabels[index],
+                                style: TextStyle(
+                                  color: streakDays[index]
+                                      ? Colors.white
+                                      : Colors.grey.shade600,
+                                  fontSize: 12,
+                                  fontWeight: streakDays[index] 
+                                      ? FontWeight.w600 
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                            ],
+                          );
+                        }),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Current Lesson Card
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.grey.shade800,
+                      width: 1,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Chủ đề: Từ vựng cơ bản',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Row(
+                        children: [
+                          Icon(Icons.book, color: Colors.white70, size: 16),
+                          SizedBox(width: 6),
+                          Text(
+                            'Bài 3 • 14/20',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: const LinearProgressIndicator(
+                          value: 0.7,
+                          minHeight: 8,
+                          backgroundColor: Color(0xFF2D3748),
+                          valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.pushNamed(context, AppRouter.learningModes);
+                              },
+                              icon: const Icon(Icons.play_arrow, size: 20),
+                              label: const Text(
+                                'Tiếp tục',
+                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1E2749),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: IconButton(
+                              onPressed: () {},
+                              icon: const Icon(Icons.change_circle_outlined, color: Colors.white),
+                              padding: const EdgeInsets.all(12),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+              // Learning Path Section
+              const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: Text(
+                  'Bộ lộ trình',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Modern TabBar với gradient và icon
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  height: 50,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(25),
+                    border: Border.all(
+                      color: Colors.grey.shade800,
+                      width: 1,
+                    ),
+                  ),
+                  child: TabBar(
+                    controller: _tabController,
+                    indicator: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.blue.shade600,
+                          Colors.blue.shade400,
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.blue.withOpacity(0.4),
+                          blurRadius: 12,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    dividerColor: Colors.transparent,
+                    labelColor: Colors.white,
+                    unselectedLabelColor: Colors.grey.shade500,
+                    labelStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    unselectedLabelStyle: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.normal,
+                    ),
+                    tabs: const [
+                      Tab(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.check_circle, size: 16),
+                            SizedBox(width: 6),
+                            Text('Đã học'),
+                          ],
+                        ),
+                      ),
+                      Tab(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.play_circle, size: 16),
+                            SizedBox(width: 6),
+                            Text('Đang học'),
+                          ],
+                        ),
+                      ),
+                      Tab(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.map, size: 16),
+                            SizedBox(width: 6),
+                            Text('Lộ trình'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 12),
+
+              // Scrollable Lesson Cards
+              SizedBox(
+                height: 280,
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  children: [
+                    _buildLessonCard(
+                      title: 'Bài 1: Chào hỏi',
+                      subtitle: 'Hoàn thành • 100%',
+                      progress: 1.0,
+                      isLocked: false,
+                      isCompleted: true,
+                    ),
+                    _buildLessonCard(
+                      title: 'Bài 2: Giới thiệu bản thân',
+                      subtitle: 'Hoàn thành • 100%',
+                      progress: 1.0,
+                      isLocked: false,
+                      isCompleted: true,
+                    ),
+                    _buildLessonCard(
+                      title: 'Bài 3: Đồ vật',
+                      subtitle: 'Tiến độ • 70%',
+                      progress: 0.7,
+                      isLocked: false,
+                      isCompleted: false,
+                    ),
+                    _buildLessonCard(
+                      title: 'Bài 4: Cụm từ cơ bản',
+                      subtitle: 'Khóa • Yêu cầu: Bài 3',
+                      progress: 0.0,
+                      isLocked: true,
+                      isCompleted: false,
+                    ),
+                    _buildLessonCard(
+                      title: 'Bài 5: Số đếm',
+                      subtitle: 'Khóa • Yêu cầu: Bài 4',
+                      progress: 0.0,
+                      isLocked: true,
+                      isCompleted: false,
+                    ),
+                    _buildLessonCard(
+                      title: 'Bài 6: Màu sắc',
+                      subtitle: 'Khóa • Yêu cầu: Bài 5',
+                      progress: 0.0,
+                      isLocked: true,
+                      isCompleted: false,
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Unlock Banner
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.green.withOpacity(0.2),
+                        Colors.green.withOpacity(0.1),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: Colors.green,
+                      width: 1,
+                    ),
+                  ),
+                  child: const Row(
+                    children: [
+                      Icon(Icons.emoji_events, color: Colors.green, size: 20),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Hoàn thành Bài 3 để mở khóa Bài 4',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
       ),
-      body: ListView.builder(
-        itemCount: lessons.length,
-        itemBuilder: (context, index) {
-          final lesson = lessons[index];
-          return LessonCard(
-            title: lesson['title'],
-            description: lesson['description'],
-            icon: lesson['icon'],
-            iconColor: lesson['iconColor'],
-            isCompleted: lesson['isCompleted'],
-            isLocked: lesson['isLocked'],
-            onTap: () {
-              // Handle lesson tap
-            },
-          );
-        },
+    );
+  }
+
+  Widget _buildLessonCard({
+    required String title,
+    required String subtitle,
+    required double progress,
+    required bool isLocked,
+    required bool isCompleted,
+  }) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.3),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isCompleted 
+              ? Colors.green.withOpacity(0.5)
+              : Colors.grey.shade800,
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: isLocked
+                  ? Colors.grey.shade800
+                  : isCompleted
+                      ? Colors.green.withOpacity(0.2)
+                      : Colors.blue.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              isLocked 
+                  ? Icons.lock 
+                  : isCompleted 
+                      ? Icons.check_circle 
+                      : Icons.play_circle_outline,
+              color: isLocked 
+                  ? Colors.grey.shade600 
+                  : isCompleted 
+                      ? Colors.green 
+                      : Colors.blue,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: isLocked ? Colors.grey.shade600 : Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    color: Colors.grey.shade500,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!isLocked && !isCompleted)
+            Text(
+              '${(progress * 100).toInt()}%',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            )
+          else if (isCompleted)
+            const Icon(
+              Icons.star,
+              color: Colors.amber,
+              size: 20,
+            )
+          else
+            Icon(
+              Icons.lock,
+              color: Colors.grey.shade600,
+              size: 18,
+            ),
+        ],
       ),
     );
   }

@@ -35,8 +35,8 @@ class CustomBottomNav extends StatelessWidget {
                 index: 0,
               ),
               _buildNavItem(
-                icon: Icons.add,
-                label: 'Tạo',
+                icon: Icons.library_books_outlined,
+                label: 'Thư viện',
                 index: 1,
               ),
               _buildNavItem(

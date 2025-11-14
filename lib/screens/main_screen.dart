@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:microquest/screens/home/home_screen.dart';
 import 'package:microquest/screens/leaderboard/leaderboard_screen.dart';
-import 'package:microquest/screens/lesson/create_screen.dart';
+import 'package:microquest/screens/library/library_screen.dart';
 import 'package:microquest/screens/profile/profile_screen.dart';
 import 'package:microquest/widgets/custom_bottom_nav.dart';
 
@@ -17,7 +17,7 @@ class _MainScreenState extends State<MainScreen> {
 
   static const List<Widget> _widgetOptions = <Widget>[
     HomeScreen(),
-    CreateScreen(),
+    LibraryScreen(),
     LeaderboardScreen(),
     ProfileScreen(),
   ];

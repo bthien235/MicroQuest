@@ -1,42 +1,102 @@
 import 'package:flutter/material.dart';
 import 'package:microquest/screens/auth/login_screen.dart';
 import 'package:microquest/screens/auth/signup_screen.dart';
-import 'package:microquest/screens/home/home_screen.dart';
-import 'package:microquest/screens/leaderboard/leaderboard_screen.dart';
-import 'package:microquest/screens/lesson/create_screen.dart';
-import 'package:microquest/screens/profile/profile_screen.dart';
+import 'package:microquest/screens/main_screen.dart';
 import 'package:microquest/screens/welcome/onboarding_page.dart';
+import 'package:microquest/screens/quest/quest_screen.dart';
+import 'package:microquest/screens/learning/learning_modes_screen.dart';
+import 'package:microquest/screens/learning/flashcard_learning_screen.dart';
+import 'package:microquest/screens/library/create_studyset_screen.dart';
+import 'package:microquest/screens/library/create_class_screen.dart';
+import 'package:microquest/screens/library/class_details_screen.dart';
 
+/// Central router for the application
+/// All routes are defined here as constants and mapped to screens
 class AppRouter {
-  static const String onboardingRoute = '/';
-  static const String loginRoute = '/login';
-  static const String signupRoute = '/signup';
-  static const String homeRoute = '/home';
-  static const String createRoute = '/create';
-  static const String leaderboardRoute = '/leaderboard';
-  static const String profileRoute = '/profile';
+  // Auth & Onboarding Routes
+  static const String onboarding = '/';
+  static const String login = '/login';
+  static const String signup = '/signup';
+  
+  // Main Routes
+  static const String home = '/home';
+  
+  // Quest Routes
+  static const String quest = '/quest';
+  
+  // Learning Routes
+  static const String learningModes = '/learning-modes';
+  static const String flashcardLearning = '/flashcard-learning';
+  
+  // Library Routes
+  static const String createStudySet = '/create-studyset';
+  static const String createClass = '/create-class';
+  static const String classDetails = '/class-details';
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
-      case onboardingRoute:
+      // Auth & Onboarding
+      case onboarding:
         return MaterialPageRoute(builder: (_) => const OnboardingPage());
-      case loginRoute:
+      case login:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
-      case signupRoute:
+      case signup:
         return MaterialPageRoute(builder: (_) => const SignUpScreen());
-      case homeRoute:
-        return MaterialPageRoute(builder: (_) => const HomeScreen());
-      case createRoute:
-        return MaterialPageRoute(builder: (_) => const CreateScreen());
-      case leaderboardRoute:
-        return MaterialPageRoute(builder: (_) => const LeaderboardScreen());
-      case profileRoute:
-        return MaterialPageRoute(builder: (_) => const ProfileScreen());
+      
+      // Main
+      case home:
+        return MaterialPageRoute(builder: (_) => const MainScreen());
+      
+      // Quest
+      case quest:
+        return MaterialPageRoute(builder: (_) => const QuestScreen());
+      
+      // Learning
+      case learningModes:
+        return MaterialPageRoute(builder: (_) => const LearningModesScreen());
+      case flashcardLearning:
+        return MaterialPageRoute(builder: (_) => const FlashcardLearningScreen());
+      
+      // Library
+      case createStudySet:
+        return MaterialPageRoute(builder: (_) => const CreateStudySetScreen());
+      case createClass:
+        return MaterialPageRoute(builder: (_) => const CreateClassScreen());
+      case classDetails:
+        return MaterialPageRoute(builder: (_) => const ClassDetailsScreen());
+      
       default:
         return MaterialPageRoute(
           builder: (_) => Scaffold(
+            backgroundColor: const Color(0xFF0A1628),
             body: Center(
-              child: Text('No route defined for ${settings.name}'),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: Colors.red,
+                    size: 64,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Route not found',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'No route defined for ${settings.name}',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );

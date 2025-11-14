@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:microquest/routes/app_router.dart';
 
 class OnboardingPage extends StatelessWidget {
   const OnboardingPage({Key? key}) : super(key: key);
@@ -92,7 +93,7 @@ class OnboardingPage extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
-                      Icons.rocket_launch,
+                      Icons.school,
                       size: 45,
                       color: Colors.green,
                     ),
@@ -201,7 +202,7 @@ class OnboardingPage extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
-                    Navigator.pushNamed(context, '/login');
+                    Navigator.pushNamed(context, AppRouter.login);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
@@ -234,7 +235,7 @@ class OnboardingPage extends StatelessWidget {
                 width: double.infinity,
                 child: OutlinedButton(
                   onPressed: () {
-                    Navigator.pushNamed(context, '/signup');
+                    Navigator.pushNamed(context, AppRouter.signup);
                   },
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 14),
