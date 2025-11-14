@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:microquest/screens/auth/login_screen.dart';
 import 'package:microquest/screens/auth/signup_screen.dart';
+import 'package:microquest/screens/auth/auth_wrapper.dart';
 import 'package:microquest/screens/main_screen.dart';
 import 'package:microquest/screens/welcome/onboarding_page.dart';
 import 'package:microquest/screens/quest/quest_screen.dart';
@@ -14,7 +15,8 @@ import 'package:microquest/screens/library/class_details_screen.dart';
 /// All routes are defined here as constants and mapped to screens
 class AppRouter {
   // Auth & Onboarding Routes
-  static const String onboarding = '/';
+  static const String root = '/';
+  static const String onboarding = '/onboarding';
   static const String login = '/login';
   static const String signup = '/signup';
   
@@ -36,6 +38,8 @@ class AppRouter {
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
       // Auth & Onboarding
+      case root:
+        return MaterialPageRoute(builder: (_) => const AuthWrapper());
       case onboarding:
         return MaterialPageRoute(builder: (_) => const OnboardingPage());
       case login:

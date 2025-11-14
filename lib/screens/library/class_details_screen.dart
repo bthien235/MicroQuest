@@ -22,7 +22,6 @@ class ClassDetailsScreen extends StatefulWidget {
 class _ClassDetailsScreenState extends State<ClassDetailsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  bool _isJoined = false;
 
   @override
   void initState() {
@@ -181,53 +180,6 @@ class _ClassDetailsScreenState extends State<ClassDetailsScreen>
                           ],
                         ),
                       ],
-                    ),
-                  ),
-
-                  // Join/Leave Button
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          setState(() {
-                            _isJoined = !_isJoined;
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                _isJoined
-                                    ? 'Đã tham gia lớp học'
-                                    : 'Đã rời khỏi lớp học',
-                              ),
-                              backgroundColor:
-                                  _isJoined ? Colors.green : Colors.orange,
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor:
-                              _isJoined ? Colors.orange : Colors.green,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          elevation: 0,
-                        ),
-                        icon: Icon(
-                          _isJoined ? Icons.exit_to_app : Icons.add,
-                          color: Colors.white,
-                        ),
-                        label: Text(
-                          _isJoined ? 'Rời khỏi lớp' : 'Tham gia lớp',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
                     ),
                   ),
 
