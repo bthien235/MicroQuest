@@ -17,8 +17,13 @@ import '../library/create_studyset_screen.dart';
 
 class LearningModesScreen extends StatefulWidget {
   final LessonModel lesson;
+  final bool fromClass;
 
-  const LearningModesScreen({super.key, required this.lesson});
+  const LearningModesScreen({
+    super.key,
+    required this.lesson,
+    this.fromClass = false,
+  });
 
   @override
   State<LearningModesScreen> createState() => _LearningModesScreenState();
@@ -31,6 +36,7 @@ class _LearningModesScreenState extends State<LearningModesScreen> {
   bool _isFront = true;
   late PageController _pageController;
   bool _isOwner = false;
+  bool _isSavedLesson = false;
 
   @override
   void initState() {
@@ -55,6 +61,8 @@ class _LearningModesScreenState extends State<LearningModesScreen> {
         _isLoading = false;
         // Check if current user is the lesson creator
         _isOwner = authProvider.user?.uid == widget.lesson.creatorId;
+        // Check if lesson is in saved lessons (joined by code)
+        _isSavedLesson = lessonProvider.savedLessonIds.contains(widget.lesson.id);
       });
     }
   }
@@ -77,7 +85,7 @@ class _LearningModesScreenState extends State<LearningModesScreen> {
         final success = await lessonProvider.deleteLesson(widget.lesson.id);
         if (mounted) {
           if (success) {
-            NavigationService.pop(); // Exit screen
+            NavigationService.pop();
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(const SnackBar(content: Text('Đã xóa học phần')));
@@ -88,6 +96,31 @@ class _LearningModesScreenState extends State<LearningModesScreen> {
               ),
             );
           }
+        }
+      },
+    );
+  }
+
+  void _showLeaveConfirmation(BuildContext context) async {
+    await ConfirmationDialog.show(
+      context: context,
+      title: 'Rời khỏi học phần?',
+      message: 'Bạn có chắc chắn muốn rời khỏi học phần này không?',
+      confirmText: 'Rời khỏi',
+      cancelText: 'Hủy',
+      confirmColor: AppColors.warning,
+      icon: Icons.exit_to_app,
+      onConfirm: () {
+        final lessonProvider = Provider.of<LessonProvider>(
+          context,
+          listen: false,
+        );
+        lessonProvider.removeSavedLesson(widget.lesson.id);
+        if (mounted) {
+          NavigationService.pop();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Đã rời khỏi học phần')),
+          );
         }
       },
     );
@@ -106,65 +139,90 @@ class _LearningModesScreenState extends State<LearningModesScreen> {
               _onShare(context);
             },
           ),
-        PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert, color: AppColors.textPrimary),
-          color: AppColors.secondaryBackground,
-          onSelected: (value) {
-            if (value == 'edit') {
-              _onEdit(context);
-            } else if (value == 'delete') {
-              _showDeleteConfirmation(context);
-            }
-          },
-          itemBuilder: (BuildContext context) {
-            List<PopupMenuEntry<String>> items = [];
+        // Only show menu if owner or saved lesson (not from class)
+        if (_isOwner || (_isSavedLesson && !widget.fromClass))
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert, color: AppColors.textPrimary),
+            color: AppColors.secondaryBackground,
+            onSelected: (value) {
+              if (value == 'edit') {
+                _onEdit(context);
+              } else if (value == 'delete') {
+                _showDeleteConfirmation(context);
+              } else if (value == 'leave') {
+                _showLeaveConfirmation(context);
+              }
+            },
+            itemBuilder: (BuildContext context) {
+              List<PopupMenuEntry<String>> items = [];
 
-            // Only show Edit option if owner
-            if (_isOwner) {
-              items.add(
-                const PopupMenuItem<String>(
-                  value: 'edit',
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.edit,
-                        color: AppColors.textPrimary,
-                        size: AppDimensions.iconMedium,
-                      ),
-                      SizedBox(width: AppDimensions.paddingSmall),
-                      Text('Chỉnh sửa', style: AppTextStyles.body2),
-                    ],
+              if (_isOwner) {
+                // Owner: Edit, Delete
+                items.add(
+                  const PopupMenuItem<String>(
+                    value: 'edit',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.edit,
+                          color: AppColors.textPrimary,
+                          size: AppDimensions.iconMedium,
+                        ),
+                        SizedBox(width: AppDimensions.paddingSmall),
+                        Text('Chỉnh sửa', style: AppTextStyles.body2),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }
-
-            // Always show Delete option
-            items.add(
-              PopupMenuItem<String>(
-                value: 'delete',
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.delete,
-                      color: AppColors.error,
-                      size: AppDimensions.iconMedium,
+                );
+                items.add(
+                  PopupMenuItem<String>(
+                    value: 'delete',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.delete,
+                          color: AppColors.error,
+                          size: AppDimensions.iconMedium,
+                        ),
+                        const SizedBox(width: AppDimensions.paddingSmall),
+                        Text(
+                          'Xóa',
+                          style: AppTextStyles.body2.copyWith(
+                            color: AppColors.error,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: AppDimensions.paddingSmall),
-                    Text(
-                      'Xóa',
-                      style: AppTextStyles.body2.copyWith(
-                        color: AppColors.error,
-                      ),
+                  ),
+                );
+              } else if (_isSavedLesson && !widget.fromClass) {
+                // Saved lesson (not from class): Leave only
+                items.add(
+                  PopupMenuItem<String>(
+                    value: 'leave',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.exit_to_app,
+                          color: AppColors.warning,
+                          size: AppDimensions.iconMedium,
+                        ),
+                        const SizedBox(width: AppDimensions.paddingSmall),
+                        Text(
+                          'Rời khỏi',
+                          style: AppTextStyles.body2.copyWith(
+                            color: AppColors.warning,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            );
+                  ),
+                );
+              }
 
-            return items;
-          },
-        ),
+              return items;
+            },
+          ),
       ],
       body: _isLoading
           ? const LoadingIndicator()

@@ -50,9 +50,16 @@ class AppRouter {
 
       // ============ Learning ============
       case RouteNames.learningModes:
-        final lesson = settings.arguments as LessonModel?;
-        if (RouteGuards.validateLessonModel(lesson)) {
-          return _buildRoute(LearningModesScreen(lesson: lesson!));
+        // Support both old format (LessonModel) and new format (Map)
+        if (settings.arguments is LessonModel) {
+          final lesson = settings.arguments as LessonModel;
+          return _buildRoute(LearningModesScreen(lesson: lesson));
+        }
+        final args = settings.arguments as Map<String, dynamic>?;
+        if (args != null && args['lesson'] is LessonModel) {
+          final lesson = args['lesson'] as LessonModel;
+          final fromClass = args['fromClass'] as bool? ?? false;
+          return _buildRoute(LearningModesScreen(lesson: lesson, fromClass: fromClass));
         }
         return _errorRoute('Invalid lesson data');
 

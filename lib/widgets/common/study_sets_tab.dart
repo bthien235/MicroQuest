@@ -81,7 +81,7 @@ class StudySetsTab extends StatelessWidget {
                   Navigator.pushNamed(
                     context,
                     RouteNames.learningModes,
-                    arguments: lesson,
+                    arguments: {'lesson': lesson, 'fromClass': true},
                   );
                 },
               );

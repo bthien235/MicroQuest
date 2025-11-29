@@ -52,10 +52,11 @@ class NavigationService {
   // ============ Learning Navigation ============
 
   /// Navigate to learning modes screen
-  static Future<void> toLearningModes(LessonModel lesson) {
+  /// Set [fromClass] to true when navigating from class details
+  static Future<void> toLearningModes(LessonModel lesson, {bool fromClass = false}) {
     return navigatorKey.currentState!.pushNamed(
       RouteNames.learningModes,
-      arguments: lesson,
+      arguments: {'lesson': lesson, 'fromClass': fromClass},
     );
   }
 
