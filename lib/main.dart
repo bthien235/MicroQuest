@@ -1,0 +1,85 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:device_preview/device_preview.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:provider/provider.dart';
+import 'package:microquest/firebase_options.dart';
+import 'package:microquest/routes/app_router.dart';
+import 'package:microquest/routes/navigation_service.dart';
+import 'package:microquest/providers/auth_provider.dart';
+import 'package:microquest/providers/lesson_provider.dart';
+import 'package:microquest/providers/user_provider.dart';
+import 'package:microquest/providers/class_provider.dart';
+import 'package:microquest/api/auth_api.dart';
+import 'package:microquest/repositories/auth_repository.dart';
+import 'package:microquest/api/lesson_api.dart';
+import 'package:microquest/repositories/lesson_repository.dart';
+import 'package:microquest/api/user_api.dart';
+import 'package:microquest/repositories/user_repository.dart';
+import 'package:microquest/api/class_api.dart';
+import 'package:microquest/repositories/class_repository.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+  } catch (e) {
+    debugPrint('Firebase initialization error: $e');
+  }
+
+  runApp(
+    DevicePreview(
+      enabled: !kReleaseMode, // Chỉ bật ở chế độ debug
+      builder: (context) => const MyApp(),
+    ),
+  );
+}
+
+//   runApp(const MyApp());
+// }
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        // Auth Provider
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider(AuthRepository(AuthApi())),
+        ),
+
+        // Lesson Provider
+        ChangeNotifierProvider(
+          create: (_) => LessonProvider(LessonRepository(LessonApi())),
+        ),
+
+        // User Provider
+        ChangeNotifierProvider(
+          create: (_) => UserProvider(UserRepository(UserApi())),
+        ),
+
+        // Class Provider
+        ChangeNotifierProvider(
+          create: (_) => ClassProvider(
+            ClassRepository(ClassApi()),
+            LessonRepository(LessonApi()),
+          ),
+        ),
+      ],
+      child: MaterialApp(
+        navigatorKey: NavigationService.navigatorKey,
+        locale: DevicePreview.locale(context),
+        builder: DevicePreview.appBuilder,
+        title: 'MicroQuest',
+        theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
+        initialRoute: '/',
+        onGenerateRoute: AppRouter.generateRoute,
+      ),
+    );
+  }
+}

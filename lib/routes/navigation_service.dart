@@ -1,0 +1,149 @@
+import 'package:flutter/material.dart';
+import '../models/class_model.dart';
+import '../models/lesson_model.dart';
+import '../models/card_model.dart';
+import 'route_names.dart';
+
+/// Navigation service for type-safe navigation
+/// Provides helper methods for navigating between screens
+class NavigationService {
+  // Global navigator key
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
+
+  // Private constructor to prevent instantiation
+  NavigationService._();
+
+  /// Get current context
+  static BuildContext? get context => navigatorKey.currentContext;
+
+  // ============ Auth & Onboarding Navigation ============
+
+  /// Navigate to onboarding screen
+  static Future<void> toOnboarding() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.onboarding);
+  }
+
+  /// Navigate to login screen
+  static Future<void> toLogin() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.login);
+  }
+
+  /// Navigate to signup screen
+  static Future<void> toSignup() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.signup);
+  }
+
+  /// Navigate to home screen (replace)
+  static Future<void> toHome({bool replace = false}) {
+    if (replace) {
+      return navigatorKey.currentState!.pushReplacementNamed(RouteNames.home);
+    }
+    return navigatorKey.currentState!.pushNamed(RouteNames.home);
+  }
+
+  // ============ Quest Navigation ============
+
+  /// Navigate to quest screen
+  static Future<void> toQuest() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.quest);
+  }
+
+  // ============ Learning Navigation ============
+
+  /// Navigate to learning modes screen
+  static Future<void> toLearningModes(LessonModel lesson) {
+    return navigatorKey.currentState!.pushNamed(
+      RouteNames.learningModes,
+      arguments: lesson,
+    );
+  }
+
+  /// Navigate to flashcard learning screen
+  static Future<void> toFlashcardLearning({
+    required LessonModel lesson,
+    required List<CardModel> cards,
+  }) {
+    return navigatorKey.currentState!.pushNamed(
+      RouteNames.flashcardLearning,
+      arguments: {'lesson': lesson, 'cards': cards},
+    );
+  }
+
+  // ============ Library Navigation ============
+
+  /// Navigate to create study set screen
+  static Future<void> toCreateStudySet() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.createStudySet);
+  }
+
+  /// Navigate to create class screen
+  static Future<void> toCreateClass({ClassModel? classToEdit}) {
+    return navigatorKey.currentState!.pushNamed(
+      RouteNames.createClass,
+      arguments: classToEdit,
+    );
+  }
+
+  /// Navigate to class details screen
+  static Future<void> toClassDetails(ClassModel classModel) {
+    return navigatorKey.currentState!.pushNamed(
+      RouteNames.classDetails,
+      arguments: classModel,
+    );
+  }
+
+  // ============ Profile Navigation ============
+
+  /// Navigate to profile screen
+  static Future<void> toProfile() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.profile);
+  }
+
+  // ============ Leaderboard Navigation ============
+
+  /// Navigate to leaderboard screen
+  static Future<void> toLeaderboard() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.leaderboard);
+  }
+
+  // ============ Generic Navigation Methods ============
+
+  /// Pop current screen
+  static void pop<T>([T? result]) {
+    navigatorKey.currentState!.pop(result);
+  }
+
+  /// Pop until a specific route
+  static void popUntil(String routeName) {
+    navigatorKey.currentState!.popUntil(
+      (route) => route.settings.name == routeName,
+    );
+  }
+
+  /// Push replacement (replace current screen)
+  static Future<void> pushReplacement(String routeName, {Object? arguments}) {
+    return navigatorKey.currentState!.pushReplacementNamed(
+      routeName,
+      arguments: arguments,
+    );
+  }
+
+  /// Push and remove until (clear stack until condition)
+  static Future<void> pushAndRemoveUntil(
+    String routeName, {
+    Object? arguments,
+    bool Function(Route<dynamic>)? predicate,
+  }) {
+    return navigatorKey.currentState!.pushNamedAndRemoveUntil(
+      routeName,
+      predicate ?? (route) => false,
+      arguments: arguments,
+    );
+  }
+
+  /// Check if can pop
+  static bool canPop() {
+    return navigatorKey.currentState?.canPop() ?? false;
+  }
+}

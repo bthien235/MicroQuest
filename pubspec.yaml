@@ -1,0 +1,66 @@
+name: microquest
+description: "Một dự án Flutter mới."
+publish_to: 'none' # Xóa dòng này nếu bạn muốn publish lên pub.dev
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.9.2
+
+# Phần khai báo các thư viện (packages) mà dự án cần để hoạt động.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Thư viện icon kiểu iOS.
+  cupertino_icons: ^1.0.8
+  lucide_icons: ^0.257.0
+  device_preview: ^1.3.1
+  font_awesome_flutter: ^10.12.0
+  firebase_core: ^4.2.1
+  firebase_auth: ^6.1.2
+  cloud_firestore: ^6.1.0
+  google_sign_in: ^6.2.2
+  provider: ^6.1.2
+  qr_flutter: ^4.1.0
+
+# Phần khai báo các thư viện chỉ dùng trong quá trình phát triển (dev).
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_launcher_icons: "^0.13.1"
+  mockito: ^5.4.4
+  build_runner: ^2.4.13
+
+  # Gói "flutter_lints" chứa các quy tắc để khuyến khích thực hành code tốt.
+  flutter_lints: ^3.0.0
+
+# Cấu hình cho việc tự động tạo icon ứng dụng.
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "assets/images/Logo_microquest.png"
+
+# Cấu hình dành riêng cho Flutter.
+flutter:
+
+  # Đảm bảo rằng font chữ Material Icons được bao gồm trong ứng dụng.
+  uses-material-design: true
+
+  # Khai báo các tài sản (assets) như hình ảnh, fonts để sử dụng trong ứng dụng.
+  assets:
+    - assets/images/
+    - assets/icons/
+
+  # Để thêm fonts chữ tùy chỉnh, bạn có thể khai báo ở đây.
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700

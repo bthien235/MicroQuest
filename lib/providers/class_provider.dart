@@ -1,0 +1,317 @@
+import '../repositories/class_repository.dart';
+import '../repositories/lesson_repository.dart';
+import '../models/class_model.dart';
+import '../models/lesson_model.dart';
+import 'base/base_provider.dart';
+import 'base/provider_state.dart';
+
+/// Provider for class state management
+/// Extends BaseProvider for consistent state handling
+class ClassProvider extends BaseProvider {
+  final ClassRepository _classRepository;
+  final LessonRepository _lessonRepository;
+
+  List<ClassModel> _classes = [];
+  List<ClassModel> _teacherClasses = [];
+  List<ClassModel> _memberClasses = [];
+  List<ClassModel> _searchResults = [];
+
+  bool _isLoading = false;
+  bool _isCreating = false;
+  bool _isUpdating = false;
+  String? _errorMessage;
+
+  // New state for class details
+  ProviderState<ClassModel> _classDetailsState = ProviderState.idle();
+
+  // Getters
+  List<ClassModel> get classes => _classes;
+  List<ClassModel> get teacherClasses => _teacherClasses;
+  List<ClassModel> get memberClasses => _memberClasses;
+  List<ClassModel> get searchResults => _searchResults;
+  bool get isLoading => _isLoading;
+  bool get isCreating => _isCreating;
+  bool get isUpdating => _isUpdating;
+  String? get errorMessage => _errorMessage;
+  ProviderState<ClassModel> get classDetailsState => _classDetailsState;
+
+  // Constructor
+  ClassProvider(this._classRepository, this._lessonRepository);
+
+  /// Fetch class details by ID
+  /// Returns updated ClassModel with latest data
+  Future<void> fetchClassDetails(String classId) async {
+    _classDetailsState = ProviderState.loading();
+    notifyListeners();
+
+    try {
+      final classModel = await _classRepository.getClassById(classId);
+      if (classModel != null) {
+        _classDetailsState = ProviderState.success(classModel);
+      } else {
+        _classDetailsState = ProviderState.error('Không tìm thấy lớp học');
+      }
+    } catch (e) {
+      _classDetailsState = ProviderState.error(e.toString());
+    }
+    notifyListeners();
+  }
+
+  /// Fetch classes by teacher
+  Future<void> fetchClassesByTeacher(String teacherId) async {
+    await executeWithLoadingState(
+      () => _classRepository.getClassesByTeacher(teacherId),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (classes) {
+        _teacherClasses = classes;
+        _errorMessage = null;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+  }
+
+  /// Fetch classes where user is a member
+  Future<void> fetchClassesByMember(String memberId) async {
+    await executeWithLoadingState(
+      () => _classRepository.getClassesByMember(memberId),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (classes) {
+        _memberClasses = classes;
+        _errorMessage = null;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+  }
+
+  /// Get class by ID
+  Future<ClassModel?> getClassById(String classId) async {
+    return await executeWithLoading<ClassModel?>(
+      () => _classRepository.getClassById(classId),
+      onError: (error) {
+        _errorMessage = error;
+        notifyListeners();
+      },
+    );
+  }
+
+  /// Create new class
+  Future<bool> createClass({
+    required String name,
+    required String description,
+    required String teacherId,
+    required String teacherName,
+  }) async {
+    final result = await executeWithLoadingState(
+      () => _classRepository.createClass(
+        name: name,
+        description: description,
+        teacherId: teacherId,
+        teacherName: teacherName,
+      ),
+      onStart: () => _isCreating = true,
+      onComplete: () => _isCreating = false,
+      onSuccess: (_) => _errorMessage = null,
+      onError: (error) => _errorMessage = error,
+    );
+
+    if (result != null) {
+      await fetchClassesByTeacher(teacherId);
+      return true;
+    }
+    return false;
+  }
+
+  /// Update class
+  Future<bool> updateClass({
+    required String classId,
+    required String name,
+    required String description,
+  }) async {
+    bool success = false;
+    await executeWithLoadingState<void>(
+      () => _classRepository.updateClass(
+        classId: classId,
+        name: name,
+        description: description,
+      ),
+      onStart: () => _isUpdating = true,
+      onComplete: () => _isUpdating = false,
+      onSuccess: (_) {
+        _errorMessage = null;
+        success = true;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+
+    return success;
+  }
+
+  /// Delete class
+  Future<bool> deleteClass(String classId) async {
+    bool success = false;
+    await executeWithLoadingState<void>(
+      () => _classRepository.deleteClass(classId),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (_) {
+        _classes.removeWhere((c) => c.id == classId);
+        _teacherClasses.removeWhere((c) => c.id == classId);
+        _memberClasses.removeWhere((c) => c.id == classId);
+        _searchResults.removeWhere((c) => c.id == classId);
+        _errorMessage = null;
+        success = true;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+
+    return success;
+  }
+
+  /// Add lesson to class
+  Future<bool> addLessonToClass(String classId, String lessonId) async {
+    bool success = false;
+    await executeWithLoadingState<void>(
+      () => _classRepository.addLessonToClass(classId, lessonId),
+      onStart: () => _isUpdating = true,
+      onComplete: () => _isUpdating = false,
+      onSuccess: (_) {
+        _errorMessage = null;
+        success = true;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+
+    return success;
+  }
+
+  /// Remove lesson from class
+  Future<bool> removeLessonFromClass(String classId, String lessonId) async {
+    bool success = false;
+    await executeWithLoadingState<void>(
+      () => _classRepository.removeLessonFromClass(classId, lessonId),
+      onStart: () => _isUpdating = true,
+      onComplete: () => _isUpdating = false,
+      onSuccess: (_) {
+        _errorMessage = null;
+        success = true;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+
+    return success;
+  }
+
+  /// Share class - get existing shareCode or generate new one
+  /// Returns shareCode or null if error
+  Future<String?> shareClass(String classId) async {
+    try {
+      // Fetch latest class data
+      final classModel = await _classRepository.getClassById(classId);
+
+      if (classModel == null) {
+        _errorMessage = 'Không tìm thấy lớp học';
+        notifyListeners();
+        return null;
+      }
+
+      // If shareCode exists, return it
+      if (classModel.shareCode != null && classModel.shareCode!.isNotEmpty) {
+        return classModel.shareCode;
+      }
+
+      // Generate new shareCode
+      final newCode = await _classRepository.generateShareCode(classId);
+      return newCode;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return null;
+    }
+  }
+
+  /// Get available lessons to add to class
+  /// Filters out lessons already in class
+  Future<List<LessonModel>> getAvailableLessonsToAdd(
+    String classId,
+    String userId,
+  ) async {
+    try {
+      // Fetch class to get current lessonIds
+      final classModel = await _classRepository.getClassById(classId);
+
+      if (classModel == null) {
+        _errorMessage = 'Không tìm thấy lớp học';
+        notifyListeners();
+        return [];
+      }
+
+      // Fetch user's lessons
+      final userLessons = await _lessonRepository.getLessonsByCreator(userId);
+
+      // Filter out lessons already in class
+      final availableLessons = userLessons.where((lesson) {
+        return !classModel.lessonIds.contains(lesson.id);
+      }).toList();
+
+      return availableLessons;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return [];
+    }
+  }
+
+  /// Add multiple lessons to class
+  /// Returns number of successfully added lessons
+  Future<int> addMultipleLessonsToClass(
+    String classId,
+    List<String> lessonIds,
+  ) async {
+    int successCount = 0;
+
+    for (final lessonId in lessonIds) {
+      try {
+        await _classRepository.addLessonToClass(classId, lessonId);
+        successCount++;
+      } catch (e) {
+        // Continue adding other lessons even if one fails
+        _errorMessage = e.toString();
+      }
+    }
+
+    notifyListeners();
+    return successCount;
+  }
+
+  /// Get class by share code
+  Future<String?> getClassByShareCode(String code) async {
+    return await executeWithLoading<String?>(
+      () => _classRepository.getClassByShareCode(code),
+      onError: (error) {
+        _errorMessage = error;
+        notifyListeners();
+      },
+    );
+  }
+
+  /// Clear error message
+  void clearError() {
+    _errorMessage = null;
+    notifyListeners();
+  }
+
+  @override
+  void clearState() {
+    _classes = [];
+    _teacherClasses = [];
+    _memberClasses = [];
+    _searchResults = [];
+    _isLoading = false;
+    _isCreating = false;
+    _isUpdating = false;
+    _errorMessage = null;
+    notifyListeners();
+  }
+}

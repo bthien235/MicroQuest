@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+import '../../core/constants/app_colors.dart';
+
+/// Menu item for FAB menu
+class FabMenuItem {
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+  final Color? backgroundColor;
+
+  const FabMenuItem({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+    this.backgroundColor,
+  });
+}
+
+/// Reusable FAB menu widget with expandable menu items
+/// Extracted from ClassDetailsScreen to reduce code duplication
+class FabMenu extends StatefulWidget {
+  final List<FabMenuItem> menuItems;
+  final Color? mainButtonColor;
+  final IconData? mainIcon;
+
+  const FabMenu({
+    super.key,
+    required this.menuItems,
+    this.mainButtonColor,
+    this.mainIcon,
+  });
+
+  @override
+  State<FabMenu> createState() => _FabMenuState();
+}
+
+class _FabMenuState extends State<FabMenu> {
+  bool _isOpen = false;
+
+  void _toggleMenu() {
+    setState(() {
+      _isOpen = !_isOpen;
+    });
+  }
+
+  void _closeMenu() {
+    if (_isOpen) {
+      setState(() {
+        _isOpen = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        // Overlay to close menu when clicking outside
+        if (_isOpen)
+          GestureDetector(
+            onTap: _closeMenu,
+            child: Container(color: Colors.transparent),
+          ),
+
+        // Menu items (only visible when open)
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          height: _isOpen ? null : 0,
+          child: _isOpen
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (int i = 0; i < widget.menuItems.length; i++) ...[
+                      _buildMenuItem(widget.menuItems[i]),
+                      if (i < widget.menuItems.length - 1)
+                        const SizedBox(height: 12),
+                    ],
+                    const SizedBox(height: 12),
+                  ],
+                )
+              : const SizedBox.shrink(),
+        ),
+
+        // Main FAB button
+        FloatingActionButton(
+          onPressed: _toggleMenu,
+          backgroundColor: widget.mainButtonColor ?? AppColors.primary,
+          child: AnimatedRotation(
+            duration: const Duration(milliseconds: 200),
+            turns: _isOpen ? 0.125 : 0, // Rotate 45 degrees when open
+            child: Icon(
+              _isOpen ? Icons.close : (widget.mainIcon ?? Icons.add),
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMenuItem(FabMenuItem item) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          decoration: BoxDecoration(
+            color: Colors.black87,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            item.label,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        FloatingActionButton(
+          onPressed: () {
+            _closeMenu();
+            item.onPressed();
+          },
+          heroTag: 'fab_${item.label}',
+          backgroundColor: item.backgroundColor ?? AppColors.primary,
+          child: Icon(item.icon, color: AppColors.textPrimary),
+        ),
+      ],
+    );
+  }
+}
