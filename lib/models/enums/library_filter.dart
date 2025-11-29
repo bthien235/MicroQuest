@@ -1,13 +1,13 @@
 /// Enum đại diện cho các bộ lọc trong màn hình thư viện
 enum LibraryFilter {
-  /// Hiển thị các bộ thẻ của người dùng hiện tại
+  /// Hiển thị các lớp và bộ thẻ do người dùng tạo
   mine,
 
-  /// Hiển thị các bộ thẻ đã lưu
+  /// Hiển thị các lớp và bộ thẻ đã tham gia bằng mã
   saved,
 
-  /// Hiển thị các bộ thẻ công khai để khám phá
-  discover,
+  /// Hiển thị tất cả (cả tạo và tham gia)
+  all,
 }
 
 /// Extension methods cho LibraryFilter enum
@@ -19,8 +19,8 @@ extension LibraryFilterExtension on LibraryFilter {
         return 'mine';
       case LibraryFilter.saved:
         return 'saved';
-      case LibraryFilter.discover:
-        return 'discover';
+      case LibraryFilter.all:
+        return 'all';
     }
   }
 
@@ -31,8 +31,8 @@ extension LibraryFilterExtension on LibraryFilter {
         return 'Của tôi';
       case LibraryFilter.saved:
         return 'Đã lưu';
-      case LibraryFilter.discover:
-        return 'Khám phá';
+      case LibraryFilter.all:
+        return 'Tất cả';
     }
   }
 
@@ -43,8 +43,8 @@ extension LibraryFilterExtension on LibraryFilter {
         return LibraryFilter.mine;
       case 'saved':
         return LibraryFilter.saved;
-      case 'discover':
-        return LibraryFilter.discover;
+      case 'all':
+        return LibraryFilter.all;
       default:
         throw ArgumentError('Unknown library filter: $json');
     }
@@ -57,8 +57,8 @@ extension LibraryFilterExtension on LibraryFilter {
         return LibraryFilter.mine;
       case 'Đã lưu':
         return LibraryFilter.saved;
-      case 'Khám phá':
-        return LibraryFilter.discover;
+      case 'Tất cả':
+        return LibraryFilter.all;
       default:
         throw ArgumentError('Unknown display name: $displayName');
     }

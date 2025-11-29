@@ -179,6 +179,8 @@ class ClassProvider extends BaseProvider {
       onSuccess: (_) {
         _errorMessage = null;
         success = true;
+        // Update local state
+        _updateClassLessonIds(classId, lessonId, add: true);
       },
       onError: (error) => _errorMessage = error,
     );
@@ -196,6 +198,8 @@ class ClassProvider extends BaseProvider {
       onSuccess: (_) {
         _errorMessage = null;
         success = true;
+        // Update local state
+        _updateClassLessonIds(classId, lessonId, add: false);
       },
       onError: (error) => _errorMessage = error,
     );
@@ -205,8 +209,15 @@ class ClassProvider extends BaseProvider {
 
   /// Share class - get existing shareCode or generate new one
   /// Returns shareCode or null if error
-  Future<String?> shareClass(String classId) async {
+  /// Set [forceNew] to true to always generate a new code
+  Future<String?> shareClass(String classId, {bool forceNew = false}) async {
     try {
+      // If forceNew is true, always generate new code
+      if (forceNew) {
+        final newCode = await _classRepository.generateShareCode(classId);
+        return newCode;
+      }
+
       // Fetch latest class data
       final classModel = await _classRepository.getClassById(classId);
 
@@ -275,6 +286,8 @@ class ClassProvider extends BaseProvider {
       try {
         await _classRepository.addLessonToClass(classId, lessonId);
         successCount++;
+        // Update local state for each successful addition
+        _updateClassLessonIds(classId, lessonId, add: true);
       } catch (e) {
         // Continue adding other lessons even if one fails
         _errorMessage = e.toString();
@@ -283,6 +296,50 @@ class ClassProvider extends BaseProvider {
 
     notifyListeners();
     return successCount;
+  }
+
+  /// Helper method to update lessonIds in local class lists
+  void _updateClassLessonIds(String classId, String lessonId, {required bool add}) {
+    // Update in teacherClasses
+    final teacherIndex = _teacherClasses.indexWhere((c) => c.id == classId);
+    if (teacherIndex != -1) {
+      final classModel = _teacherClasses[teacherIndex];
+      final updatedLessonIds = List<String>.from(classModel.lessonIds);
+      if (add && !updatedLessonIds.contains(lessonId)) {
+        updatedLessonIds.add(lessonId);
+      } else if (!add) {
+        updatedLessonIds.remove(lessonId);
+      }
+      _teacherClasses[teacherIndex] = classModel.copyWith(lessonIds: updatedLessonIds);
+    }
+
+    // Update in memberClasses
+    final memberIndex = _memberClasses.indexWhere((c) => c.id == classId);
+    if (memberIndex != -1) {
+      final classModel = _memberClasses[memberIndex];
+      final updatedLessonIds = List<String>.from(classModel.lessonIds);
+      if (add && !updatedLessonIds.contains(lessonId)) {
+        updatedLessonIds.add(lessonId);
+      } else if (!add) {
+        updatedLessonIds.remove(lessonId);
+      }
+      _memberClasses[memberIndex] = classModel.copyWith(lessonIds: updatedLessonIds);
+    }
+
+    // Update in classes
+    final classIndex = _classes.indexWhere((c) => c.id == classId);
+    if (classIndex != -1) {
+      final classModel = _classes[classIndex];
+      final updatedLessonIds = List<String>.from(classModel.lessonIds);
+      if (add && !updatedLessonIds.contains(lessonId)) {
+        updatedLessonIds.add(lessonId);
+      } else if (!add) {
+        updatedLessonIds.remove(lessonId);
+      }
+      _classes[classIndex] = classModel.copyWith(lessonIds: updatedLessonIds);
+    }
+
+    notifyListeners();
   }
 
   /// Get class by share code
@@ -294,6 +351,51 @@ class ClassProvider extends BaseProvider {
         notifyListeners();
       },
     );
+  }
+
+  /// Join class by share code
+  /// Returns ClassModel if successful, null if error
+  Future<ClassModel?> joinClassByCode(String code, String userId) async {
+    try {
+      // Get class ID from share code
+      final classId = await _classRepository.getClassByShareCode(code);
+
+      if (classId == null) {
+        _errorMessage = 'Mã chia sẻ không hợp lệ hoặc đã hết hạn';
+        notifyListeners();
+        return null;
+      }
+
+      // Get class details
+      final classModel = await _classRepository.getClassById(classId);
+
+      if (classModel == null) {
+        _errorMessage = 'Không tìm thấy lớp học';
+        notifyListeners();
+        return null;
+      }
+
+      // Check if user is already a member
+      if (classModel.memberIds.contains(userId)) {
+        _errorMessage = 'Bạn đã là thành viên của lớp này';
+        notifyListeners();
+        return classModel;
+      }
+
+      // Add user as member
+      await _classRepository.addMemberToClass(classId, userId);
+
+      // Refresh member classes
+      await fetchClassesByMember(userId);
+
+      _errorMessage = null;
+      notifyListeners();
+      return classModel;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return null;
+    }
   }
 
   /// Clear error message

@@ -13,6 +13,8 @@ class LessonProvider extends BaseProvider {
   List<LessonModel> _userLessons = [];
   List<LessonModel> _searchResults = [];
   List<LessonModel> _classLessons = [];
+  List<LessonModel> _savedLessons = []; // Lessons joined by share code
+  List<String> _savedLessonIds = []; // IDs of saved lessons (persisted locally)
 
   bool _isLoading = false;
   bool _isLoadingClassLessons = false;
@@ -24,6 +26,8 @@ class LessonProvider extends BaseProvider {
   List<LessonModel> get userLessons => _userLessons;
   List<LessonModel> get searchResults => _searchResults;
   List<LessonModel> get classLessons => _classLessons;
+  List<LessonModel> get savedLessons => _savedLessons;
+  List<String> get savedLessonIds => _savedLessonIds;
 
   bool get isLoading => _isLoading;
   bool get isLoadingClassLessons => _isLoadingClassLessons;
@@ -321,6 +325,84 @@ class LessonProvider extends BaseProvider {
     return await getLessonById(lessonId);
   }
 
+  /// Save lesson by share code (join lesson)
+  /// Returns LessonModel if successful, null if error
+  Future<LessonModel?> saveLessonByCode(String code, String userId) async {
+    final lessonId = await executeWithLoading(
+      () => _lessonRepository.getLessonByShareCode(code),
+      onError: (error) => _errorMessage = error,
+    );
+
+    if (lessonId == null) {
+      _errorMessage = 'Mã chia sẻ không hợp lệ hoặc đã hết hạn';
+      notifyListeners();
+      return null;
+    }
+
+    final lesson = await getLessonById(lessonId);
+
+    if (lesson == null) {
+      _errorMessage = 'Không tìm thấy bộ thẻ';
+      notifyListeners();
+      return null;
+    }
+
+    // Check if already saved
+    if (_savedLessonIds.contains(lessonId)) {
+      _errorMessage = 'Bạn đã lưu bộ thẻ này rồi';
+      notifyListeners();
+      return lesson;
+    }
+
+    // Check if user is the creator
+    if (lesson.creatorId == userId) {
+      _errorMessage = 'Đây là bộ thẻ của bạn';
+      notifyListeners();
+      return lesson;
+    }
+
+    // Add to saved lessons
+    _savedLessonIds.add(lessonId);
+    _savedLessons.add(lesson);
+    _errorMessage = null;
+    notifyListeners();
+
+    return lesson;
+  }
+
+  /// Fetch saved lessons by IDs
+  Future<void> fetchSavedLessons() async {
+    if (_savedLessonIds.isEmpty) {
+      _savedLessons = [];
+      notifyListeners();
+      return;
+    }
+
+    await executeWithLoadingState(
+      () => _lessonRepository.getLessonsByIds(_savedLessonIds),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (lessons) {
+        _savedLessons = lessons;
+        _errorMessage = null;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+  }
+
+  /// Set saved lesson IDs (for restoring from local storage)
+  void setSavedLessonIds(List<String> ids) {
+    _savedLessonIds = ids;
+    notifyListeners();
+  }
+
+  /// Remove lesson from saved
+  void removeSavedLesson(String lessonId) {
+    _savedLessonIds.remove(lessonId);
+    _savedLessons.removeWhere((lesson) => lesson.id == lessonId);
+    notifyListeners();
+  }
+
   /// Refresh all lessons
   Future<void> refreshAllLessons() async {
     await fetchLessons();
@@ -345,6 +427,8 @@ class LessonProvider extends BaseProvider {
     _userLessons = [];
     _searchResults = [];
     _classLessons = [];
+    _savedLessons = [];
+    // Note: Don't clear _savedLessonIds as it should persist
     _isLoading = false;
     _isLoadingClassLessons = false;
     _errorMessage = null;

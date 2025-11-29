@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:microquest/models/class_model.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/providers/class_provider.dart';
 import 'package:microquest/routes/route_names.dart';
 import 'package:microquest/widgets/common/confirmation_dialog.dart';
+import 'package:microquest/widgets/dialogs/share_code_dialog.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
-import 'package:microquest/core/constants/app_text_styles.dart';
 
 /// Widget hiển thị popup menu cho class details
 ///
@@ -173,7 +172,13 @@ class ClassPopupMenu extends StatelessWidget {
     final shareCode = await classProvider.shareClass(classModel.id);
 
     if (shareCode != null && context.mounted) {
-      _showShareDialog(context, shareCode, classProvider);
+      ShareCodeDialog.show(
+        context: context,
+        code: shareCode,
+        title: 'Mã chia sẻ lớp học',
+        description: 'Chia sẻ mã này để học sinh có thể tham gia lớp học:',
+        onGenerateNewCode: () => classProvider.shareClass(classModel.id),
+      );
     } else if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -182,100 +187,6 @@ class ClassPopupMenu extends StatelessWidget {
         ),
       );
     }
-  }
-
-  void _showShareDialog(
-    BuildContext context,
-    String code,
-    ClassProvider classProvider,
-  ) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        title: const Text(
-          'Mã chia sẻ lớp học',
-          style: TextStyle(color: AppColors.textPrimary),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Chia sẻ mã này để học sinh có thể tham gia lớp học:',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.secondaryBackground,
-                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    code,
-                    style: AppTextStyles.heading2.copyWith(
-                      color: AppColors.primary,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.copy, color: AppColors.primary),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: code));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Đã sao chép mã'),
-                          backgroundColor: AppColors.success,
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              // Close current dialog
-              Navigator.pop(context);
-
-              // Generate new code
-              final newCode = await classProvider.shareClass(classModel.id);
-
-              if (newCode != null && context.mounted) {
-                // Reopen dialog with new code
-                _showShareDialog(context, newCode, classProvider);
-              } else if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      classProvider.errorMessage ?? 'Lỗi khi tạo mã mới',
-                    ),
-                    backgroundColor: AppColors.error,
-                  ),
-                );
-              }
-            },
-            child: const Text(
-              'Tạo mã mới',
-              style: TextStyle(color: AppColors.primary),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Đóng',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _handleLeave(BuildContext context) async {

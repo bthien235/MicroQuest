@@ -6,6 +6,7 @@ import 'package:microquest/providers/lesson_provider.dart';
 import 'package:microquest/providers/class_provider.dart';
 import 'package:microquest/widgets/common/app_scaffold.dart';
 import 'package:microquest/widgets/common/error_view.dart';
+import 'package:microquest/widgets/dialogs/share_code_dialog.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/widgets/cards/class_header_card.dart';
 import 'package:microquest/widgets/common/class_tab_bar.dart';
@@ -127,13 +128,12 @@ class _ClassDetailsContentState extends State<ClassDetailsContent>
     if (!mounted) return;
 
     if (shareCode != null) {
-      // Share code retrieved successfully - popup menu will handle dialog
-      // This is just for the AppBar share button
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Mã chia sẻ đã sẵn sàng'),
-          backgroundColor: AppColors.success,
-        ),
+      ShareCodeDialog.show(
+        context: context,
+        code: shareCode,
+        title: 'Mã chia sẻ lớp học',
+        description: 'Chia sẻ mã này để học sinh có thể tham gia lớp học:',
+        onGenerateNewCode: () => classProvider.shareClass(_currentClassModel.id, forceNew: true),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

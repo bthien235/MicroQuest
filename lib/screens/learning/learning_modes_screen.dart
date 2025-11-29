@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:microquest/routes/navigation_service.dart';
 import 'package:microquest/models/lesson_model.dart';
@@ -13,6 +12,7 @@ import 'package:microquest/core/constants/app_text_styles.dart';
 import 'package:microquest/widgets/common/app_scaffold.dart';
 import 'package:microquest/widgets/common/loading_indicator.dart';
 import 'package:microquest/widgets/common/confirmation_dialog.dart';
+import 'package:microquest/widgets/dialogs/share_code_dialog.dart';
 import '../library/create_studyset_screen.dart';
 
 class LearningModesScreen extends StatefulWidget {
@@ -706,7 +706,13 @@ class _LearningModesScreenState extends State<LearningModesScreen> {
     if (mounted) Navigator.pop(context);
 
     if (code != null && mounted) {
-      _showShareDialog(context, code, lessonProvider);
+      ShareCodeDialog.show(
+        context: context,
+        code: code,
+        title: 'Mã chia sẻ bộ thẻ',
+        description: 'Chia sẻ mã này để người khác có thể lưu bộ thẻ của bạn:',
+        onGenerateNewCode: () => lessonProvider.shareLesson(widget.lesson.id),
+      );
     } else if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -716,110 +722,5 @@ class _LearningModesScreenState extends State<LearningModesScreen> {
         ),
       );
     }
-  }
-
-  void _showShareDialog(
-    BuildContext context,
-    String code,
-    LessonProvider lessonProvider,
-  ) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        title: const Text(
-          'Mã chia sẻ',
-          style: TextStyle(color: AppColors.textPrimary),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Chia sẻ mã này để người khác có thể lưu bộ thẻ của bạn:',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.secondaryBackground,
-                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    code,
-                    style: AppTextStyles.heading2.copyWith(
-                      color: AppColors.primary,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.copy, color: AppColors.primary),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: code));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Đã sao chép mã'),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () async {
-              // Close current dialog
-              Navigator.pop(context);
-
-              // Show loading
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) =>
-                    const Center(child: CircularProgressIndicator()),
-              );
-
-              final newCode = await lessonProvider.shareLesson(
-                widget.lesson.id,
-              );
-
-              // Close loading
-              if (mounted) Navigator.pop(context);
-
-              if (newCode != null && mounted) {
-                // Reopen dialog with new code
-                _showShareDialog(context, newCode, lessonProvider);
-              } else if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      lessonProvider.errorMessage ?? 'Lỗi khi tạo mã mới',
-                    ),
-                  ),
-                );
-              }
-            },
-            child: const Text(
-              'Tạo mã mới',
-              style: TextStyle(color: AppColors.primary),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text(
-              'Đóng',
-              style: TextStyle(color: AppColors.textSecondary),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
