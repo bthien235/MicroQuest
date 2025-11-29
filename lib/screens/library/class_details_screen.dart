@@ -7,12 +7,12 @@ import 'package:microquest/providers/class_provider.dart';
 import 'package:microquest/widgets/common/app_scaffold.dart';
 import 'package:microquest/widgets/common/error_view.dart';
 import 'package:microquest/core/constants/app_colors.dart';
-import 'package:microquest/screens/library/widgets/class_header_card.dart';
-import 'package:microquest/screens/library/widgets/class_tab_bar.dart';
-import 'package:microquest/screens/library/widgets/study_sets_tab.dart';
-import 'package:microquest/screens/library/widgets/members_tab.dart';
-import 'package:microquest/screens/library/widgets/teacher_fab_menu.dart';
-import 'package:microquest/screens/library/widgets/class_popup_menu.dart';
+import 'package:microquest/widgets/cards/class_header_card.dart';
+import 'package:microquest/widgets/common/class_tab_bar.dart';
+import 'package:microquest/widgets/common/study_sets_tab.dart';
+import 'package:microquest/widgets/common/members_tab.dart';
+import 'package:microquest/widgets/buttons/teacher_fab_menu.dart';
+import 'package:microquest/widgets/common/class_popup_menu.dart';
 
 /// Màn hình hiển thị chi tiết lớp học
 ///
