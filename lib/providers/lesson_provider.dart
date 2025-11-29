@@ -309,6 +309,21 @@ class LessonProvider extends BaseProvider {
     );
   }
 
+  /// Generate or get existing share code for lesson
+  /// Returns existing code if available, otherwise generates new one
+  Future<String?> generateOrGetShareCode(String lessonId) async {
+    // First, get the latest lesson data
+    final lesson = await getLessonById(lessonId);
+    
+    // If lesson has existing share code, return it
+    if (lesson?.shareCode != null && lesson!.shareCode!.isNotEmpty) {
+      return lesson.shareCode;
+    }
+    
+    // Otherwise, generate new share code
+    return await shareLesson(lessonId);
+  }
+
   /// Get lesson by share code
   Future<LessonModel?> getLessonByShareCode(String code) async {
     final lessonId = await executeWithLoading(
