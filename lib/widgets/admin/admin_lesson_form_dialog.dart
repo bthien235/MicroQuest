@@ -1,0 +1,379 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../providers/lesson_provider.dart';
+import '../../providers/user_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../models/lesson_model.dart';
+import '../../models/card_model.dart';
+import '../../models/user_model.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_text_styles.dart';
+import '../../core/constants/app_dimensions.dart';
+
+/// Dialog for creating/editing lessons by admin
+/// Includes user selection for assigning creator and cards management
+class AdminLessonFormDialog extends StatefulWidget {
+  final LessonModel? lesson;
+
+  const AdminLessonFormDialog({super.key, this.lesson});
+
+  @override
+  State<AdminLessonFormDialog> createState() => _AdminLessonFormDialogState();
+}
+
+class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late TextEditingController _titleController;
+  late TextEditingController _descriptionController;
+  late TextEditingController _tagsController;
+  String? _selectedCreatorId;
+  List<CardModel> _cards = [];
+  bool _isLoading = false;
+  bool _isLoadingCards = false;
+
+  bool get isEditing => widget.lesson != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController(text: widget.lesson?.title ?? '');
+    _descriptionController = TextEditingController(text: widget.lesson?.description ?? '');
+    _tagsController = TextEditingController(text: widget.lesson?.tags.join(', ') ?? '');
+    _selectedCreatorId = widget.lesson?.creatorId;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final userProvider = context.read<UserProvider>();
+      if (userProvider.allUsers.isEmpty) {
+        userProvider.getAllUsers();
+      }
+      if (!isEditing && _selectedCreatorId == null) {
+        final authProvider = context.read<AuthProvider>();
+        setState(() => _selectedCreatorId = authProvider.user?.uid);
+      }
+      // Load existing cards if editing
+      if (isEditing) {
+        _loadCards();
+      }
+    });
+  }
+
+  Future<void> _loadCards() async {
+    setState(() => _isLoadingCards = true);
+    final lessonProvider = context.read<LessonProvider>();
+    final cards = await lessonProvider.getCards(widget.lesson!.id);
+    setState(() {
+      _cards = cards;
+      _isLoadingCards = false;
+    });
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descriptionController.dispose();
+    _tagsController.dispose();
+    super.dispose();
+  }
+
+  void _addCard() {
+    setState(() {
+      _cards.add(CardModel(
+        id: 'new_${DateTime.now().millisecondsSinceEpoch}',
+        front: '',
+        back: '',
+        order: _cards.length,
+        difficulty: 'easy',
+      ));
+    });
+  }
+
+  void _removeCard(int index) {
+    setState(() => _cards.removeAt(index));
+  }
+
+  void _updateCard(int index, {String? front, String? back}) {
+    final card = _cards[index];
+    setState(() {
+      _cards[index] = CardModel(
+        id: card.id,
+        front: front ?? card.front,
+        back: back ?? card.back,
+        order: card.order,
+        difficulty: card.difficulty,
+        imageURL: card.imageURL,
+      );
+    });
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+    if (_selectedCreatorId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Vui lòng chọn người tạo'), backgroundColor: AppColors.error),
+      );
+      return;
+    }
+
+    // Validate cards
+    final validCards = _cards.where((c) => c.front.trim().isNotEmpty && c.back.trim().isNotEmpty).toList();
+
+    setState(() => _isLoading = true);
+
+    final lessonProvider = context.read<LessonProvider>();
+    final tags = _tagsController.text.split(',').map((t) => t.trim()).where((t) => t.isNotEmpty).toList();
+
+    bool success;
+    if (isEditing) {
+      success = await lessonProvider.updateLessonWithCards(
+        lessonId: widget.lesson!.id,
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim(),
+        isPublic: true,
+        tags: tags,
+        cards: validCards,
+      );
+    } else {
+      success = await lessonProvider.createLessonWithCards(
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim(),
+        creatorId: _selectedCreatorId!,
+        isPublic: true,
+        tags: tags,
+        cards: validCards,
+      );
+    }
+
+    setState(() => _isLoading = false);
+
+    if (!mounted) return;
+
+    if (success) {
+      lessonProvider.fetchLessons();
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isEditing ? 'Đã cập nhật bộ thẻ' : 'Đã tạo bộ thẻ mới'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Lỗi: ${lessonProvider.errorMessage}'), backgroundColor: AppColors.error),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final userProvider = context.watch<UserProvider>();
+
+    return Dialog(
+      backgroundColor: AppColors.cardBackground,
+      child: Container(
+        width: 700,
+        height: 600,
+        padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            Row(
+              children: [
+                Icon(isEditing ? Icons.edit : Icons.add, color: AppColors.primary),
+                const SizedBox(width: AppDimensions.marginSmall),
+                Text(isEditing ? 'Sửa bộ thẻ' : 'Tạo bộ thẻ mới', style: AppTextStyles.heading2),
+                const Spacer(),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            const Divider(),
+            // Content
+            Expanded(
+              child: Form(
+                key: _formKey,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Left: Lesson info
+                    Expanded(
+                      flex: 2,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TextFormField(
+                              controller: _titleController,
+                              style: AppTextStyles.body1,
+                              decoration: _buildInputDecoration('Tiêu đề', Icons.title),
+                              validator: (value) => value == null || value.trim().isEmpty ? 'Vui lòng nhập tiêu đề' : null,
+                            ),
+                            const SizedBox(height: AppDimensions.marginMedium),
+                            TextFormField(
+                              controller: _descriptionController,
+                              style: AppTextStyles.body1,
+                              maxLines: 2,
+                              decoration: _buildInputDecoration('Mô tả', Icons.description),
+                            ),
+                            const SizedBox(height: AppDimensions.marginMedium),
+                            if (!isEditing) ...[
+                              const Text('Người tạo', style: AppTextStyles.label),
+                              const SizedBox(height: AppDimensions.marginSmall),
+                              _buildCreatorDropdown(userProvider.allUsers),
+                              const SizedBox(height: AppDimensions.marginMedium),
+                            ],
+                            TextFormField(
+                              controller: _tagsController,
+                              style: AppTextStyles.body1,
+                              decoration: _buildInputDecoration('Tags (phân cách bằng dấu phẩy)', Icons.tag),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.marginMedium),
+                    // Right: Cards
+                    Expanded(
+                      flex: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text('Thẻ (${_cards.length})', style: AppTextStyles.label),
+                              TextButton.icon(
+                                onPressed: _addCard,
+                                icon: const Icon(Icons.add, size: 18),
+                                label: const Text('Thêm thẻ'),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppDimensions.marginSmall),
+                          Expanded(
+                            child: _isLoadingCards
+                                ? const Center(child: CircularProgressIndicator())
+                                : _cards.isEmpty
+                                    ? Center(
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Icon(Icons.style_outlined, size: 48, color: AppColors.textSecondary),
+                                            const SizedBox(height: 8),
+                                            const Text('Chưa có thẻ nào', style: AppTextStyles.body2),
+                                            TextButton(onPressed: _addCard, child: const Text('Thêm thẻ đầu tiên')),
+                                          ],
+                                        ),
+                                      )
+                                    : ListView.builder(
+                                        itemCount: _cards.length,
+                                        itemBuilder: (context, index) => _buildCardItem(index),
+                                      ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const Divider(),
+            // Actions
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(onPressed: _isLoading ? null : () => Navigator.pop(context), child: const Text('Hủy')),
+                const SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: _isLoading ? null : _submit,
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                  child: _isLoading
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      : Text(isEditing ? 'Cập nhật' : 'Tạo mới'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCardItem(int index) {
+    final card = _cards[index];
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      color: AppColors.inputBackground,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Row(
+          children: [
+            Text('${index + 1}.', style: AppTextStyles.body2.copyWith(fontWeight: FontWeight.bold)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextFormField(
+                initialValue: card.front,
+                style: AppTextStyles.body2,
+                decoration: const InputDecoration(hintText: 'Mặt trước', isDense: true, border: InputBorder.none),
+                onChanged: (value) => _updateCard(index, front: value),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextFormField(
+                initialValue: card.back,
+                style: AppTextStyles.body2,
+                decoration: const InputDecoration(hintText: 'Mặt sau', isDense: true, border: InputBorder.none),
+                onChanged: (value) => _updateCard(index, back: value),
+              ),
+            ),
+            IconButton(
+              onPressed: () => _removeCard(index),
+              icon: const Icon(Icons.delete_outline, size: 18),
+              color: AppColors.error,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _buildInputDecoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      labelStyle: AppTextStyles.body2.copyWith(color: AppColors.textSecondary),
+      prefixIcon: Icon(icon, color: AppColors.textSecondary),
+      filled: true,
+      fillColor: AppColors.inputBackground,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusMedium), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusMedium), borderSide: const BorderSide(color: AppColors.primary)),
+    );
+  }
+
+  Widget _buildCreatorDropdown(List<UserModel> users) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingMedium),
+      decoration: BoxDecoration(color: AppColors.inputBackground, borderRadius: BorderRadius.circular(AppDimensions.radiusMedium)),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: _selectedCreatorId,
+          hint: const Text('Chọn người tạo'),
+          isExpanded: true,
+          dropdownColor: AppColors.cardBackground,
+          style: AppTextStyles.body1,
+          items: users.map((user) {
+            return DropdownMenuItem<String>(
+              value: user.uid,
+              child: Text('${user.displayName} (${user.email})', style: AppTextStyles.body2, overflow: TextOverflow.ellipsis),
+            );
+          }).toList(),
+          onChanged: (value) => setState(() => _selectedCreatorId = value),
+        ),
+      ),
+    );
+  }
+}

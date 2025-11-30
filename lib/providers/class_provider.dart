@@ -293,6 +293,47 @@ class ClassProvider extends BaseProvider {
     return success;
   }
 
+  /// Add member to class (Admin)
+  Future<bool> addMemberToClass(String classId, String memberId) async {
+    bool success = false;
+    await executeWithLoadingState<void>(
+      () => _classRepository.addMemberToClass(classId, memberId),
+      onStart: () => _isUpdating = true,
+      onComplete: () => _isUpdating = false,
+      onSuccess: (_) {
+        _errorMessage = null;
+        success = true;
+        // Update local state
+        _updateClassMemberIds(classId, memberId, add: true);
+      },
+      onError: (error) => _errorMessage = error,
+    );
+
+    return success;
+  }
+
+  /// Helper method to update memberIds in local class lists
+  void _updateClassMemberIds(String classId, String memberId, {required bool add}) {
+    void updateList(List<ClassModel> list) {
+      final index = list.indexWhere((c) => c.id == classId);
+      if (index != -1) {
+        final classModel = list[index];
+        final updatedMemberIds = List<String>.from(classModel.memberIds);
+        if (add && !updatedMemberIds.contains(memberId)) {
+          updatedMemberIds.add(memberId);
+        } else if (!add) {
+          updatedMemberIds.remove(memberId);
+        }
+        list[index] = classModel.copyWith(memberIds: updatedMemberIds);
+      }
+    }
+
+    updateList(_teacherClasses);
+    updateList(_memberClasses);
+    updateList(_classes);
+    notifyListeners();
+  }
+
   /// Share class - get existing shareCode or generate new one
   /// Returns shareCode or null if error
   /// Set [forceNew] to true to always generate a new code

@@ -10,6 +10,8 @@ import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
 import '../../widgets/admin/admin_missions_section.dart';
 import '../../widgets/admin/admin_levels_section.dart';
+import '../../widgets/admin/admin_lessons_section.dart';
+import '../../widgets/admin/admin_classes_section.dart';
 import 'package:intl/intl.dart';
 
 /// Màn hình Dashboard dành cho Admin - Giao diện bảng web
@@ -29,7 +31,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
     
     // Kiểm tra quyền và load danh sách users
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -194,18 +196,27 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
                   labelColor: AppColors.primary,
                   unselectedLabelColor: AppColors.textSecondary,
                   indicatorColor: AppColors.primary,
+                  isScrollable: true,
                   tabs: const [
                     Tab(
                       icon: Icon(Icons.people),
-                      text: 'Quản lý người dùng',
+                      text: 'Người dùng',
+                    ),
+                    Tab(
+                      icon: Icon(Icons.library_books),
+                      text: 'Bộ thẻ',
+                    ),
+                    Tab(
+                      icon: Icon(Icons.class_),
+                      text: 'Lớp học',
                     ),
                     Tab(
                       icon: Icon(Icons.flag),
-                      text: 'Quản lý nhiệm vụ',
+                      text: 'Nhiệm vụ',
                     ),
                     Tab(
                       icon: Icon(Icons.military_tech),
-                      text: 'Quản lý Level',
+                      text: 'Level',
                     ),
                   ],
                 ),
@@ -220,6 +231,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
               children: [
                 // Users Tab
                 _buildUsersTab(filteredUsers, userProvider),
+                // Lessons Tab
+                const AdminLessonsSection(),
+                // Classes Tab
+                const AdminClassesSection(),
                 // Missions Tab
                 const AdminMissionsSection(),
                 // Levels Tab
