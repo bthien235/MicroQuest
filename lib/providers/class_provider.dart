@@ -398,6 +398,25 @@ class ClassProvider extends BaseProvider {
     }
   }
 
+  /// Remove member from class (for leaving class)
+  Future<bool> removeMemberFromClass(String classId, String memberId) async {
+    bool success = false;
+    await executeWithLoadingState<void>(
+      () => _classRepository.removeMemberFromClass(classId, memberId),
+      onStart: () => _isUpdating = true,
+      onComplete: () => _isUpdating = false,
+      onSuccess: (_) {
+        _errorMessage = null;
+        success = true;
+        // Remove class from local memberClasses list
+        _memberClasses.removeWhere((c) => c.id == classId);
+      },
+      onError: (error) => _errorMessage = error,
+    );
+
+    return success;
+  }
+
   /// Clear error message
   void clearError() {
     _errorMessage = null;

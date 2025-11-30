@@ -191,6 +191,7 @@ class ClassPopupMenu extends StatelessWidget {
 
   Future<void> _handleLeave(BuildContext context) async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final classProvider = Provider.of<ClassProvider>(context, listen: false);
     final userId = authProvider.user?.uid;
 
     if (userId == null) return;
@@ -204,15 +205,32 @@ class ClassPopupMenu extends StatelessWidget {
       confirmColor: AppColors.warning,
       icon: Icons.exit_to_app,
       onConfirm: () async {
-        // TODO: Implement removeMemberFromClass in ClassProvider
-        // For now, just show a message
+        final success = await classProvider.removeMemberFromClass(
+          classModel.id,
+          userId,
+        );
+
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Chức năng rời lớp đang được phát triển'),
-              backgroundColor: AppColors.warning,
-            ),
-          );
+          if (success) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Đã rời khỏi lớp học'),
+                backgroundColor: AppColors.success,
+                duration: Duration(seconds: 2),
+              ),
+            );
+            // Navigate back to library screen
+            Navigator.of(context).pop();
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  classProvider.errorMessage ?? 'Lỗi khi rời khỏi lớp',
+                ),
+                backgroundColor: AppColors.error,
+              ),
+            );
+          }
         }
       },
     );
