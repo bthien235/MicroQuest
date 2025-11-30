@@ -4,9 +4,12 @@ import 'package:microquest/models/class_model.dart';
 import 'package:microquest/models/user_model.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/providers/user_provider.dart';
+import 'package:microquest/providers/class_provider.dart';
 import 'package:microquest/widgets/common/empty_state_view.dart';
 import 'package:microquest/widgets/common/loading_indicator.dart';
+import 'package:microquest/widgets/common/confirmation_dialog.dart';
 import 'package:microquest/widgets/cards/user_card.dart';
+import 'package:microquest/core/constants/app_colors.dart';
 
 /// Widget hiển thị tab danh sách thành viên trong lớp
 class MembersTab extends StatefulWidget {
@@ -37,6 +40,62 @@ class _MembersTabState extends State<MembersTab> {
     _membersFuture = userProvider.getUsersByIds(widget.classModel.memberIds);
   }
 
+  /// Show confirmation dialog to remove member
+  void _showRemoveConfirmation(BuildContext context, UserModel student) {
+    ConfirmationDialog.show(
+      context: context,
+      title: 'Xóa học sinh khỏi lớp',
+      message: 'Bạn có chắc chắn muốn xóa ${student.displayName} khỏi lớp?',
+      confirmText: 'Xóa',
+      cancelText: 'Hủy',
+      confirmColor: AppColors.error,
+      icon: Icons.person_remove,
+      onConfirm: () => _removeMember(context, student.uid),
+    );
+  }
+
+  /// Remove member from class
+  Future<void> _removeMember(BuildContext context, String memberId) async {
+    final classProvider = Provider.of<ClassProvider>(context, listen: false);
+    
+    // Show loading
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Đang xóa học sinh...')),
+    );
+
+    final success = await classProvider.removeMemberFromClass(
+      widget.classModel.id,
+      memberId,
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      // Refresh members list
+      _loadMembers();
+      setState(() {});
+
+      // Refresh parent if callback provided
+      if (widget.onRefresh != null) {
+        widget.onRefresh!();
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Đã xóa học sinh khỏi lớp'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(classProvider.errorMessage ?? 'Lỗi khi xóa học sinh'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<AuthProvider>(
@@ -48,6 +107,9 @@ class _MembersTabState extends State<MembersTab> {
             message: 'Bạn cần đăng nhập để xem danh sách thành viên',
           );
         }
+
+        // Check if current user is teacher
+        final isTeacher = authProvider.user!.uid == widget.classModel.teacherId;
 
         return FutureBuilder<List<UserModel>>(
           future: _membersFuture,
@@ -121,6 +183,9 @@ class _MembersTabState extends State<MembersTab> {
                           avatar:
                               student.displayName.substring(0, 1).toUpperCase(),
                           isTeacher: false,
+                          onRemove: isTeacher
+                              ? () => _showRemoveConfirmation(context, student)
+                              : null,
                         );
                       }),
                   ],

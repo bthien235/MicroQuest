@@ -11,6 +11,7 @@ class UserCard extends StatelessWidget {
   final int? progress;
   final bool isTeacher;
   final VoidCallback? onTap;
+  final VoidCallback? onRemove;
 
   const UserCard({
     super.key,
@@ -20,6 +21,7 @@ class UserCard extends StatelessWidget {
     this.progress,
     this.isTeacher = false,
     this.onTap,
+    this.onRemove,
   });
 
   @override
@@ -141,6 +143,31 @@ class UserCard extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+              ),
+            if (onRemove != null && !isTeacher)
+              PopupMenuButton<String>(
+                color: AppColors.cardBackground,
+                onSelected: (value) {
+                  if (value == 'remove') {
+                    onRemove?.call();
+                  }
+                },
+                itemBuilder: (BuildContext context) => [
+                  const PopupMenuItem<String>(
+                    value: 'remove',
+                    child: Row(
+                      children: [
+                        Icon(Icons.person_remove, color: AppColors.error, size: 20),
+                        SizedBox(width: 12),
+                        Text(
+                          'Xóa khỏi lớp',
+                          style: TextStyle(color: AppColors.error),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                icon: const Icon(Icons.more_vert, color: AppColors.textSecondary),
               ),
           ],
         ),
