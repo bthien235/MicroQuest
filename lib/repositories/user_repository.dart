@@ -2,18 +2,22 @@ import '../api/user_api.dart';
 import '../models/user_model.dart';
 import '../models/user_progress_model.dart';
 import '../models/enums/user_role.dart';
+import '../models/level_config_model.dart';
 import 'mappers/user_mapper.dart';
 import 'mappers/user_progress_mapper.dart';
 import 'validators/user_validator.dart';
 import '../core/errors/error_handler.dart';
+import 'level_repository.dart';
 
 /// Repository for user operations
 /// Contains business logic and validation
 /// No Firebase imports - uses DTOs from API layer
 class UserRepository {
   final UserApi _userApi;
+  final LevelRepository _levelRepository;
 
-  UserRepository(this._userApi);
+  UserRepository(this._userApi, {LevelRepository? levelRepository})
+      : _levelRepository = levelRepository ?? LevelRepository();
 
   /// Get user by ID
   Future<UserModel?> getUserById(String uid) async {
@@ -281,6 +285,73 @@ class UserRepository {
     try {
       UserValidator.validateUserId(uid);
       await _userApi.updateUserRole(uid, role.value);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Update user XP and recalculate level based on level config
+  /// deltaXp: số XP cần thêm (có thể âm để trừ XP)
+  Future<void> updateUserXpAndLevel(String uid, int deltaXp) async {
+    try {
+      UserValidator.validateUserId(uid);
+
+      // Lấy thông tin user hiện tại
+      final user = await getUserById(uid);
+      if (user == null) {
+        throw Exception('User không tồn tại');
+      }
+
+      // Tính XP mới
+      int newXp = user.xp + deltaXp;
+      if (newXp < 0) newXp = 0; // XP không được âm
+
+      // Lấy danh sách level configs
+      final levels = await _levelRepository.getAllLevels();
+      if (levels.isEmpty) {
+        throw Exception('Chưa có cấu hình level nào trong hệ thống');
+      }
+
+      // Tính level mới dựa trên XP
+      final newLevel = _levelRepository.calculateLevelFromXp(newXp, levels);
+
+      // Cập nhật XP và level vào Firestore
+      await _userApi.updateUserProfile(uid, {
+        'xp': newXp,
+        'level': newLevel,
+        'updatedAt': DateTime.now(),
+      });
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Tính level từ XP (helper method)
+  Future<int> calculateLevelFromXp(int xp) async {
+    try {
+      final levels = await _levelRepository.getAllLevels();
+      if (levels.isEmpty) return 1;
+      return _levelRepository.calculateLevelFromXp(xp, levels);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Lấy thông tin level tiếp theo
+  Future<LevelConfigModel?> getNextLevel(int currentLevel) async {
+    try {
+      final levels = await _levelRepository.getAllLevels();
+      return _levelRepository.getNextLevel(currentLevel, levels);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Tính XP cần để lên level tiếp theo
+  Future<int?> getXpToNextLevel(int currentXp, int currentLevel) async {
+    try {
+      final levels = await _levelRepository.getAllLevels();
+      return _levelRepository.getXpToNextLevel(currentXp, currentLevel, levels);
     } catch (e) {
       throw Exception(ErrorHandler.handleFirestoreError(e));
     }

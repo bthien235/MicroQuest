@@ -9,6 +9,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
 import '../../widgets/admin/admin_missions_section.dart';
+import '../../widgets/admin/admin_levels_section.dart';
 import 'package:intl/intl.dart';
 
 /// Màn hình Dashboard dành cho Admin - Giao diện bảng web
@@ -28,7 +29,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     
     // Kiểm tra quyền và load danh sách users
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -202,6 +203,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
                       icon: Icon(Icons.flag),
                       text: 'Quản lý nhiệm vụ',
                     ),
+                    Tab(
+                      icon: Icon(Icons.military_tech),
+                      text: 'Quản lý Level',
+                    ),
                   ],
                 ),
               ],
@@ -217,6 +222,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
                 _buildUsersTab(filteredUsers, userProvider),
                 // Missions Tab
                 const AdminMissionsSection(),
+                // Levels Tab
+                const Padding(
+                  padding: EdgeInsets.all(AppDimensions.paddingLarge),
+                  child: AdminLevelsSection(),
+                ),
               ],
             ),
           ),
