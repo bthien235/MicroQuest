@@ -47,4 +47,16 @@ class LevelApi {
   Future<void> deleteLevel(String id) async {
     await _levelsCollection.doc(id).delete();
   }
+
+  /// Lấy tất cả levels dưới dạng DTO (để tính toán level)
+  Future<List<LevelConfigDTO>> getAllLevelConfigs() async {
+    final snapshot = await _levelsCollection
+        .orderBy('level', descending: false)
+        .get();
+
+    return snapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      return LevelConfigDTO.fromMap(data);
+    }).toList();
+  }
 }

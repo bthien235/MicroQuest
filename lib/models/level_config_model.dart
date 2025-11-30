@@ -1,40 +1,27 @@
+/// Model cho cấu hình level
 class LevelConfigModel {
   final String id;
   final int level;
   final int xpRequired;
 
-  const LevelConfigModel({
+  LevelConfigModel({
     required this.id,
     required this.level,
     required this.xpRequired,
   });
 
-  LevelConfigModel copyWith({
-    String? id,
-    int? level,
-    int? xpRequired,
-  }) {
+  factory LevelConfigModel.fromMap(String id, Map<String, dynamic> map) {
     return LevelConfigModel(
-      id: id ?? this.id,
-      level: level ?? this.level,
-      xpRequired: xpRequired ?? this.xpRequired,
+      id: id,
+      level: map['level'] ?? 1,
+      xpRequired: map['xpRequired'] ?? 0,
     );
   }
 
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-
-    return other is LevelConfigModel &&
-        other.id == id &&
-        other.level == level &&
-        other.xpRequired == xpRequired;
+  Map<String, dynamic> toMap() {
+    return {
+      'level': level,
+      'xpRequired': xpRequired,
+    };
   }
-
-  @override
-  int get hashCode => id.hashCode ^ level.hashCode ^ xpRequired.hashCode;
-
-  @override
-  String toString() =>
-      'LevelConfigModel(id: $id, level: $level, xpRequired: $xpRequired)';
 }

@@ -42,11 +42,11 @@ class NavigationService {
     return navigatorKey.currentState!.pushNamed(RouteNames.home);
   }
 
-  // ============ Quest Navigation ============
+  // ============ Mission Navigation ============
 
-  /// Navigate to quest screen
-  static Future<void> toQuest() {
-    return navigatorKey.currentState!.pushNamed(RouteNames.quest);
+  /// Navigate to mission screen
+  static Future<void> toMission() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.mission);
   }
 
   // ============ Learning Navigation ============

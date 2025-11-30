@@ -4,7 +4,7 @@ import '../screens/auth/signup_screen.dart';
 import '../screens/auth/auth_wrapper.dart';
 import '../screens/main_screen.dart';
 import '../screens/welcome/onboarding_page.dart';
-import '../screens/quest/quest_screen.dart';
+import '../screens/mission/mission_screen.dart';
 import '../screens/learning/learning_modes_screen.dart';
 import '../screens/learning/flashcard_learning_screen.dart';
 import '../screens/library/create_studyset_screen.dart';
@@ -45,9 +45,9 @@ class AppRouter {
       case RouteNames.home:
         return _buildRoute(const MainScreen());
 
-      // ============ Quest ============
-      case RouteNames.quest:
-        return _buildRoute(const QuestScreen());
+      // ============ Mission ============
+      case RouteNames.mission:
+        return _buildRoute(const MissionScreen());
 
       // ============ Learning ============
       case RouteNames.learningModes:

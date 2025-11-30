@@ -1,5 +1,11 @@
 import '../models/mission_model.dart';
+import '../models/mission_with_progress_model.dart';
 import '../repositories/mission_repository.dart';
+import '../services/mission_service.dart';
+import '../api/mission_api.dart';
+import '../api/mission_progress_api.dart';
+import '../api/user_api.dart';
+import '../api/level_api.dart';
 import '../core/errors/error_handler.dart';
 import 'base/base_provider.dart';
 import 'base/provider_state.dart';
@@ -8,19 +14,32 @@ import 'base/provider_state.dart';
 /// Extends BaseProvider for consistent behavior
 class MissionProvider extends BaseProvider {
   final MissionRepository _repository = MissionRepository();
+  late final MissionService _missionService;
+
+  MissionProvider() {
+    _missionService = MissionService(
+      missionApi: MissionApi(),
+      missionProgressApi: MissionProgressApi(),
+      userApi: UserApi(),
+      levelApi: LevelApi(),
+    );
+  }
 
   // State
   ProviderState<List<MissionModel>> _missionsState = ProviderState.idle();
   ProviderState<MissionModel> _missionState = ProviderState.idle();
+  ProviderState<List<MissionWithProgressModel>> _userMissionsState = ProviderState.idle();
   String? _errorMessage;
 
   // Getters
   ProviderState<List<MissionModel>> get missionsState => _missionsState;
   ProviderState<MissionModel> get missionState => _missionState;
+  ProviderState<List<MissionWithProgressModel>> get userMissionsState => _userMissionsState;
   List<MissionModel> get missions => _missionsState.data ?? [];
+  List<MissionWithProgressModel> get userMissions => _userMissionsState.data ?? [];
   MissionModel? get currentMission => _missionState.data;
   String? get errorMessage => _errorMessage;
-  bool get isLoading => _missionsState.isLoading || _missionState.isLoading;
+  bool get isLoading => _missionsState.isLoading || _missionState.isLoading || _userMissionsState.isLoading;
 
   /// Get all missions
   Future<void> getAllMissions() async {
@@ -180,11 +199,59 @@ class MissionProvider extends BaseProvider {
     }
   }
 
+  /// Load missions cho user (kèm progress)
+  Future<void> loadUserMissions(String uid, List<String> userClassIds) async {
+    _userMissionsState = ProviderState.loading();
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final missions = await _missionService.loadMissionsForUser(
+        uid: uid,
+        userClassIds: userClassIds,
+      );
+      _userMissionsState = ProviderState.success(missions);
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = ErrorHandler.handleGenericError(e);
+      _userMissionsState = ProviderState.error(_errorMessage!);
+      notifyListeners();
+    }
+  }
+
+  /// Hoàn thành mission (cộng XP, tính level, cập nhật streak)
+  Future<bool> completeMission(String uid, MissionModel mission) async {
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _missionService.completeMission(
+        uid: uid,
+        mission: mission,
+      );
+
+      // Reload user missions sau khi hoàn thành
+      final currentMissions = _userMissionsState.data ?? [];
+      final userClassIds = currentMissions
+          .expand((m) => m.mission.classIds)
+          .toSet()
+          .toList();
+      
+      await loadUserMissions(uid, userClassIds);
+      return true;
+    } catch (e) {
+      _errorMessage = ErrorHandler.handleGenericError(e);
+      notifyListeners();
+      return false;
+    }
+  }
+
   /// Clear state
   @override
   void clearState() {
     _missionsState = ProviderState.idle();
     _missionState = ProviderState.idle();
+    _userMissionsState = ProviderState.idle();
     _errorMessage = null;
     notifyListeners();
   }

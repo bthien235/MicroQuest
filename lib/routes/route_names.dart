@@ -13,8 +13,8 @@ class RouteNames {
   // ============ Main Routes ============
   static const String home = '/home';
 
-  // ============ Quest Routes ============
-  static const String quest = '/quest';
+  // ============ Mission Routes ============
+  static const String mission = '/mission';
 
   // ============ Learning Routes ============
   static const String learningModes = '/learning-modes';

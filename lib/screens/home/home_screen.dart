@@ -113,7 +113,7 @@ class _HomeScreenState extends State<HomeScreen>
                     ),
                     InkWell(
                       onTap: () {
-                        Navigator.pushNamed(context, RouteNames.quest);
+                        Navigator.pushNamed(context, RouteNames.mission);
                       },
                       borderRadius: BorderRadius.circular(
                         AppDimensions.radiusSmall,

@@ -119,4 +119,71 @@ class MissionApi {
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
+
+  /// Get global missions (scope=global, isActive=true)
+  /// Sort ở client-side để tránh cần composite index
+  Future<List<MissionDto>> getGlobalMissions() async {
+    final snapshot = await _firestore
+        .collection('missions')
+        .where('scope', isEqualTo: 'global')
+        .where('isActive', isEqualTo: true)
+        .get();
+
+    final missions =
+        snapshot.docs.map((doc) => MissionDto.fromFirestore(doc)).toList();
+
+    // Sort ở client-side
+    missions.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return missions;
+  }
+
+  /// Get class missions (scope=class, classIds arrayContainsAny userClassIds, isActive=true)
+  /// Firestore không hỗ trợ arrayContainsAny + nhiều where, nên query đơn giản hơn
+  Future<List<MissionDto>> getClassMissions(List<String> classIds) async {
+    if (classIds.isEmpty) return [];
+
+    // Query chỉ với scope và isActive, filter classIds ở client
+    final snapshot = await _firestore
+        .collection('missions')
+        .where('scope', isEqualTo: 'class')
+        .where('isActive', isEqualTo: true)
+        .get();
+
+    final missions =
+        snapshot.docs.map((doc) => MissionDto.fromFirestore(doc)).toList();
+
+    // Filter classIds ở client-side
+    final filtered = missions.where((m) {
+      return m.classIds.any((id) => classIds.contains(id));
+    }).toList();
+
+    // Sort ở client-side
+    filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return filtered;
+  }
+
+  /// Get lesson missions (scope=lesson, lessonIds arrayContainsAny userLessonIds, isActive=true)
+  /// Firestore không hỗ trợ arrayContainsAny + nhiều where, nên query đơn giản hơn
+  Future<List<MissionDto>> getLessonMissions(List<String> lessonIds) async {
+    if (lessonIds.isEmpty) return [];
+
+    // Query chỉ với scope và isActive, filter lessonIds ở client
+    final snapshot = await _firestore
+        .collection('missions')
+        .where('scope', isEqualTo: 'lesson')
+        .where('isActive', isEqualTo: true)
+        .get();
+
+    final missions =
+        snapshot.docs.map((doc) => MissionDto.fromFirestore(doc)).toList();
+
+    // Filter lessonIds ở client-side
+    final filtered = missions.where((m) {
+      return m.lessonIds.any((id) => lessonIds.contains(id));
+    }).toList();
+
+    // Sort ở client-side
+    filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return filtered;
+  }
 }
