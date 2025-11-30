@@ -30,7 +30,10 @@ class LearningScreenMenu extends StatelessWidget {
     return Consumer2<LessonProvider, AuthProvider>(
       builder: (context, lessonProvider, authProvider, _) {
         final isOwner = authProvider.user?.uid == lesson.creatorId;
-        final isSavedLesson = lessonProvider.savedLessonIds.contains(lesson.id);
+        
+        // Check if lesson is in savedLessons list (already fetched from server)
+        final isSavedLesson = lessonProvider.savedLessons
+            .any((savedLesson) => savedLesson.id == lesson.id);
 
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -170,17 +173,28 @@ class LearningScreenMenu extends StatelessWidget {
       cancelText: 'Hủy',
       confirmColor: AppColors.warning,
       icon: Icons.exit_to_app,
-      onConfirm: () {
+      onConfirm: () async {
         final lessonProvider = Provider.of<LessonProvider>(
           context,
           listen: false,
         );
-        lessonProvider.removeSavedLesson(lesson.id);
-        if (context.mounted) {
-          NavigationService.pop();
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Đã rời khỏi học phần')),
+        final authProvider = Provider.of<AuthProvider>(
+          context,
+          listen: false,
+        );
+        
+        if (authProvider.user != null) {
+          await lessonProvider.removeSavedLesson(
+            authProvider.user!.uid,
+            lesson.id,
           );
+          
+          if (context.mounted) {
+            NavigationService.pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Đã rời khỏi học phần')),
+            );
+          }
         }
       },
     );

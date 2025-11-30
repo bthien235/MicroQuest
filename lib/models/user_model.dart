@@ -10,6 +10,7 @@ class UserModel {
   final DateTime lastActiveDate;
   final DateTime createdAt;
   final Map<String, DateTime> achievements;
+  final List<String> savedLessons; // Lesson IDs saved by user
 
   UserModel({
     required this.uid,
@@ -23,6 +24,7 @@ class UserModel {
     required this.lastActiveDate,
     required this.createdAt,
     required this.achievements,
+    this.savedLessons = const [],
   });
 
   // Create a copy with updated fields
@@ -38,6 +40,7 @@ class UserModel {
     DateTime? lastActiveDate,
     DateTime? createdAt,
     Map<String, DateTime>? achievements,
+    List<String>? savedLessons,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -51,6 +54,7 @@ class UserModel {
       lastActiveDate: lastActiveDate ?? this.lastActiveDate,
       createdAt: createdAt ?? this.createdAt,
       achievements: achievements ?? this.achievements,
+      savedLessons: savedLessons ?? this.savedLessons,
     );
   }
 

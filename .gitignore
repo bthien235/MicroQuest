@@ -145,6 +145,10 @@ local.properties
 *.jks
 *.keystore
 
+# Firebase Service Account (QUAN TRỌNG - KHÔNG COMMIT)
+service-account-key.json
+**/service-account*.json
+
 .vscode
 .kiro
 .idea

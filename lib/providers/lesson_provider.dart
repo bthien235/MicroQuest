@@ -1,4 +1,5 @@
 import '../repositories/lesson_repository.dart';
+import '../repositories/user_repository.dart';
 import '../models/lesson_model.dart';
 import '../models/card_model.dart';
 import 'base/base_provider.dart';
@@ -7,14 +8,15 @@ import 'base/base_provider.dart';
 /// Extends BaseProvider for consistent state handling
 class LessonProvider extends BaseProvider {
   final LessonRepository _lessonRepository;
+  final UserRepository _userRepository;
 
   List<LessonModel> _lessons = [];
   List<LessonModel> _publicLessons = [];
   List<LessonModel> _userLessons = [];
   List<LessonModel> _searchResults = [];
   List<LessonModel> _classLessons = [];
-  List<LessonModel> _savedLessons = []; // Lessons joined by share code
-  List<String> _savedLessonIds = []; // IDs of saved lessons (persisted locally)
+  List<LessonModel> _savedLessons = []; // Lessons joined by share code (fetched from Firestore)
+  // NOTE: Không cache savedLessonIds - luôn fetch từ Firestore khi cần
 
   bool _isLoading = false;
   bool _isLoadingClassLessons = false;
@@ -27,7 +29,6 @@ class LessonProvider extends BaseProvider {
   List<LessonModel> get searchResults => _searchResults;
   List<LessonModel> get classLessons => _classLessons;
   List<LessonModel> get savedLessons => _savedLessons;
-  List<String> get savedLessonIds => _savedLessonIds;
 
   bool get isLoading => _isLoading;
   bool get isLoadingClassLessons => _isLoadingClassLessons;
@@ -102,7 +103,7 @@ class LessonProvider extends BaseProvider {
   }
 
   // Constructor
-  LessonProvider(this._lessonRepository);
+  LessonProvider(this._lessonRepository, this._userRepository);
 
   /// Fetch all lessons
   Future<void> fetchLessons() async {
@@ -340,7 +341,6 @@ class LessonProvider extends BaseProvider {
         _searchResults.removeWhere((lesson) => lesson.id == lessonId);
         _classLessons.removeWhere((lesson) => lesson.id == lessonId);
         _savedLessons.removeWhere((lesson) => lesson.id == lessonId);
-        _savedLessonIds.remove(lessonId);
         _errorMessage = null;
         success = true;
       },
@@ -413,6 +413,7 @@ class LessonProvider extends BaseProvider {
 
   /// Save lesson by share code (join lesson)
   /// Returns LessonModel if successful, null if error
+  /// Now syncs with Firestore instead of local storage only
   Future<LessonModel?> saveLessonByCode(String code, String userId) async {
     final lessonId = await executeWithLoading(
       () => _lessonRepository.getLessonByShareCode(code),
@@ -433,8 +434,9 @@ class LessonProvider extends BaseProvider {
       return null;
     }
 
-    // Check if already saved
-    if (_savedLessonIds.contains(lessonId)) {
+    // Check if already saved (query from Firestore)
+    final savedIds = await _userRepository.getSavedLessonIds(userId);
+    if (savedIds.contains(lessonId)) {
       _errorMessage = 'Bạn đã lưu bộ thẻ này rồi';
       notifyListeners();
       return lesson;
@@ -447,46 +449,72 @@ class LessonProvider extends BaseProvider {
       return lesson;
     }
 
-    // Add to saved lessons
-    _savedLessonIds.add(lessonId);
-    _savedLessons.add(lesson);
-    _errorMessage = null;
-    notifyListeners();
-
-    return lesson;
+    // Save to Firestore
+    try {
+      await _userRepository.addSavedLesson(userId, lessonId);
+      
+      // Re-fetch saved lessons from server to ensure consistency
+      await fetchSavedLessons(userId);
+      
+      _errorMessage = null;
+      return lesson;
+    } catch (e) {
+      _errorMessage = 'Lỗi khi lưu bộ thẻ: ${e.toString()}';
+      notifyListeners();
+      return null;
+    }
   }
 
-  /// Fetch saved lessons by IDs
-  Future<void> fetchSavedLessons() async {
-    if (_savedLessonIds.isEmpty) {
-      _savedLessons = [];
-      notifyListeners();
-      return;
-    }
+  /// Fetch saved lessons from Firestore (100% from server, no local cache)
+  /// Always fetches fresh data from Firestore
+  Future<void> fetchSavedLessons(String userId) async {
+    await executeWithLoadingState<void>(
+      () async {
+        // 1. Get saved lesson IDs from Firestore (always fresh)
+        final savedIds = await _userRepository.getSavedLessonIds(userId);
 
-    await executeWithLoadingState(
-      () => _lessonRepository.getLessonsByIds(_savedLessonIds),
+        // 2. Fetch full lesson data if there are saved lessons
+        if (savedIds.isNotEmpty) {
+          final lessons = await _lessonRepository.getLessonsByIds(savedIds);
+          _savedLessons = lessons;
+        } else {
+          _savedLessons = [];
+        }
+      },
       onStart: () => _isLoading = true,
       onComplete: () => _isLoading = false,
-      onSuccess: (lessons) {
-        _savedLessons = lessons;
-        _errorMessage = null;
-      },
+      onSuccess: (_) => _errorMessage = null,
       onError: (error) => _errorMessage = error,
     );
   }
 
-  /// Set saved lesson IDs (for restoring from local storage)
-  void setSavedLessonIds(List<String> ids) {
-    _savedLessonIds = ids;
-    notifyListeners();
+  /// Check if a lesson is saved (queries Firestore directly)
+  /// Returns true if lesson is in user's savedLessons array
+  Future<bool> isLessonSaved(String userId, String lessonId) async {
+    try {
+      final savedIds = await _userRepository.getSavedLessonIds(userId);
+      return savedIds.contains(lessonId);
+    } catch (e) {
+      _errorMessage = 'Lỗi khi kiểm tra: ${e.toString()}';
+      return false;
+    }
   }
 
-  /// Remove lesson from saved
-  void removeSavedLesson(String lessonId) {
-    _savedLessonIds.remove(lessonId);
-    _savedLessons.removeWhere((lesson) => lesson.id == lessonId);
-    notifyListeners();
+  /// Remove lesson from saved (syncs with Firestore)
+  /// After removal, re-fetches the list from server
+  Future<void> removeSavedLesson(String userId, String lessonId) async {
+    try {
+      // Remove from Firestore
+      await _userRepository.removeSavedLesson(userId, lessonId);
+      
+      // Re-fetch from server to ensure consistency
+      await fetchSavedLessons(userId);
+      
+      _errorMessage = null;
+    } catch (e) {
+      _errorMessage = 'Lỗi khi xóa bộ thẻ: ${e.toString()}';
+      notifyListeners();
+    }
   }
 
   /// Refresh all lessons
@@ -514,7 +542,6 @@ class LessonProvider extends BaseProvider {
     _searchResults = [];
     _classLessons = [];
     _savedLessons = [];
-    // Note: Don't clear _savedLessonIds as it should persist
     _isLoading = false;
     _isLoadingClassLessons = false;
     _errorMessage = null;

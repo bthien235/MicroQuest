@@ -230,4 +230,38 @@ class UserRepository {
       throw Exception(ErrorHandler.handleFirestoreError(e));
     }
   }
+
+  /// Add lesson to user's saved lessons
+  Future<void> addSavedLesson(String uid, String lessonId) async {
+    try {
+      UserValidator.validateUserId(uid);
+      UserValidator.validateLessonId(lessonId);
+
+      await _userApi.addSavedLesson(uid, lessonId);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Remove lesson from user's saved lessons
+  Future<void> removeSavedLesson(String uid, String lessonId) async {
+    try {
+      UserValidator.validateUserId(uid);
+      UserValidator.validateLessonId(lessonId);
+
+      await _userApi.removeSavedLesson(uid, lessonId);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Get user's saved lesson IDs
+  Future<List<String>> getSavedLessonIds(String uid) async {
+    try {
+      UserValidator.validateUserId(uid);
+      return await _userApi.getSavedLessonIds(uid);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
 }

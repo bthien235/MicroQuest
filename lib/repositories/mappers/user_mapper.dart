@@ -20,7 +20,15 @@ class UserMapper {
       lastActiveDate: _parseTimestamp(data['lastActiveDate']),
       createdAt: _parseTimestamp(data['createdAt']),
       achievements: _parseAchievements(data['achievements']),
+      savedLessons: _parseSavedLessons(data['savedLessons']),
     );
+  }
+
+  /// Parse saved lessons list from Firestore
+  static List<String> _parseSavedLessons(dynamic savedLessons) {
+    if (savedLessons == null) return [];
+    if (savedLessons is! List) return [];
+    return savedLessons.cast<String>();
   }
 
   /// Parse Timestamp to DateTime

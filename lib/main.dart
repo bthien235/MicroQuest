@@ -55,7 +55,10 @@ class MyApp extends StatelessWidget {
 
         // Lesson Provider
         ChangeNotifierProvider(
-          create: (_) => LessonProvider(LessonRepository(LessonApi())),
+          create: (_) => LessonProvider(
+            LessonRepository(LessonApi()),
+            UserRepository(UserApi()),
+          ),
         ),
 
         // User Provider
@@ -79,6 +82,7 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
         initialRoute: '/',
         onGenerateRoute: AppRouter.generateRoute,
+        
       ),
     );
   }

@@ -60,7 +60,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     if (authProvider.user != null) {
       final userId = authProvider.user!.uid;
       lessonProvider.fetchLessonsByCreator(userId);
-      lessonProvider.fetchSavedLessons();
+      lessonProvider.fetchSavedLessons(userId);
       classProvider.fetchClassesByMember(userId);
       classProvider.fetchClassesByTeacher(userId);
     }

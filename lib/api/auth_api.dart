@@ -49,6 +49,7 @@ class AuthApi {
       'lastActiveDate': FieldValue.serverTimestamp(),
       'achievements': {},
       'photoURL': '',
+      'savedLessons': [], // Tự động thêm savedLessons khi tạo user
     });
 
     // Get user data and return as DTO
@@ -127,6 +128,7 @@ class AuthApi {
         'lastActiveDate': FieldValue.serverTimestamp(),
         'achievements': {},
         'provider': 'google',
+        'savedLessons': [], // Tự động thêm savedLessons khi tạo user
       });
 
       // Reload user doc after creation

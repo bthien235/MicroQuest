@@ -206,6 +206,41 @@ class UserApi {
     return _firestore.collection('users').doc(uid).snapshots();
   }
 
+  /// Add lesson to user's saved lessons
+  Future<void> addSavedLesson(String uid, String lessonId) async {
+    // Sử dụng set với merge: true để tự động tạo field nếu chưa có
+    await _firestore.collection('users').doc(uid).set({
+      'savedLessons': FieldValue.arrayUnion([lessonId]),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  /// Remove lesson from user's saved lessons
+  Future<void> removeSavedLesson(String uid, String lessonId) async {
+    // Sử dụng set với merge: true để tránh lỗi nếu field không tồn tại
+    await _firestore.collection('users').doc(uid).set({
+      'savedLessons': FieldValue.arrayRemove([lessonId]),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  /// Get user's saved lesson IDs
+  Future<List<String>> getSavedLessonIds(String uid) async {
+    final userDoc = await _firestore.collection('users').doc(uid).get();
+    if (!userDoc.exists) {
+      throw Exception('User not found');
+    }
+
+    // Sử dụng data() để tránh exception khi field không tồn tại
+    final data = userDoc.data();
+    if (data == null) {
+      return [];
+    }
+
+    final savedLessons = data['savedLessons'] as List<dynamic>?;
+    return savedLessons?.cast<String>() ?? [];
+  }
+
   /// Calculate level based on XP
   /// Private helper method
   int _calculateLevel(int xp) {

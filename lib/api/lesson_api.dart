@@ -64,8 +64,42 @@ class LessonApi {
   }
 
   /// Delete lesson
+  /// Also removes lessonId from all classes and users' savedLessons
   Future<void> deleteLesson(String lessonId) async {
-    await _firestore.collection('lessons').doc(lessonId).delete();
+    final batch = _firestore.batch();
+
+    // 1. Delete lesson document
+    final lessonRef = _firestore.collection('lessons').doc(lessonId);
+    batch.delete(lessonRef);
+
+    // 2. Remove lessonId from all classes
+    final classesSnapshot = await _firestore
+        .collection('classes')
+        .where('lessonIds', arrayContains: lessonId)
+        .get();
+
+    for (var classDoc in classesSnapshot.docs) {
+      batch.update(classDoc.reference, {
+        'lessonIds': FieldValue.arrayRemove([lessonId]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+
+    // 3. Remove lessonId from all users' savedLessons
+    final usersSnapshot = await _firestore
+        .collection('users')
+        .where('savedLessons', arrayContains: lessonId)
+        .get();
+
+    for (var userDoc in usersSnapshot.docs) {
+      batch.update(userDoc.reference, {
+        'savedLessons': FieldValue.arrayRemove([lessonId]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+
+    // Commit all changes
+    await batch.commit();
   }
 
   /// Increment study count
