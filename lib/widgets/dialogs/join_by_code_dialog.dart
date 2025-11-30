@@ -31,6 +31,7 @@ class JoinByCodeDialog extends StatefulWidget {
 class _JoinByCodeDialogState extends State<JoinByCodeDialog> {
   final TextEditingController _codeController = TextEditingController();
   String _selectedType = 'class'; // 'class' or 'lesson'
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -46,77 +47,84 @@ class _JoinByCodeDialogState extends State<JoinByCodeDialog> {
         'Tham gia bằng mã',
         style: TextStyle(color: AppColors.textPrimary),
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Chọn loại:',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppDimensions.spaceSmall),
-          Row(
-            children: [
-              Expanded(
-                child: _buildTypeOption(
-                  label: 'Lớp học',
-                  icon: Icons.school,
-                  isSelected: _selectedType == 'class',
-                  onTap: () => setState(() => _selectedType = 'class'),
+      content: _isLoading
+          ? const SizedBox(
+              height: 100,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Chọn loại:',
+                  style: TextStyle(color: AppColors.textSecondary),
+                ),
+                const SizedBox(height: AppDimensions.spaceSmall),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _buildTypeOption(
+                        label: 'Lớp học',
+                        icon: Icons.school,
+                        isSelected: _selectedType == 'class',
+                        onTap: () => setState(() => _selectedType = 'class'),
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.spaceSmall),
+                    Expanded(
+                      child: _buildTypeOption(
+                        label: 'Bộ thẻ',
+                        icon: Icons.style,
+                        isSelected: _selectedType == 'lesson',
+                        onTap: () => setState(() => _selectedType = 'lesson'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.spaceDefault),
+                TextField(
+                  controller: _codeController,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    letterSpacing: 2,
+                  ),
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: InputDecoration(
+                    hintText: 'Nhập mã chia sẻ',
+                    hintStyle: const TextStyle(color: AppColors.textHint),
+                    filled: true,
+                    fillColor: AppColors.secondaryBackground,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+                      borderSide: BorderSide.none,
+                    ),
+                    prefixIcon: Icon(
+                      _selectedType == 'class' ? Icons.school : Icons.style,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+      actions: _isLoading
+          ? []
+          : [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text(
+                  'Hủy',
+                  style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
-              const SizedBox(width: AppDimensions.spaceSmall),
-              Expanded(
-                child: _buildTypeOption(
-                  label: 'Bộ thẻ',
-                  icon: Icons.style,
-                  isSelected: _selectedType == 'lesson',
-                  onTap: () => setState(() => _selectedType = 'lesson'),
+              ElevatedButton(
+                onPressed: _handleJoin,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
                 ),
+                child: const Text('Tham gia'),
               ),
             ],
-          ),
-          const SizedBox(height: AppDimensions.spaceDefault),
-          TextField(
-            controller: _codeController,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              letterSpacing: 2,
-            ),
-            textCapitalization: TextCapitalization.characters,
-            decoration: InputDecoration(
-              hintText: 'Nhập mã chia sẻ',
-              hintStyle: const TextStyle(color: AppColors.textHint),
-              filled: true,
-              fillColor: AppColors.secondaryBackground,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                borderSide: BorderSide.none,
-              ),
-              prefixIcon: Icon(
-                _selectedType == 'class' ? Icons.school : Icons.style,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text(
-            'Hủy',
-            style: TextStyle(color: AppColors.textSecondary),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: _handleJoin,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-          ),
-          child: const Text('Tham gia'),
-        ),
-      ],
     );
   }
 
@@ -162,7 +170,7 @@ class _JoinByCodeDialogState extends State<JoinByCodeDialog> {
     );
   }
 
-  void _handleJoin() {
+  Future<void> _handleJoin() async {
     final code = _codeController.text.trim().toUpperCase();
     if (code.isEmpty) {
       Navigator.pop(
@@ -175,11 +183,6 @@ class _JoinByCodeDialogState extends State<JoinByCodeDialog> {
       return;
     }
 
-    Navigator.pop(context);
-    _joinByCode(code, _selectedType);
-  }
-
-  Future<void> _joinByCode(String code, String type) async {
     final authProvider = Provider.of<AuthProvider>(context, listen: false);
     final userId = authProvider.user?.uid;
 
@@ -194,14 +197,13 @@ class _JoinByCodeDialogState extends State<JoinByCodeDialog> {
       return;
     }
 
-    // Show loading
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
+    // Show loading state
+    setState(() {
+      _isLoading = true;
+    });
 
-    if (type == 'class') {
+    // Perform join operation
+    if (_selectedType == 'class') {
       await _joinClass(code, userId);
     } else {
       await _joinLesson(code, userId);
@@ -213,8 +215,8 @@ class _JoinByCodeDialogState extends State<JoinByCodeDialog> {
     final result = await classProvider.joinClassByCode(code, userId);
 
     if (!mounted) return;
-    Navigator.pop(context); // Close loading
 
+    // Prepare result
     JoinResult joinResult;
     if (result != null) {
       final errorMsg = classProvider.errorMessage ?? '';
@@ -237,6 +239,7 @@ class _JoinByCodeDialogState extends State<JoinByCodeDialog> {
       );
     }
 
+    // Close dialog and return result
     if (mounted) {
       Navigator.pop(context, joinResult);
     }
@@ -247,8 +250,8 @@ class _JoinByCodeDialogState extends State<JoinByCodeDialog> {
     final result = await lessonProvider.saveLessonByCode(code, userId);
 
     if (!mounted) return;
-    Navigator.pop(context); // Close loading
 
+    // Prepare result
     JoinResult joinResult;
     if (result != null) {
       final errorMsg = lessonProvider.errorMessage ?? '';
@@ -272,6 +275,7 @@ class _JoinByCodeDialogState extends State<JoinByCodeDialog> {
       );
     }
 
+    // Close dialog and return result
     if (mounted) {
       Navigator.pop(context, joinResult);
     }

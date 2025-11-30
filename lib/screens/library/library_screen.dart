@@ -100,11 +100,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
       ),
     );
 
-    // Switch to saved filter if successful
+    // Switch to saved filter and refresh data if successful
     if (result.shouldRefresh) {
       setState(() {
         _selectedFilter = LibraryFilter.saved;
       });
+      // Refresh data to update UI
+      _fetchData();
     }
   }
 

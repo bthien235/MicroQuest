@@ -65,14 +65,21 @@ class LessonApi {
 
   /// Delete lesson
   /// Also removes lessonId from all classes and users' savedLessons
+  /// AND deletes all cards in the lesson's subcollection
   Future<void> deleteLesson(String lessonId) async {
     final batch = _firestore.batch();
-
-    // 1. Delete lesson document
     final lessonRef = _firestore.collection('lessons').doc(lessonId);
+
+    // 1. Delete all cards in the lesson's subcollection
+    final cardsSnapshot = await lessonRef.collection('cards').get();
+    for (var cardDoc in cardsSnapshot.docs) {
+      batch.delete(cardDoc.reference);
+    }
+
+    // 2. Delete lesson document
     batch.delete(lessonRef);
 
-    // 2. Remove lessonId from all classes
+    // 3. Remove lessonId from all classes
     final classesSnapshot = await _firestore
         .collection('classes')
         .where('lessonIds', arrayContains: lessonId)
@@ -85,7 +92,7 @@ class LessonApi {
       });
     }
 
-    // 3. Remove lessonId from all users' savedLessons
+    // 4. Remove lessonId from all users' savedLessons
     final usersSnapshot = await _firestore
         .collection('users')
         .where('savedLessons', arrayContains: lessonId)

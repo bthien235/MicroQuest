@@ -426,6 +426,7 @@ class ClassProvider extends BaseProvider {
 
   /// Join class by share code
   /// Returns ClassModel if successful, null if error
+  /// NOTE: Does NOT auto-fetch member classes - caller should refresh manually
   Future<ClassModel?> joinClassByCode(String code, String userId) async {
     try {
       // Get class ID from share code
@@ -456,8 +457,8 @@ class ClassProvider extends BaseProvider {
       // Add user as member
       await _classRepository.addMemberToClass(classId, userId);
 
-      // Refresh member classes
-      await fetchClassesByMember(userId);
+      // NOTE: Không tự động fetch lại để tránh duplicate fetch
+      // Caller sẽ tự refresh sau khi nhận được kết quả thành công
 
       _errorMessage = null;
       notifyListeners();

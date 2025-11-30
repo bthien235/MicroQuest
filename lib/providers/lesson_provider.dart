@@ -414,6 +414,7 @@ class LessonProvider extends BaseProvider {
   /// Save lesson by share code (join lesson)
   /// Returns LessonModel if successful, null if error
   /// Now syncs with Firestore instead of local storage only
+  /// NOTE: Does NOT auto-fetch saved lessons - caller should refresh manually
   Future<LessonModel?> saveLessonByCode(String code, String userId) async {
     final lessonId = await executeWithLoading(
       () => _lessonRepository.getLessonByShareCode(code),
@@ -453,8 +454,8 @@ class LessonProvider extends BaseProvider {
     try {
       await _userRepository.addSavedLesson(userId, lessonId);
       
-      // Re-fetch saved lessons from server to ensure consistency
-      await fetchSavedLessons(userId);
+      // NOTE: Không tự động fetch lại để tránh duplicate fetch
+      // Caller sẽ tự refresh sau khi nhận được kết quả thành công
       
       _errorMessage = null;
       return lesson;
