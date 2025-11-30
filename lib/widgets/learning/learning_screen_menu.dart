@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:microquest/models/lesson_model.dart';
 import 'package:microquest/providers/lesson_provider.dart';
+import 'package:microquest/providers/class_provider.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/routes/navigation_service.dart';
 import 'package:microquest/core/constants/app_colors.dart';
@@ -130,10 +131,21 @@ class LearningScreenMenu extends StatelessWidget {
           context,
           listen: false,
         );
+        final classProvider = Provider.of<ClassProvider>(
+          context,
+          listen: false,
+        );
+        
+        // First, remove lesson from all classes
+        await classProvider.removeLessonFromAllClasses(lesson.id);
+        
+        // Then delete the lesson
         final success = await lessonProvider.deleteLesson(lesson.id);
+        
         if (context.mounted) {
           if (success) {
-            NavigationService.pop();
+            // Return true to indicate lesson was deleted
+            NavigationService.pop(true);
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Đã xóa học phần')),
             );

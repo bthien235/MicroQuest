@@ -238,4 +238,14 @@ class ClassRepository {
       throw Exception(ErrorHandler.handleFirestoreError(e));
     }
   }
+
+  /// Remove lesson from all classes that contain it
+  Future<void> removeLessonFromAllClasses(String lessonId) async {
+    try {
+      ClassValidator.validateLessonId(lessonId);
+      await _classApi.removeLessonFromAllClasses(lessonId);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
 }

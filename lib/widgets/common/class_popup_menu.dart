@@ -151,7 +151,8 @@ class ClassPopupMenu extends StatelessWidget {
                 duration: Duration(seconds: 2),
               ),
             );
-            Navigator.of(context).pop();
+            // Navigate back with result to trigger refresh
+            Navigator.of(context).pop(true);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -219,8 +220,8 @@ class ClassPopupMenu extends StatelessWidget {
                 duration: Duration(seconds: 2),
               ),
             );
-            // Navigate back to library screen
-            Navigator.of(context).pop();
+            // Navigate back with result to trigger refresh
+            Navigator.of(context).pop(true);
           } else {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(

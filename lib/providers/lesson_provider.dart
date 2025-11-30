@@ -257,6 +257,7 @@ class LessonProvider extends BaseProvider {
   }
 
   /// Delete lesson
+  /// Also removes lesson from all classes that contain it
   Future<bool> deleteLesson(String lessonId) async {
     bool success = false;
     await executeWithLoadingState<void>(
@@ -270,6 +271,8 @@ class LessonProvider extends BaseProvider {
         _userLessons.removeWhere((lesson) => lesson.id == lessonId);
         _searchResults.removeWhere((lesson) => lesson.id == lessonId);
         _classLessons.removeWhere((lesson) => lesson.id == lessonId);
+        _savedLessons.removeWhere((lesson) => lesson.id == lessonId);
+        _savedLessonIds.remove(lessonId);
         _errorMessage = null;
         success = true;
       },

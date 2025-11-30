@@ -417,6 +417,56 @@ class ClassProvider extends BaseProvider {
     return success;
   }
 
+  /// Remove lesson from all classes that contain it
+  /// Used when deleting a lesson
+  Future<void> removeLessonFromAllClasses(String lessonId) async {
+    try {
+      await _classRepository.removeLessonFromAllClasses(lessonId);
+      
+      // Update local state - remove lessonId from all classes
+      _updateAllClassesRemoveLesson(lessonId);
+      
+      _errorMessage = null;
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+    }
+  }
+
+  /// Helper method to remove lessonId from all local class lists
+  void _updateAllClassesRemoveLesson(String lessonId) {
+    // Update teacherClasses
+    for (int i = 0; i < _teacherClasses.length; i++) {
+      final classModel = _teacherClasses[i];
+      if (classModel.lessonIds.contains(lessonId)) {
+        final updatedLessonIds = List<String>.from(classModel.lessonIds)
+          ..remove(lessonId);
+        _teacherClasses[i] = classModel.copyWith(lessonIds: updatedLessonIds);
+      }
+    }
+
+    // Update memberClasses
+    for (int i = 0; i < _memberClasses.length; i++) {
+      final classModel = _memberClasses[i];
+      if (classModel.lessonIds.contains(lessonId)) {
+        final updatedLessonIds = List<String>.from(classModel.lessonIds)
+          ..remove(lessonId);
+        _memberClasses[i] = classModel.copyWith(lessonIds: updatedLessonIds);
+      }
+    }
+
+    // Update classes
+    for (int i = 0; i < _classes.length; i++) {
+      final classModel = _classes[i];
+      if (classModel.lessonIds.contains(lessonId)) {
+        final updatedLessonIds = List<String>.from(classModel.lessonIds)
+          ..remove(lessonId);
+        _classes[i] = classModel.copyWith(lessonIds: updatedLessonIds);
+      }
+    }
+  }
+
   /// Clear error message
   void clearError() {
     _errorMessage = null;

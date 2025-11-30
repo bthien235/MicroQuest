@@ -53,7 +53,8 @@ class NavigationService {
 
   /// Navigate to learning modes screen
   /// Set [fromClass] to true when navigating from class details
-  static Future<void> toLearningModes(LessonModel lesson, {bool fromClass = false}) {
+  /// Returns result (true if lesson was deleted)
+  static Future<dynamic> toLearningModes(LessonModel lesson, {bool fromClass = false}) {
     return navigatorKey.currentState!.pushNamed(
       RouteNames.learningModes,
       arguments: {'lesson': lesson, 'fromClass': fromClass},
@@ -87,7 +88,8 @@ class NavigationService {
   }
 
   /// Navigate to class details screen
-  static Future<void> toClassDetails(ClassModel classModel) {
+  /// Returns result (true if class was modified/deleted/left)
+  static Future<dynamic> toClassDetails(ClassModel classModel) {
     return navigatorKey.currentState!.pushNamed(
       RouteNames.classDetails,
       arguments: classModel,

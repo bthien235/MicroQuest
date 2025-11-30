@@ -673,8 +673,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         subtitle: '${lesson.totalCards} thẻ',
                         progress: 0.0,
                         cardCount: lesson.totalCards,
-                        onTap: () {
-                          NavigationService.toLearningModes(lesson);
+                        onTap: () async {
+                          final result = await NavigationService.toLearningModes(lesson);
+                          // Refresh if lesson was deleted
+                          if (result == true && mounted) {
+                            _fetchData();
+                          }
                         },
                       );
                     }).toList(),
@@ -708,8 +712,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   children: classes.map((classModel) {
                     return ClassCard(
                       classModel: classModel,
-                      onTap: () {
-                        NavigationService.toClassDetails(classModel);
+                      onTap: () async {
+                        final result = await NavigationService.toClassDetails(classModel);
+                        // Refresh if class was modified (deleted/left)
+                        if (result == true && mounted) {
+                          _fetchData();
+                        }
                       },
                     );
                   }).toList(),

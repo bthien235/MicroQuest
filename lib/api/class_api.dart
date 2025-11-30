@@ -222,4 +222,24 @@ class ClassApi {
 
     return result.docs.first.id;
   }
+
+  /// Remove lesson from all classes that contain it
+  Future<void> removeLessonFromAllClasses(String lessonId) async {
+    final snapshot = await _firestore
+        .collection('classes')
+        .where('lessonIds', arrayContains: lessonId)
+        .get();
+
+    // Use batch write for better performance
+    final batch = _firestore.batch();
+
+    for (var doc in snapshot.docs) {
+      batch.update(doc.reference, {
+        'lessonIds': FieldValue.arrayRemove([lessonId]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+
+    await batch.commit();
+  }
 }
