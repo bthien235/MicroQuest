@@ -7,6 +7,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
 import 'package:intl/intl.dart';
+import 'edit_user_dialog.dart';
 
 /// Card hiển thị thông tin user cho admin
 class AdminUserCard extends StatelessWidget {
@@ -35,8 +36,8 @@ class AdminUserCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 24,
                   backgroundColor: user.isAdmin
-                      ? AppColors.error.withOpacity(0.2)
-                      : AppColors.primary.withOpacity(0.2),
+                      ? AppColors.error.withValues(alpha: 0.2)
+                      : AppColors.primary.withValues(alpha: 0.2),
                   child: Text(
                     user.displayName.isNotEmpty
                         ? user.displayName[0].toUpperCase()
@@ -121,9 +122,18 @@ class AdminUserCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppDimensions.marginSmall),
                 TextButton.icon(
-                  onPressed: () => _showChangeRoleDialog(context),
+                  onPressed: () => _showEditUserDialog(context),
                   icon: const Icon(Icons.edit, size: 18),
-                  label: const Text('Đổi vai trò'),
+                  label: const Text('Chỉnh sửa'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.success,
+                  ),
+                ),
+                const SizedBox(width: AppDimensions.marginSmall),
+                TextButton.icon(
+                  onPressed: () => _showChangeRoleDialog(context),
+                  icon: const Icon(Icons.admin_panel_settings, size: 18),
+                  label: const Text('Vai trò'),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.warning,
                   ),
@@ -136,10 +146,21 @@ class AdminUserCard extends StatelessWidget {
     );
   }
 
+  void _showEditUserDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => EditUserDialog(user: user),
+    );
+  }
+
   void _showUserDetails(BuildContext context) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
         title: Text('Thông tin ${user.displayName}'),
         content: SingleChildScrollView(
           child: Column(
@@ -177,6 +198,10 @@ class AdminUserCard extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
         title: const Text('Thay đổi vai trò'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -262,8 +287,8 @@ class _RoleBadge extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: role.isAdmin
-            ? AppColors.error.withOpacity(0.1)
-            : AppColors.success.withOpacity(0.1),
+            ? AppColors.error.withValues(alpha: 0.1)
+            : AppColors.success.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
       ),
       child: Row(
@@ -307,7 +332,7 @@ class _InfoChip extends StatelessWidget {
         vertical: 4,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
       ),
       child: Row(

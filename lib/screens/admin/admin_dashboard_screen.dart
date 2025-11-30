@@ -12,6 +12,7 @@ import '../../widgets/admin/admin_missions_section.dart';
 import '../../widgets/admin/admin_levels_section.dart';
 import '../../widgets/admin/admin_lessons_section.dart';
 import '../../widgets/admin/admin_classes_section.dart';
+import '../../widgets/admin/edit_user_dialog.dart';
 import 'package:intl/intl.dart';
 
 /// Màn hình Dashboard dành cho Admin - Giao diện bảng web
@@ -648,10 +649,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
             ),
             const SizedBox(width: 4),
             IconButton(
-              onPressed: () => _showChangeRoleDialog(user),
+              onPressed: () => _showEditUserDialog(user),
               icon: const Icon(Icons.edit, size: 18),
+              color: AppColors.success,
+              tooltip: 'Chỉnh sửa',
+              padding: const EdgeInsets.all(4),
+              constraints: const BoxConstraints(),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              onPressed: () => _showChangeRoleDialog(user),
+              icon: const Icon(Icons.admin_panel_settings, size: 18),
               color: AppColors.warning,
-              tooltip: 'Đổi vai trò',
+              tooltip: 'Vai trò',
               padding: const EdgeInsets.all(4),
               constraints: const BoxConstraints(),
             ),
@@ -661,14 +671,26 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
     );
   }
 
+  void _showEditUserDialog(UserModel user) {
+    showDialog(
+      context: context,
+      builder: (context) => EditUserDialog(user: user),
+    );
+  }
+
   void _showUserDetails(UserModel user) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.cardBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
         title: Text(
           'Thông tin ${user.displayName}',
-          style: AppTextStyles.heading2,
+          style: AppTextStyles.heading2.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -695,6 +717,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+            ),
             child: const Text('Đóng'),
           ),
         ],
@@ -714,13 +739,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
               '$label:',
               style: AppTextStyles.body1.copyWith(
                 fontWeight: FontWeight.bold,
+                color: AppColors.textSecondary,
               ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: AppTextStyles.body1,
+              style: AppTextStyles.body1.copyWith(
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ],
@@ -733,9 +761,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.cardBackground,
-        title: const Text(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
+        title: Text(
           'Thay đổi vai trò',
-          style: AppTextStyles.heading2,
+          style: AppTextStyles.heading2.copyWith(
+            color: AppColors.textPrimary,
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -743,12 +776,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
           children: [
             Text(
               'Chọn vai trò mới cho ${user.displayName}:',
-              style: AppTextStyles.body1,
+              style: AppTextStyles.body1.copyWith(
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: AppDimensions.marginMedium),
             ListTile(
               leading: const Icon(Icons.person, color: AppColors.success),
-              title: const Text('Người dùng'),
+              title: Text(
+                'Người dùng',
+                style: AppTextStyles.body1.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
               trailing: user.isUser
                   ? const Icon(Icons.check, color: AppColors.success)
                   : null,
@@ -763,7 +803,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
                 Icons.admin_panel_settings,
                 color: AppColors.error,
               ),
-              title: const Text('Quản trị viên'),
+              title: Text(
+                'Quản trị viên',
+                style: AppTextStyles.body1.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
               trailing: user.isAdmin
                   ? const Icon(Icons.check, color: AppColors.success)
                   : null,
@@ -778,6 +823,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.textSecondary,
+            ),
             child: const Text('Hủy'),
           ),
         ],

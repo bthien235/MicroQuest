@@ -1,4 +1,5 @@
 import '../api/user_api.dart';
+import '../api/auth_api.dart';
 import '../models/user_model.dart';
 import '../models/user_progress_model.dart';
 import '../models/enums/user_role.dart';
@@ -14,10 +15,15 @@ import 'level_repository.dart';
 /// No Firebase imports - uses DTOs from API layer
 class UserRepository {
   final UserApi _userApi;
+  final AuthApi _authApi;
   final LevelRepository _levelRepository;
 
-  UserRepository(this._userApi, {LevelRepository? levelRepository})
-      : _levelRepository = levelRepository ?? LevelRepository();
+  UserRepository(
+    this._userApi, {
+    AuthApi? authApi,
+    LevelRepository? levelRepository,
+  })  : _authApi = authApi ?? AuthApi(),
+        _levelRepository = levelRepository ?? LevelRepository();
 
   /// Get user by ID
   Future<UserModel?> getUserById(String uid) async {
@@ -285,6 +291,46 @@ class UserRepository {
     try {
       UserValidator.validateUserId(uid);
       await _userApi.updateUserRole(uid, role.value);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Update user info (Admin only)
+  Future<void> updateUserInfo({
+    required String uid,
+    required String displayName,
+    String? avatarUrl,
+    required int level,
+    required int xp,
+    required int streak,
+    required int longestStreak,
+  }) async {
+    try {
+      UserValidator.validateUserId(uid);
+
+      final userData = {
+        'displayName': displayName,
+        'level': level,
+        'xp': xp,
+        'streak': streak,
+        'longestStreak': longestStreak,
+      };
+
+      if (avatarUrl != null && avatarUrl.isNotEmpty) {
+        userData['avatarUrl'] = avatarUrl;
+      }
+
+      await _userApi.updateUserProfile(uid, userData);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Send password reset email
+  Future<void> sendPasswordResetEmail(String email) async {
+    try {
+      await _authApi.sendPasswordResetEmail(email);
     } catch (e) {
       throw Exception(ErrorHandler.handleFirestoreError(e));
     }

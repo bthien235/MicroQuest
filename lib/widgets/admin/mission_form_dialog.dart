@@ -186,7 +186,7 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
   bool get _requiresLessonSelection => _selectedScope == MissionScope.lesson;
 
 
-  // Custom InputDecoration với màu sắc rõ ràng hơn
+  // Custom InputDecoration gọn gàng
   InputDecoration _buildInputDecoration({
     required String label,
     String? hint,
@@ -194,11 +194,12 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
   }) {
     return InputDecoration(
       labelText: label,
-      labelStyle: AppTextStyles.body1.copyWith(color: AppColors.textPrimary),
+      labelStyle: AppTextStyles.body2.copyWith(color: AppColors.textSecondary),
       hintText: hint,
-      hintStyle: AppTextStyles.body2.copyWith(color: AppColors.textHint),
+      hintStyle: AppTextStyles.body3.copyWith(color: AppColors.textHint),
       filled: true,
       fillColor: AppColors.inputBackground,
+      isDense: true,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
         borderSide: const BorderSide(color: AppColors.borderLight),
@@ -219,53 +220,98 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
         borderSide: const BorderSide(color: AppColors.error, width: 2),
       ),
+      errorStyle: AppTextStyles.body3.copyWith(color: AppColors.error),
       suffixIcon: suffixIcon,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.paddingMedium,
-        vertical: AppDimensions.paddingMedium,
+        vertical: 12,
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
       ),
       child: Container(
-        width: 650,
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.9,
-        ),
+        width: 1000,
+        height: screenHeight * 0.85,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            // Header
+            // Header - Fixed
             _buildHeader(),
-            // Content
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildBasicInfoSection(),
-                      const SizedBox(height: AppDimensions.marginLarge),
-                      _buildScopeSection(),
-                      const SizedBox(height: AppDimensions.marginLarge),
-                      _buildRequirementSection(),
-                      const SizedBox(height: AppDimensions.marginLarge),
-                      _buildSettingsSection(),
-                    ],
-                  ),
+            
+            // Content - 2 Columns (No scroll on main container)
+            Expanded(
+              child: Form(
+                key: _formKey,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Left Column - Fixed content
+                    Expanded(
+                      flex: 5,
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildBasicInfoSection(),
+                            const SizedBox(height: AppDimensions.marginLarge),
+                            _buildScopeSection(),
+                            const SizedBox(height: AppDimensions.marginLarge),
+                            _buildSettingsSection(),
+                          ],
+                        ),
+                      ),
+                    ),
+                    
+                    // Divider
+                    Container(
+                      width: 1,
+                      color: AppColors.borderLight,
+                    ),
+                    
+                    // Right Column - Scrollable lists
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        children: [
+                          // Requirement section - Fixed
+                          Padding(
+                            padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+                            child: _buildRequirementSection(),
+                          ),
+                          
+                          // Dynamic selection - Scrollable
+                          if (_requiresClassSelection || _requiresLessonSelection)
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  AppDimensions.paddingLarge,
+                                  0,
+                                  AppDimensions.paddingLarge,
+                                  AppDimensions.paddingLarge,
+                                ),
+                                child: _requiresClassSelection
+                                    ? _buildClassMultiSelect()
+                                    : _buildLessonMultiSelect(),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            // Actions
+            
+            // Actions - Fixed
             _buildActions(),
           ],
         ),
@@ -299,14 +345,16 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  _isEditing ? 'Sửa nhiệm vụ' : 'Tạo nhiệm vụ mới',
-                  style: AppTextStyles.heading2,
+                  _isEditing ? 'Chỉnh sửa nhiệm vụ' : 'Tạo nhiệm vụ mới',
+                  style: AppTextStyles.heading2.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   _isEditing
-                      ? 'Cập nhật thông tin nhiệm vụ'
-                      : 'Điền thông tin để tạo nhiệm vụ',
+                      ? 'Cập nhật thông tin nhiệm vụ hiện có'
+                      : 'Tạo nhiệm vụ mới cho người dùng hoàn thành',
                   style: AppTextStyles.body3.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -347,17 +395,17 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
         // Title
         TextFormField(
           controller: _titleController,
-          style: AppTextStyles.body1,
+          style: AppTextStyles.body1.copyWith(color: AppColors.textPrimary),
           decoration: _buildInputDecoration(
             label: 'Tiêu đề *',
-            hint: 'Nhập tiêu đề nhiệm vụ',
+            hint: 'Hoàn thành 5 bài học trong tuần',
           ),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'Tiêu đề không được để trống';
+              return 'Vui lòng nhập tiêu đề';
             }
             if (value.trim().length < 3) {
-              return 'Tiêu đề phải có ít nhất 3 ký tự';
+              return 'Tối thiểu 3 ký tự';
             }
             return null;
           },
@@ -367,15 +415,15 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
         // Description
         TextFormField(
           controller: _descriptionController,
-          style: AppTextStyles.body1,
+          style: AppTextStyles.body1.copyWith(color: AppColors.textPrimary),
           decoration: _buildInputDecoration(
             label: 'Mô tả *',
-            hint: 'Nhập mô tả nhiệm vụ',
+            hint: 'Mô tả chi tiết về nhiệm vụ',
           ),
           maxLines: 3,
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'Mô tả không được để trống';
+              return 'Vui lòng nhập mô tả';
             }
             return null;
           },
@@ -483,6 +531,31 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
         _buildSectionTitle('Yêu cầu & Phần thưởng', Icons.emoji_events_outlined),
         const SizedBox(height: AppDimensions.marginMedium),
 
+        // Info box
+        Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.info.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.info.withValues(alpha: 0.3)),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.lightbulb_outline, color: AppColors.info, size: 18),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'VD: complete_lessons, study_cards, earn_xp',
+                  style: AppTextStyles.body3.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppDimensions.marginMedium),
+
         // Requirement Type & Value
         Row(
           children: [
@@ -490,37 +563,37 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
               flex: 2,
               child: TextFormField(
                 controller: _requirementTypeController,
-                style: AppTextStyles.body1,
+                style: AppTextStyles.body1.copyWith(color: AppColors.textPrimary),
                 decoration: _buildInputDecoration(
-                  label: 'Loại yêu cầu *',
-                  hint: 'VD: complete_lessons',
+                  label: 'Loại *',
+                  hint: 'complete_lessons',
                 ),
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Loại yêu cầu không được để trống';
+                    return 'Bắt buộc';
                   }
                   return null;
                 },
               ),
             ),
-            const SizedBox(width: AppDimensions.marginMedium),
+            const SizedBox(width: AppDimensions.marginSmall),
             Expanded(
               child: TextFormField(
                 controller: _requirementValueController,
-                style: AppTextStyles.body1,
+                style: AppTextStyles.body1.copyWith(color: AppColors.textPrimary),
                 decoration: _buildInputDecoration(
-                  label: 'Giá trị *',
-                  hint: 'VD: 5',
+                  label: 'Số lượng *',
+                  hint: '5',
                 ),
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Không được để trống';
+                    return 'Bắt buộc';
                   }
                   final intValue = int.tryParse(value);
                   if (intValue == null || intValue <= 0) {
-                    return 'Phải lớn hơn 0';
+                    return '> 0';
                   }
                   return null;
                 },
@@ -533,12 +606,12 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
         // XP Reward
         TextFormField(
           controller: _xpRewardController,
-          style: AppTextStyles.body1,
+          style: AppTextStyles.body1.copyWith(color: AppColors.textPrimary),
           decoration: _buildInputDecoration(
             label: 'XP thưởng *',
-            hint: 'Số XP nhận được khi hoàn thành',
+            hint: '100',
             suffixIcon: Container(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(8),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
@@ -559,11 +632,11 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'XP thưởng không được để trống';
+              return 'Bắt buộc';
             }
             final intValue = int.tryParse(value);
             if (intValue == null || intValue < 0) {
-              return 'XP thưởng không thể là số âm';
+              return '≥ 0';
             }
             return null;
           },
@@ -646,7 +719,13 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppTextStyles.body1),
+                Text(
+                  title,
+                  style: AppTextStyles.body1.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
                 Text(
                   subtitle,
                   style: AppTextStyles.body3.copyWith(
@@ -678,9 +757,8 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
+          // Header - Fixed
           Container(
             padding: const EdgeInsets.all(AppDimensions.paddingMedium),
             decoration: const BoxDecoration(
@@ -696,7 +774,10 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
                 const SizedBox(width: 8),
                 Text(
                   'Chọn lớp học *',
-                  style: AppTextStyles.label.copyWith(color: AppColors.textPrimary),
+                  style: AppTextStyles.body1.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const Spacer(),
                 if (_selectedClasses.isNotEmpty)
@@ -707,7 +788,7 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '${_selectedClasses.length} đã chọn',
+                      '${_selectedClasses.length}',
                       style: AppTextStyles.body3.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.bold,
@@ -718,99 +799,103 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
             ),
           ),
 
-          if (_isLoadingClasses)
-            const Padding(
-              padding: EdgeInsets.all(AppDimensions.paddingLarge),
-              child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
-            ),
-
-          if (_classesErrorMessage != null)
-            Padding(
-              padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-              child: Column(
-                children: [
-                  Text(
-                    _classesErrorMessage!,
-                    style: AppTextStyles.body2.copyWith(color: AppColors.error),
-                  ),
-                  const SizedBox(height: AppDimensions.marginSmall),
-                  TextButton.icon(
-                    onPressed: _loadClasses,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Thử lại'),
-                  ),
-                ],
-              ),
-            ),
-
-          if (!_isLoadingClasses && _classesErrorMessage == null)
-            allClasses.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(AppDimensions.paddingLarge),
-                    child: Center(
-                      child: Text('Không có lớp học nào', style: AppTextStyles.body2),
-                    ),
-                  )
-                : Container(
-                    constraints: const BoxConstraints(maxHeight: 250),
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: allClasses.length,
-                      itemBuilder: (context, index) {
-                        final classModel = allClasses[index];
-                        final isSelected = _selectedClasses.any((c) => c.id == classModel.id);
-
-                        return Container(
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: AppDimensions.paddingSmall,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.primary.withValues(alpha: 0.1)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: CheckboxListTile(
-                            title: Text(
-                              classModel.name,
-                              style: AppTextStyles.body1.copyWith(
-                                color: isSelected ? AppColors.primary : AppColors.textPrimary,
-                              ),
+          // List - Scrollable
+          Expanded(
+            child: _isLoadingClasses
+                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                : _classesErrorMessage != null
+                    ? Padding(
+                        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _classesErrorMessage!,
+                              style: AppTextStyles.body2.copyWith(color: AppColors.error),
+                              textAlign: TextAlign.center,
                             ),
-                            subtitle: Text(
-                              '${classModel.memberCount} thành viên • ${classModel.lessonCount} bài học',
-                              style: AppTextStyles.body3.copyWith(color: AppColors.textSecondary),
+                            const SizedBox(height: AppDimensions.marginSmall),
+                            TextButton.icon(
+                              onPressed: _loadClasses,
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Thử lại'),
                             ),
-                            value: isSelected,
-                            activeColor: AppColors.primary,
-                            checkColor: Colors.white,
-                            onChanged: (bool? value) {
-                              setState(() {
-                                if (value == true) {
-                                  if (!_selectedClasses.any((c) => c.id == classModel.id)) {
-                                    _selectedClasses.add(classModel);
-                                  }
-                                } else {
-                                  _selectedClasses.removeWhere((c) => c.id == classModel.id);
-                                }
-                              });
+                          ],
+                        ),
+                      )
+                    : allClasses.isEmpty
+                        ? Center(
+                            child: Text(
+                              'Không có lớp học',
+                              style: AppTextStyles.body2.copyWith(color: AppColors.textSecondary),
+                            ),
+                          )
+                        : ListView.builder(
+                            itemCount: allClasses.length,
+                            itemBuilder: (context, index) {
+                              final classModel = allClasses[index];
+                              final isSelected = _selectedClasses.any((c) => c.id == classModel.id);
+
+                              return Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: AppDimensions.paddingSmall,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.primary.withValues(alpha: 0.1)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: CheckboxListTile(
+                                  dense: true,
+                                  title: Text(
+                                    classModel.name,
+                                    style: AppTextStyles.body2.copyWith(
+                                      color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${classModel.memberCount} TV • ${classModel.lessonCount} BH',
+                                    style: AppTextStyles.body3.copyWith(color: AppColors.textSecondary),
+                                  ),
+                                  value: isSelected,
+                                  activeColor: AppColors.primary,
+                                  checkColor: Colors.white,
+                                  onChanged: (bool? value) {
+                                    setState(() {
+                                      if (value == true) {
+                                        if (!_selectedClasses.any((c) => c.id == classModel.id)) {
+                                          _selectedClasses.add(classModel);
+                                        }
+                                      } else {
+                                        _selectedClasses.removeWhere((c) => c.id == classModel.id);
+                                      }
+                                    });
+                                  },
+                                ),
+                              );
                             },
                           ),
-                        );
-                      },
-                    ),
-                  ),
+          ),
 
+          // Warning - Fixed
           if (_requiresClassSelection && _selectedClasses.isEmpty)
-            Padding(
+            Container(
               padding: const EdgeInsets.all(AppDimensions.paddingSmall),
+              decoration: const BoxDecoration(
+                color: AppColors.secondaryBackground,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(AppDimensions.radiusMedium),
+                  bottomRight: Radius.circular(AppDimensions.radiusMedium),
+                ),
+              ),
               child: Row(
                 children: [
                   const Icon(Icons.warning_amber, color: AppColors.error, size: 16),
                   const SizedBox(width: 4),
                   Text(
-                    'Vui lòng chọn ít nhất một lớp',
+                    'Chọn ít nhất 1 lớp',
                     style: AppTextStyles.body3.copyWith(color: AppColors.error),
                   ),
                 ],
@@ -833,9 +918,8 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
+          // Header - Fixed
           Container(
             padding: const EdgeInsets.all(AppDimensions.paddingMedium),
             decoration: const BoxDecoration(
@@ -851,7 +935,10 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
                 const SizedBox(width: 8),
                 Text(
                   'Chọn bài học *',
-                  style: AppTextStyles.label.copyWith(color: AppColors.textPrimary),
+                  style: AppTextStyles.body1.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const Spacer(),
                 if (_selectedLessons.isNotEmpty)
@@ -862,7 +949,7 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
-                      '${_selectedLessons.length} đã chọn',
+                      '${_selectedLessons.length}',
                       style: AppTextStyles.body3.copyWith(
                         color: AppColors.primary,
                         fontWeight: FontWeight.bold,
@@ -873,99 +960,103 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
             ),
           ),
 
-          if (_isLoadingLessons)
-            const Padding(
-              padding: EdgeInsets.all(AppDimensions.paddingLarge),
-              child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
-            ),
-
-          if (_lessonsErrorMessage != null)
-            Padding(
-              padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-              child: Column(
-                children: [
-                  Text(
-                    _lessonsErrorMessage!,
-                    style: AppTextStyles.body2.copyWith(color: AppColors.error),
-                  ),
-                  const SizedBox(height: AppDimensions.marginSmall),
-                  TextButton.icon(
-                    onPressed: _loadLessons,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Thử lại'),
-                  ),
-                ],
-              ),
-            ),
-
-          if (!_isLoadingLessons && _lessonsErrorMessage == null)
-            allLessons.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.all(AppDimensions.paddingLarge),
-                    child: Center(
-                      child: Text('Không có bài học nào', style: AppTextStyles.body2),
-                    ),
-                  )
-                : Container(
-                    constraints: const BoxConstraints(maxHeight: 250),
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      itemCount: allLessons.length,
-                      itemBuilder: (context, index) {
-                        final lessonModel = allLessons[index];
-                        final isSelected = _selectedLessons.any((l) => l.id == lessonModel.id);
-
-                        return Container(
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: AppDimensions.paddingSmall,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.primary.withValues(alpha: 0.1)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: CheckboxListTile(
-                            title: Text(
-                              lessonModel.title,
-                              style: AppTextStyles.body1.copyWith(
-                                color: isSelected ? AppColors.primary : AppColors.textPrimary,
-                              ),
+          // List - Scrollable
+          Expanded(
+            child: _isLoadingLessons
+                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                : _lessonsErrorMessage != null
+                    ? Padding(
+                        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _lessonsErrorMessage!,
+                              style: AppTextStyles.body2.copyWith(color: AppColors.error),
+                              textAlign: TextAlign.center,
                             ),
-                            subtitle: Text(
-                              '${lessonModel.totalCards} thẻ • ${lessonModel.studyCount} lượt học',
-                              style: AppTextStyles.body3.copyWith(color: AppColors.textSecondary),
+                            const SizedBox(height: AppDimensions.marginSmall),
+                            TextButton.icon(
+                              onPressed: _loadLessons,
+                              icon: const Icon(Icons.refresh),
+                              label: const Text('Thử lại'),
                             ),
-                            value: isSelected,
-                            activeColor: AppColors.primary,
-                            checkColor: Colors.white,
-                            onChanged: (bool? value) {
-                              setState(() {
-                                if (value == true) {
-                                  if (!_selectedLessons.any((l) => l.id == lessonModel.id)) {
-                                    _selectedLessons.add(lessonModel);
-                                  }
-                                } else {
-                                  _selectedLessons.removeWhere((l) => l.id == lessonModel.id);
-                                }
-                              });
+                          ],
+                        ),
+                      )
+                    : allLessons.isEmpty
+                        ? Center(
+                            child: Text(
+                              'Không có bài học',
+                              style: AppTextStyles.body2.copyWith(color: AppColors.textSecondary),
+                            ),
+                          )
+                        : ListView.builder(
+                            itemCount: allLessons.length,
+                            itemBuilder: (context, index) {
+                              final lessonModel = allLessons[index];
+                              final isSelected = _selectedLessons.any((l) => l.id == lessonModel.id);
+
+                              return Container(
+                                margin: const EdgeInsets.symmetric(
+                                  horizontal: AppDimensions.paddingSmall,
+                                  vertical: 2,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.primary.withValues(alpha: 0.1)
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: CheckboxListTile(
+                                  dense: true,
+                                  title: Text(
+                                    lessonModel.title,
+                                    style: AppTextStyles.body2.copyWith(
+                                      color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '${lessonModel.totalCards} thẻ • ${lessonModel.studyCount} lượt',
+                                    style: AppTextStyles.body3.copyWith(color: AppColors.textSecondary),
+                                  ),
+                                  value: isSelected,
+                                  activeColor: AppColors.primary,
+                                  checkColor: Colors.white,
+                                  onChanged: (bool? value) {
+                                    setState(() {
+                                      if (value == true) {
+                                        if (!_selectedLessons.any((l) => l.id == lessonModel.id)) {
+                                          _selectedLessons.add(lessonModel);
+                                        }
+                                      } else {
+                                        _selectedLessons.removeWhere((l) => l.id == lessonModel.id);
+                                      }
+                                    });
+                                  },
+                                ),
+                              );
                             },
                           ),
-                        );
-                      },
-                    ),
-                  ),
+          ),
 
+          // Warning - Fixed
           if (_requiresLessonSelection && _selectedLessons.isEmpty)
-            Padding(
+            Container(
               padding: const EdgeInsets.all(AppDimensions.paddingSmall),
+              decoration: const BoxDecoration(
+                color: AppColors.secondaryBackground,
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(AppDimensions.radiusMedium),
+                  bottomRight: Radius.circular(AppDimensions.radiusMedium),
+                ),
+              ),
               child: Row(
                 children: [
                   const Icon(Icons.warning_amber, color: AppColors.error, size: 16),
                   const SizedBox(width: 4),
                   Text(
-                    'Vui lòng chọn ít nhất một bài học',
+                    'Chọn ít nhất 1 bài học',
                     style: AppTextStyles.body3.copyWith(color: AppColors.error),
                   ),
                 ],

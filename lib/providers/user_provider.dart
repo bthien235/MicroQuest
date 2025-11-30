@@ -219,6 +219,58 @@ class UserProvider extends BaseProvider {
     );
   }
 
+  /// Update user info (Admin only)
+  Future<void> updateUserInfo({
+    required String uid,
+    required String displayName,
+    String? avatarUrl,
+    required int level,
+    required int xp,
+    required int streak,
+    required int longestStreak,
+  }) async {
+    await executeWithLoadingState<void>(
+      () => _userRepository.updateUserInfo(
+        uid: uid,
+        displayName: displayName,
+        avatarUrl: avatarUrl,
+        level: level,
+        xp: xp,
+        streak: streak,
+        longestStreak: longestStreak,
+      ),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (_) {
+        // Cập nhật thông tin trong danh sách local
+        final index = _allUsers.indexWhere((u) => u.uid == uid);
+        if (index != -1) {
+          _allUsers[index] = _allUsers[index].copyWith(
+            displayName: displayName,
+            avatarUrl: avatarUrl,
+            level: level,
+            xp: xp,
+            streak: streak,
+            longestStreak: longestStreak,
+          );
+        }
+        _errorMessage = null;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+  }
+
+  /// Send password reset email
+  Future<void> sendPasswordResetEmail(String email) async {
+    await executeWithLoadingState<void>(
+      () => _userRepository.sendPasswordResetEmail(email),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (_) => _errorMessage = null,
+      onError: (error) => _errorMessage = error,
+    );
+  }
+
   /// Clear error message
   void clearError() {
     _errorMessage = null;
