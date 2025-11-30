@@ -35,6 +35,77 @@ class ClassProvider extends BaseProvider {
   String? get errorMessage => _errorMessage;
   ProviderState<ClassModel> get classDetailsState => _classDetailsState;
 
+  /// Get filtered classes based on filter type and userId
+  /// Handles deduplication automatically
+  List<ClassModel> getFilteredClasses(
+    String filter,
+    String? userId, {
+    String? searchQuery,
+    String? sortBy,
+  }) {
+    List<ClassModel> classes;
+
+    switch (filter) {
+      case 'mine':
+        // Only classes created by user (teacher)
+        classes = _teacherClasses;
+        break;
+      case 'saved':
+        // Only classes joined (member but not teacher)
+        classes = _memberClasses.where((c) => c.teacherId != userId).toList();
+        break;
+      case 'all':
+        // All classes (both created and joined)
+        final Set<String> uniqueIds = {};
+        final List<ClassModel> allClasses = [];
+
+        for (var classModel in _teacherClasses) {
+          if (!uniqueIds.contains(classModel.id)) {
+            uniqueIds.add(classModel.id);
+            allClasses.add(classModel);
+          }
+        }
+
+        for (var classModel in _memberClasses) {
+          if (!uniqueIds.contains(classModel.id)) {
+            uniqueIds.add(classModel.id);
+            allClasses.add(classModel);
+          }
+        }
+
+        classes = allClasses;
+        break;
+      default:
+        classes = [];
+    }
+
+    // Apply search filter if query is provided
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      final query = searchQuery.toLowerCase().trim();
+      classes = classes.where((classModel) {
+        return classModel.name.toLowerCase().contains(query) ||
+            classModel.description.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    // Apply sort if specified
+    if (sortBy != null) {
+      switch (sortBy) {
+        case 'alphabetical':
+          classes.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+          break;
+        case 'createdDate':
+          classes.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          break;
+        case 'creator':
+          classes.sort((a, b) => a.teacherId.compareTo(b.teacherId));
+          break;
+      }
+    }
+
+    return classes;
+  }
+
   // Constructor
   ClassProvider(this._classRepository, this._lessonRepository);
 

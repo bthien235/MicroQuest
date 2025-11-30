@@ -33,6 +33,74 @@ class LessonProvider extends BaseProvider {
   bool get isLoadingClassLessons => _isLoadingClassLessons;
   String? get errorMessage => _errorMessage;
 
+  /// Get filtered lessons based on filter type
+  /// Handles deduplication automatically
+  List<LessonModel> getFilteredLessons(
+    String filter, {
+    String? searchQuery,
+    String? sortBy,
+  }) {
+    List<LessonModel> lessons;
+
+    switch (filter) {
+      case 'mine':
+        lessons = _userLessons;
+        break;
+      case 'saved':
+        lessons = _savedLessons;
+        break;
+      case 'all':
+        // Combine user lessons and saved lessons, remove duplicates
+        final Set<String> uniqueIds = {};
+        final List<LessonModel> allLessons = [];
+
+        for (var lesson in _userLessons) {
+          if (!uniqueIds.contains(lesson.id)) {
+            uniqueIds.add(lesson.id);
+            allLessons.add(lesson);
+          }
+        }
+
+        for (var lesson in _savedLessons) {
+          if (!uniqueIds.contains(lesson.id)) {
+            uniqueIds.add(lesson.id);
+            allLessons.add(lesson);
+          }
+        }
+
+        lessons = allLessons;
+        break;
+      default:
+        lessons = [];
+    }
+
+    // Apply search filter if query is provided
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      final query = searchQuery.toLowerCase().trim();
+      lessons = lessons.where((lesson) {
+        return lesson.title.toLowerCase().contains(query) ||
+            lesson.description.toLowerCase().contains(query);
+      }).toList();
+    }
+
+    // Apply sort if specified
+    if (sortBy != null) {
+      switch (sortBy) {
+        case 'alphabetical':
+          lessons.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+          break;
+        case 'createdDate':
+          lessons.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+          break;
+        case 'creator':
+          lessons.sort((a, b) => a.creatorId.compareTo(b.creatorId));
+          break;
+      }
+    }
+
+    return lessons;
+  }
+
   // Constructor
   LessonProvider(this._lessonRepository);
 

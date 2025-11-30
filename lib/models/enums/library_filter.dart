@@ -1,13 +1,13 @@
 /// Enum đại diện cho các bộ lọc trong màn hình thư viện
 enum LibraryFilter {
+  /// Hiển thị tất cả (cả tạo và tham gia)
+  all,
+
   /// Hiển thị các lớp và bộ thẻ do người dùng tạo
   mine,
 
   /// Hiển thị các lớp và bộ thẻ đã tham gia bằng mã
   saved,
-
-  /// Hiển thị tất cả (cả tạo và tham gia)
-  all,
 }
 
 /// Extension methods cho LibraryFilter enum
