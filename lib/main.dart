@@ -19,8 +19,15 @@ import 'package:microquest/repositories/user_repository.dart';
 import 'package:microquest/api/class_api.dart';
 import 'package:microquest/repositories/class_repository.dart';
 
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Sử dụng URL strategy không có hash (#) cho web
+  // Tạm thời comment để dùng hash routing
+  // if (kIsWeb) {
+  //   usePathUrlStrategy();
+  // }
 
   try {
     await Firebase.initializeApp(
@@ -30,16 +37,16 @@ void main() async {
     debugPrint('Firebase initialization error: $e');
   }
 
-  runApp(
-    DevicePreview(
-      enabled: !kReleaseMode, // Chỉ bật ở chế độ debug
-      builder: (context) => const MyApp(),
-    ),
-  );
-}
-
-//   runApp(const MyApp());
+//   runApp(
+//     DevicePreview(
+//       enabled: !kReleaseMode, // Chỉ bật ở chế độ debug
+//       builder: (context) => const MyApp(),
+//     ),
+//   );
 // }
+
+  runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -82,7 +89,7 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(primarySwatch: Colors.blue, useMaterial3: true),
         initialRoute: '/',
         onGenerateRoute: AppRouter.generateRoute,
-        
+        debugShowCheckedModeBanner: false,
       ),
     );
   }

@@ -241,6 +241,20 @@ class UserApi {
     return savedLessons?.cast<String>() ?? [];
   }
 
+  /// Get all users (Admin only)
+  Future<List<UserDataDto>> getAllUsers() async {
+    final snapshot = await _firestore.collection('users').get();
+    return snapshot.docs.map((doc) => UserDataDto.fromFirestore(doc)).toList();
+  }
+
+  /// Update user role (Admin only)
+  Future<void> updateUserRole(String uid, String role) async {
+    await _firestore.collection('users').doc(uid).update({
+      'role': role,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   /// Calculate level based on XP
   /// Private helper method
   int _calculateLevel(int xp) {

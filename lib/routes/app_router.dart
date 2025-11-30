@@ -10,6 +10,7 @@ import '../screens/learning/flashcard_learning_screen.dart';
 import '../screens/library/create_studyset_screen.dart';
 import '../screens/library/create_class_screen.dart';
 import '../screens/library/class_details_screen.dart';
+import '../screens/admin/admin_dashboard_screen.dart';
 import '../models/class_model.dart';
 import '../models/lesson_model.dart';
 import '../models/card_model.dart';
@@ -92,6 +93,10 @@ class AppRouter {
           return _buildRoute(ClassDetailsScreen(classModel: classModel!));
         }
         return _buildRoute(const ClassDetailsScreen());
+
+      // ============ Admin ============
+      case RouteNames.adminDashboard:
+        return _buildRoute(const AdminDashboardScreen());
 
       // ============ Default (Not Found) ============
       default:

@@ -7,6 +7,7 @@ class UserDataDto {
   final String email;
   final String displayName;
   final String photoURL;
+  final String role; // Vai trò của user (user/admin)
   final Map<String, dynamic> rawData;
 
   UserDataDto({
@@ -14,6 +15,7 @@ class UserDataDto {
     required this.email,
     required this.displayName,
     required this.photoURL,
+    required this.role,
     required this.rawData,
   });
 
@@ -25,6 +27,7 @@ class UserDataDto {
       email: data['email'] as String? ?? '',
       displayName: data['displayName'] as String? ?? '',
       photoURL: data['photoURL'] as String? ?? '',
+      role: data['role'] as String? ?? 'user', // Mặc định là user
       rawData: data,
     );
   }
@@ -36,13 +39,14 @@ class UserDataDto {
       email: data['email'] as String? ?? '',
       displayName: data['displayName'] as String? ?? '',
       photoURL: data['photoURL'] as String? ?? '',
+      role: data['role'] as String? ?? 'user', // Mặc định là user
       rawData: data,
     );
   }
 
   @override
   String toString() {
-    return 'UserDataDto(uid: $uid, email: $email, displayName: $displayName)';
+    return 'UserDataDto(uid: $uid, email: $email, displayName: $displayName, role: $role)';
   }
 }
 

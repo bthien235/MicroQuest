@@ -1,6 +1,7 @@
 import '../repositories/user_repository.dart';
 import '../models/user_model.dart';
 import '../models/user_progress_model.dart';
+import '../models/enums/user_role.dart';
 import 'base/base_provider.dart';
 
 /// Provider for user state management
@@ -11,6 +12,7 @@ class UserProvider extends BaseProvider {
   UserModel? _user;
   Map<String, LessonProgress> _userProgress = {};
   Map<String, DateTime> _achievements = {};
+  List<UserModel> _allUsers = []; // Danh sách tất cả users (cho admin)
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -19,6 +21,7 @@ class UserProvider extends BaseProvider {
   UserModel? get user => _user;
   Map<String, LessonProgress> get userProgress => _userProgress;
   Map<String, DateTime> get achievements => _achievements;
+  List<UserModel> get allUsers => _allUsers;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
@@ -184,6 +187,38 @@ class UserProvider extends BaseProvider {
         [];
   }
 
+  /// Get all users (Admin only)
+  Future<void> getAllUsers() async {
+    await executeWithLoadingState(
+      () => _userRepository.getAllUsers(),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (users) {
+        _allUsers = users;
+        _errorMessage = null;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+  }
+
+  /// Update user role (Admin only)
+  Future<void> updateUserRole(String uid, UserRole role) async {
+    await executeWithLoadingState<void>(
+      () => _userRepository.updateUserRole(uid, role),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (_) {
+        // Cập nhật role trong danh sách local
+        final index = _allUsers.indexWhere((u) => u.uid == uid);
+        if (index != -1) {
+          _allUsers[index] = _allUsers[index].copyWith(role: role);
+        }
+        _errorMessage = null;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+  }
+
   /// Clear error message
   void clearError() {
     _errorMessage = null;
@@ -195,6 +230,7 @@ class UserProvider extends BaseProvider {
     _user = null;
     _userProgress = {};
     _achievements = {};
+    _allUsers = [];
     _isLoading = false;
     _errorMessage = null;
     notifyListeners();

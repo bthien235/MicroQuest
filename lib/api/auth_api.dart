@@ -50,6 +50,7 @@ class AuthApi {
       'achievements': {},
       'photoURL': '',
       'savedLessons': [], // Tự động thêm savedLessons khi tạo user
+      'role': 'user', // Mặc định vai trò là user
     });
 
     // Get user data and return as DTO
@@ -129,6 +130,7 @@ class AuthApi {
         'achievements': {},
         'provider': 'google',
         'savedLessons': [], // Tự động thêm savedLessons khi tạo user
+        'role': 'user', // Mặc định vai trò là user
       });
 
       // Reload user doc after creation

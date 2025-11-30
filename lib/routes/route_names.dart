@@ -30,4 +30,7 @@ class RouteNames {
 
   // ============ Leaderboard Routes ============
   static const String leaderboard = '/leaderboard';
+
+  // ============ Admin Routes ============
+  static const String adminDashboard = '/admin';
 }

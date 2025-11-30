@@ -1,5 +1,6 @@
 import '../../api/dtos/auth_dto.dart';
 import '../../models/user_model.dart';
+import '../../models/enums/user_role.dart';
 
 /// Mapper to convert UserDataDto to UserModel
 /// Handles data transformation from API layer to domain layer
@@ -21,6 +22,7 @@ class UserMapper {
       createdAt: _parseTimestamp(data['createdAt']),
       achievements: _parseAchievements(data['achievements']),
       savedLessons: _parseSavedLessons(data['savedLessons']),
+      role: UserRole.fromString(dto.role),
     );
   }
 

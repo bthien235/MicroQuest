@@ -110,6 +110,13 @@ class NavigationService {
     return navigatorKey.currentState!.pushNamed(RouteNames.leaderboard);
   }
 
+  // ============ Admin Navigation ============
+
+  /// Navigate to admin dashboard screen (Admin only)
+  static Future<void> toAdminDashboard() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.adminDashboard);
+  }
+
   // ============ Generic Navigation Methods ============
 
   /// Pop current screen

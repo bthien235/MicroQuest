@@ -1,3 +1,5 @@
+import 'enums/user_role.dart';
+
 class UserModel {
   final String uid;
   final String displayName;
@@ -11,6 +13,7 @@ class UserModel {
   final DateTime createdAt;
   final Map<String, DateTime> achievements;
   final List<String> savedLessons; // Lesson IDs saved by user
+  final UserRole role; // Vai trò của user (user/admin)
 
   UserModel({
     required this.uid,
@@ -25,6 +28,7 @@ class UserModel {
     required this.createdAt,
     required this.achievements,
     this.savedLessons = const [],
+    this.role = UserRole.user, // Mặc định là user
   });
 
   // Create a copy with updated fields
@@ -41,6 +45,7 @@ class UserModel {
     DateTime? createdAt,
     Map<String, DateTime>? achievements,
     List<String>? savedLessons,
+    UserRole? role,
   }) {
     return UserModel(
       uid: uid ?? this.uid,
@@ -55,12 +60,19 @@ class UserModel {
       createdAt: createdAt ?? this.createdAt,
       achievements: achievements ?? this.achievements,
       savedLessons: savedLessons ?? this.savedLessons,
+      role: role ?? this.role,
     );
   }
 
+  /// Kiểm tra xem user có phải admin không
+  bool get isAdmin => role.isAdmin;
+
+  /// Kiểm tra xem user có phải user thông thường không
+  bool get isUser => role.isUser;
+
   @override
   String toString() {
-    return 'UserModel(uid: $uid, displayName: $displayName, email: $email, level: $level, totalXP: $totalXP)';
+    return 'UserModel(uid: $uid, displayName: $displayName, email: $email, level: $level, totalXP: $totalXP, role: ${role.value})';
   }
 
   @override

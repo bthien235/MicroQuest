@@ -164,6 +164,7 @@ class AuthProvider extends BaseProvider {
           lastActiveDate: _user!.lastActiveDate,
           createdAt: _user!.createdAt,
           achievements: _user!.achievements,
+          role: _user!.role, // Giữ nguyên role hiện tại
         );
 
         return _authRepository.updateProfile(updatedUser);

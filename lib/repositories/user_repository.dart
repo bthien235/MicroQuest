@@ -1,6 +1,7 @@
 import '../api/user_api.dart';
 import '../models/user_model.dart';
 import '../models/user_progress_model.dart';
+import '../models/enums/user_role.dart';
 import 'mappers/user_mapper.dart';
 import 'mappers/user_progress_mapper.dart';
 import 'validators/user_validator.dart';
@@ -260,6 +261,26 @@ class UserRepository {
     try {
       UserValidator.validateUserId(uid);
       return await _userApi.getSavedLessonIds(uid);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Get all users (Admin only)
+  Future<List<UserModel>> getAllUsers() async {
+    try {
+      final userDtoList = await _userApi.getAllUsers();
+      return userDtoList.map((dto) => UserMapper.fromDto(dto)).toList();
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Update user role (Admin only)
+  Future<void> updateUserRole(String uid, UserRole role) async {
+    try {
+      UserValidator.validateUserId(uid);
+      await _userApi.updateUserRole(uid, role.value);
     } catch (e) {
       throw Exception(ErrorHandler.handleFirestoreError(e));
     }
