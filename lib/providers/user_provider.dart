@@ -166,6 +166,15 @@ class UserProvider extends BaseProvider {
     );
   }
 
+  /// Get multiple users by IDs
+  Future<List<UserModel>> getUsersByIds(List<String> userIds) async {
+    return await executeWithLoading(
+          () => _userRepository.getUsersByIds(userIds),
+          onError: (error) => _errorMessage = error,
+        ) ??
+        [];
+  }
+
   /// Search users
   Future<List<UserModel>> searchUsers(String searchTerm) async {
     return await executeWithLoading(

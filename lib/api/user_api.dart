@@ -161,6 +161,32 @@ class UserApi {
     return UserProgressListDto.fromQuerySnapshot(snapshot);
   }
 
+  /// Get multiple users by IDs
+  /// Returns list of UserDataDto
+  Future<List<UserDataDto>> getUsersByIds(List<String> userIds) async {
+    if (userIds.isEmpty) {
+      return [];
+    }
+
+    // Firestore 'in' query has a limit of 10 items
+    // Split into chunks if needed
+    final List<UserDataDto> allUsers = [];
+    
+    for (int i = 0; i < userIds.length; i += 10) {
+      final chunk = userIds.skip(i).take(10).toList();
+      final snapshot = await _firestore
+          .collection('users')
+          .where(FieldPath.documentId, whereIn: chunk)
+          .get();
+      
+      allUsers.addAll(
+        snapshot.docs.map((doc) => UserDataDto.fromFirestore(doc)).toList(),
+      );
+    }
+
+    return allUsers;
+  }
+
   /// Search users by display name
   /// Returns list of UserDataDto instead of QuerySnapshot
   Future<List<UserDataDto>> searchUsers(String searchTerm) async {

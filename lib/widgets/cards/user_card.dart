@@ -8,7 +8,7 @@ class UserCard extends StatelessWidget {
   final String name;
   final String role;
   final String avatar;
-  final int progress;
+  final int? progress;
   final bool isTeacher;
   final VoidCallback? onTap;
 
@@ -17,7 +17,7 @@ class UserCard extends StatelessWidget {
     required this.name,
     required this.role,
     required this.avatar,
-    required this.progress,
+    this.progress,
     this.isTeacher = false,
     this.onTap,
   });
@@ -97,48 +97,51 @@ class UserCard extends StatelessWidget {
                       ],
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.emoji_events,
-                        color: AppColors.textSecondary,
-                        size: 14,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Tiến độ: $progress%',
-                        style: AppTextStyles.caption.copyWith(
+                  if (progress != null) ...[
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.emoji_events,
                           color: AppColors.textSecondary,
+                          size: 14,
                         ),
-                      ),
-                    ],
-                  ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Tiến độ: $progress%',
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: progress >= 70
-                    ? AppColors.success.withValues(alpha: 0.2)
-                    : progress >= 40
-                    ? AppColors.warning.withValues(alpha: 0.2)
-                    : AppColors.error.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                '$progress%',
-                style: AppTextStyles.body2.copyWith(
-                  color: progress >= 70
-                      ? AppColors.success
-                      : progress >= 40
-                      ? AppColors.warning
-                      : AppColors.error,
-                  fontWeight: FontWeight.bold,
+            if (progress != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: progress! >= 70
+                      ? AppColors.success.withValues(alpha: 0.2)
+                      : progress! >= 40
+                      ? AppColors.warning.withValues(alpha: 0.2)
+                      : AppColors.error.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '$progress%',
+                  style: AppTextStyles.body2.copyWith(
+                    color: progress! >= 70
+                        ? AppColors.success
+                        : progress! >= 40
+                        ? AppColors.warning
+                        : AppColors.error,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
-            ),
           ],
         ),
       ),

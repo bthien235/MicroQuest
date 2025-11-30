@@ -101,6 +101,9 @@ class _ClassDetailsContentState extends State<ClassDetailsContent>
   /// Refresh class details using Provider
   Future<void> _refreshClassDetails() async {
     final classProvider = Provider.of<ClassProvider>(context, listen: false);
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    
+    // Fetch updated class details
     await classProvider.fetchClassDetails(_currentClassModel.id);
 
     if (!mounted) return;
@@ -111,6 +114,13 @@ class _ClassDetailsContentState extends State<ClassDetailsContent>
         _currentClassModel = classProvider.classDetailsState.data!;
       });
       _fetchLessons();
+      
+      // Refresh class lists in LibraryScreen
+      if (authProvider.user != null) {
+        final userId = authProvider.user!.uid;
+        classProvider.fetchClassesByMember(userId);
+        classProvider.fetchClassesByTeacher(userId);
+      }
     }
   }
 
@@ -179,11 +189,16 @@ class _ClassDetailsContentState extends State<ClassDetailsContent>
               controller: _tabController,
               children: [
                 StudySetsTab(
+                  key: ValueKey('studysets_${_currentClassModel.id}_${_currentClassModel.lessonIds.length}'),
                   classModel: _currentClassModel,
                   isTeacher: _isTeacher(),
                   onRefresh: _refreshClassDetails,
                 ),
-                MembersTab(classModel: _currentClassModel),
+                MembersTab(
+                  key: ValueKey('members_${_currentClassModel.id}_${_currentClassModel.memberIds.length}'),
+                  classModel: _currentClassModel,
+                  onRefresh: _refreshClassDetails,
+                ),
               ],
             ),
           ),

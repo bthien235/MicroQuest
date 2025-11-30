@@ -198,6 +198,25 @@ class UserRepository {
     }
   }
 
+  /// Get multiple users by IDs
+  Future<List<UserModel>> getUsersByIds(List<String> userIds) async {
+    try {
+      if (userIds.isEmpty) {
+        return [];
+      }
+
+      // Validate all user IDs
+      for (final uid in userIds) {
+        UserValidator.validateUserId(uid);
+      }
+
+      final userDtoList = await _userApi.getUsersByIds(userIds);
+      return userDtoList.map((dto) => UserMapper.fromDto(dto)).toList();
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
   /// Search users
   Future<List<UserModel>> searchUsers(String searchTerm) async {
     try {
