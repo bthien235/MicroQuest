@@ -1,0 +1,191 @@
+import '../models/mission_model.dart';
+import '../repositories/mission_repository.dart';
+import '../core/errors/error_handler.dart';
+import 'base/base_provider.dart';
+import 'base/provider_state.dart';
+
+/// Provider for Mission state management
+/// Extends BaseProvider for consistent behavior
+class MissionProvider extends BaseProvider {
+  final MissionRepository _repository = MissionRepository();
+
+  // State
+  ProviderState<List<MissionModel>> _missionsState = ProviderState.idle();
+  ProviderState<MissionModel> _missionState = ProviderState.idle();
+  String? _errorMessage;
+
+  // Getters
+  ProviderState<List<MissionModel>> get missionsState => _missionsState;
+  ProviderState<MissionModel> get missionState => _missionState;
+  List<MissionModel> get missions => _missionsState.data ?? [];
+  MissionModel? get currentMission => _missionState.data;
+  String? get errorMessage => _errorMessage;
+  bool get isLoading => _missionsState.isLoading || _missionState.isLoading;
+
+  /// Get all missions
+  Future<void> getAllMissions() async {
+    _missionsState = ProviderState.loading();
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final missions = await _repository.getAllMissions();
+      _missionsState = ProviderState.success(missions);
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = ErrorHandler.handleGenericError(e);
+      _missionsState = ProviderState.error(_errorMessage!);
+      notifyListeners();
+    }
+  }
+
+  /// Get mission by ID
+  Future<void> getMissionById(String missionId) async {
+    _missionState = ProviderState.loading();
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final mission = await _repository.getMissionById(missionId);
+      _missionState = ProviderState.success(mission);
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = ErrorHandler.handleGenericError(e);
+      _missionState = ProviderState.error(_errorMessage!);
+      notifyListeners();
+    }
+  }
+
+  /// Create new mission
+  Future<bool> createMission({
+    required String title,
+    required String description,
+    required MissionType type,
+    required MissionScope scope,
+    List<String>? classIds,
+    List<String>? lessonIds,
+    required String requirementType,
+    required int requirementValue,
+    required int xpReward,
+    required bool streakEligible,
+    required bool isActive,
+  }) async {
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.createMission(
+        title: title,
+        description: description,
+        type: type,
+        scope: scope,
+        classIds: classIds,
+        lessonIds: lessonIds,
+        requirementType: requirementType,
+        requirementValue: requirementValue,
+        xpReward: xpReward,
+        streakEligible: streakEligible,
+        isActive: isActive,
+      );
+
+      // Reload missions after creating
+      await getAllMissions();
+      return true;
+    } catch (e) {
+      _errorMessage = ErrorHandler.handleGenericError(e);
+      notifyListeners();
+      return false;
+    }
+  }
+
+
+
+  /// Update mission
+  Future<bool> updateMission({
+    required String missionId,
+    required String title,
+    required String description,
+    required MissionType type,
+    required MissionScope scope,
+    List<String>? classIds,
+    List<String>? lessonIds,
+    required String requirementType,
+    required int requirementValue,
+    required int xpReward,
+    required bool streakEligible,
+    required bool isActive,
+  }) async {
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.updateMission(
+        missionId: missionId,
+        title: title,
+        description: description,
+        type: type,
+        scope: scope,
+        classIds: classIds,
+        lessonIds: lessonIds,
+        requirementType: requirementType,
+        requirementValue: requirementValue,
+        xpReward: xpReward,
+        streakEligible: streakEligible,
+        isActive: isActive,
+      );
+
+      // Reload missions after updating
+      await getAllMissions();
+      return true;
+    } catch (e) {
+      _errorMessage = ErrorHandler.handleGenericError(e);
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Delete mission
+  Future<bool> deleteMission(String missionId) async {
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.deleteMission(missionId);
+
+      // Reload missions after deleting
+      await getAllMissions();
+      return true;
+    } catch (e) {
+      _errorMessage = ErrorHandler.handleGenericError(e);
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Toggle mission active status
+  Future<bool> toggleMissionStatus(String missionId, bool isActive) async {
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _repository.toggleMissionStatus(missionId, isActive);
+
+      // Reload missions after toggling
+      await getAllMissions();
+      return true;
+    } catch (e) {
+      _errorMessage = ErrorHandler.handleGenericError(e);
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Clear state
+  @override
+  void clearState() {
+    _missionsState = ProviderState.idle();
+    _missionState = ProviderState.idle();
+    _errorMessage = null;
+    notifyListeners();
+  }
+}

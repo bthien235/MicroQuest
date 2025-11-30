@@ -128,6 +128,21 @@ class ClassProvider extends BaseProvider {
     notifyListeners();
   }
 
+  /// Fetch all classes (Admin only)
+  /// Load tất cả classes trong hệ thống
+  Future<void> fetchAllClasses() async {
+    await executeWithLoadingState(
+      () => _classRepository.getAllClasses(),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (classes) {
+        _classes = classes;
+        _errorMessage = null;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+  }
+
   /// Fetch classes by teacher
   Future<void> fetchClassesByTeacher(String teacherId) async {
     await executeWithLoadingState(

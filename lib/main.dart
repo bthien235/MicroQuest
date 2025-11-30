@@ -10,6 +10,7 @@ import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/providers/lesson_provider.dart';
 import 'package:microquest/providers/user_provider.dart';
 import 'package:microquest/providers/class_provider.dart';
+import 'package:microquest/providers/mission_provider.dart';
 import 'package:microquest/api/auth_api.dart';
 import 'package:microquest/repositories/auth_repository.dart';
 import 'package:microquest/api/lesson_api.dart';
@@ -79,6 +80,11 @@ class MyApp extends StatelessWidget {
             ClassRepository(ClassApi()),
             LessonRepository(LessonApi()),
           ),
+        ),
+
+        // Mission Provider
+        ChangeNotifierProvider(
+          create: (_) => MissionProvider(),
         ),
       ],
       child: MaterialApp(

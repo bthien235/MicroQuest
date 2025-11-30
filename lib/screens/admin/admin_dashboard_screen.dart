@@ -8,6 +8,7 @@ import '../../models/enums/user_role.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
+import '../../widgets/admin/admin_missions_section.dart';
 import 'package:intl/intl.dart';
 
 /// Màn hình Dashboard dành cho Admin - Giao diện bảng web
@@ -19,13 +20,16 @@ class AdminDashboardScreen extends StatefulWidget {
   State<AdminDashboardScreen> createState() => _AdminDashboardScreenState();
 }
 
-class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
+class _AdminDashboardScreenState extends State<AdminDashboardScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
   String _searchQuery = '';
   UserRole? _filterRole;
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+    
     // Kiểm tra quyền và load danh sách users
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authProvider = context.read<AuthProvider>();
@@ -40,6 +44,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       // Load danh sách users nếu là admin
       context.read<UserProvider>().getAllUsers();
     });
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   List<UserModel> _getFilteredUsers(List<UserModel> users) {
@@ -139,7 +149,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           // Header
           Container(
             padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.cardBackground,
               border: Border(
                 bottom: BorderSide(color: AppColors.borderLight, width: 1),
@@ -174,142 +184,23 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ],
                       ),
                     ),
-                    // Stats - Wrap để tránh overflow
-                    Wrap(
-                      spacing: AppDimensions.marginSmall,
-                      runSpacing: AppDimensions.marginSmall,
-                      children: [
-                        _buildStatChip(
-                          icon: Icons.people,
-                          label: 'Tổng',
-                          value: userProvider.allUsers.length.toString(),
-                          color: AppColors.primary,
-                        ),
-                        _buildStatChip(
-                          icon: Icons.admin_panel_settings,
-                          label: 'Admin',
-                          value: userProvider.allUsers
-                              .where((u) => u.isAdmin)
-                              .length
-                              .toString(),
-                          color: AppColors.error,
-                        ),
-                        _buildStatChip(
-                          icon: Icons.person,
-                          label: 'User',
-                          value: userProvider.allUsers
-                              .where((u) => u.isUser)
-                              .length
-                              .toString(),
-                          color: AppColors.success,
-                        ),
-                      ],
-                    ),
                   ],
                 ),
                 const SizedBox(height: AppDimensions.marginMedium),
-                // Search and Filter - Wrap để responsive
-                Wrap(
-                  spacing: AppDimensions.marginMedium,
-                  runSpacing: AppDimensions.marginSmall,
-                  children: [
-                    SizedBox(
-                      width: 400,
-                      child: TextField(
-                        onChanged: (value) {
-                          setState(() {
-                            _searchQuery = value;
-                          });
-                        },
-                        style: AppTextStyles.body1,
-                        decoration: InputDecoration(
-                          hintText: 'Tìm kiếm theo tên hoặc email...',
-                          hintStyle: AppTextStyles.body2.copyWith(
-                            color: AppColors.textHint,
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.search,
-                            color: AppColors.textSecondary,
-                          ),
-                          filled: true,
-                          fillColor: AppColors.inputBackground,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              AppDimensions.radiusMedium,
-                            ),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: AppDimensions.paddingMedium,
-                            vertical: AppDimensions.paddingSmall,
-                          ),
-                        ),
-                      ),
+                // Tab Bar
+                TabBar(
+                  controller: _tabController,
+                  labelColor: AppColors.primary,
+                  unselectedLabelColor: AppColors.textSecondary,
+                  indicatorColor: AppColors.primary,
+                  tabs: const [
+                    Tab(
+                      icon: Icon(Icons.people),
+                      text: 'Quản lý người dùng',
                     ),
-                    // Filter by role
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.paddingMedium,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.inputBackground,
-                        borderRadius: BorderRadius.circular(
-                          AppDimensions.radiusMedium,
-                        ),
-                      ),
-                      child: DropdownButton<UserRole?>(
-                        value: _filterRole,
-                        hint: const Text('Lọc theo vai trò'),
-                        dropdownColor: AppColors.cardBackground,
-                        underline: const SizedBox(),
-                        style: AppTextStyles.body1,
-                        items: [
-                          const DropdownMenuItem(
-                            value: null,
-                            child: Text('Tất cả'),
-                          ),
-                          DropdownMenuItem(
-                            value: UserRole.admin,
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.admin_panel_settings,
-                                  size: 16,
-                                  color: AppColors.error,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(UserRole.admin.displayName),
-                              ],
-                            ),
-                          ),
-                          DropdownMenuItem(
-                            value: UserRole.user,
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.person,
-                                  size: 16,
-                                  color: AppColors.success,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(UserRole.user.displayName),
-                              ],
-                            ),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          setState(() {
-                            _filterRole = value;
-                          });
-                        },
-                      ),
-                    ),
-                    // Refresh button
-                    IconButton(
-                      onPressed: () => userProvider.getAllUsers(),
-                      icon: const Icon(Icons.refresh),
-                      color: AppColors.primary,
-                      tooltip: 'Tải lại',
+                    Tab(
+                      icon: Icon(Icons.flag),
+                      text: 'Quản lý nhiệm vụ',
                     ),
                   ],
                 ),
@@ -317,42 +208,212 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
           ),
 
-          // Table
+          // Tab Views
           Expanded(
-            child: userProvider.isLoading && userProvider.allUsers.isEmpty
-                ? const Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.primary,
-                    ),
-                  )
-                : filteredUsers.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.people_outline,
-                              size: 64,
-                              color: AppColors.textSecondary,
-                            ),
-                            const SizedBox(height: AppDimensions.marginMedium),
-                            const Text(
-                              'Không tìm thấy người dùng',
-                              style: AppTextStyles.heading2,
-                            ),
-                          ],
-                        ),
-                      )
-                    : SingleChildScrollView(
-                        scrollDirection: Axis.vertical,
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
-                          child: _buildUserTable(filteredUsers),
-                        ),
-                      ),
+            child: TabBarView(
+              controller: _tabController,
+              children: [
+                // Users Tab
+                _buildUsersTab(filteredUsers, userProvider),
+                // Missions Tab
+                const AdminMissionsSection(),
+              ],
+            ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildUsersTab(List<UserModel> filteredUsers, UserProvider userProvider) {
+    return Column(
+      children: [
+        // Search and Filter Bar
+        Container(
+          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+          decoration: const BoxDecoration(
+            color: AppColors.cardBackground,
+            border: Border(
+              bottom: BorderSide(color: AppColors.borderLight, width: 1),
+            ),
+          ),
+          child: Column(
+            children: [
+              // Stats
+              Wrap(
+                spacing: AppDimensions.marginSmall,
+                runSpacing: AppDimensions.marginSmall,
+                children: [
+                  _buildStatChip(
+                    icon: Icons.people,
+                    label: 'Tổng',
+                    value: userProvider.allUsers.length.toString(),
+                    color: AppColors.primary,
+                  ),
+                  _buildStatChip(
+                    icon: Icons.admin_panel_settings,
+                    label: 'Admin',
+                    value: userProvider.allUsers
+                        .where((u) => u.isAdmin)
+                        .length
+                        .toString(),
+                    color: AppColors.error,
+                  ),
+                  _buildStatChip(
+                    icon: Icons.person,
+                    label: 'User',
+                    value: userProvider.allUsers
+                        .where((u) => u.isUser)
+                        .length
+                        .toString(),
+                    color: AppColors.success,
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppDimensions.marginMedium),
+              // Search and Filter
+              Wrap(
+                spacing: AppDimensions.marginMedium,
+                runSpacing: AppDimensions.marginSmall,
+                children: [
+                  SizedBox(
+                    width: 400,
+                    child: TextField(
+                      onChanged: (value) {
+                        setState(() {
+                          _searchQuery = value;
+                        });
+                      },
+                      style: AppTextStyles.body1,
+                      decoration: InputDecoration(
+                        hintText: 'Tìm kiếm theo tên hoặc email...',
+                        hintStyle: AppTextStyles.body2.copyWith(
+                          color: AppColors.textHint,
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          color: AppColors.textSecondary,
+                        ),
+                        filled: true,
+                        fillColor: AppColors.inputBackground,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            AppDimensions.radiusMedium,
+                          ),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: AppDimensions.paddingMedium,
+                          vertical: AppDimensions.paddingSmall,
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Filter by role
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppDimensions.paddingMedium,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.inputBackground,
+                      borderRadius: BorderRadius.circular(
+                        AppDimensions.radiusMedium,
+                      ),
+                    ),
+                    child: DropdownButton<UserRole?>(
+                      value: _filterRole,
+                      hint: const Text('Lọc theo vai trò'),
+                      dropdownColor: AppColors.cardBackground,
+                      underline: const SizedBox(),
+                      style: AppTextStyles.body1,
+                      items: [
+                        const DropdownMenuItem(
+                          value: null,
+                          child: Text('Tất cả'),
+                        ),
+                        DropdownMenuItem(
+                          value: UserRole.admin,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.admin_panel_settings,
+                                size: 16,
+                                color: AppColors.error,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(UserRole.admin.displayName),
+                            ],
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: UserRole.user,
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.person,
+                                size: 16,
+                                color: AppColors.success,
+                              ),
+                              const SizedBox(width: 8),
+                              Text(UserRole.user.displayName),
+                            ],
+                          ),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                          _filterRole = value;
+                        });
+                      },
+                    ),
+                  ),
+                  // Refresh button
+                  IconButton(
+                    onPressed: () => userProvider.getAllUsers(),
+                    icon: const Icon(Icons.refresh),
+                    color: AppColors.primary,
+                    tooltip: 'Tải lại',
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        // Table
+        Expanded(
+          child: userProvider.isLoading && userProvider.allUsers.isEmpty
+              ? const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.primary,
+                  ),
+                )
+              : filteredUsers.isEmpty
+                  ? const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.people_outline,
+                            size: 64,
+                            color: AppColors.textSecondary,
+                          ),
+                          SizedBox(height: AppDimensions.marginMedium),
+                          Text(
+                            'Không tìm thấy người dùng',
+                            style: AppTextStyles.heading2,
+                          ),
+                        ],
+                      ),
+                    )
+                  : SingleChildScrollView(
+                      scrollDirection: Axis.vertical,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: _buildUserTable(filteredUsers),
+                      ),
+                    ),
+        ),
+      ],
     );
   }
 
@@ -368,9 +429,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         vertical: AppDimensions.paddingSmall,
       ),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -518,8 +579,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ),
           decoration: BoxDecoration(
             color: role.isAdmin
-                ? AppColors.error.withOpacity(0.1)
-                : AppColors.success.withOpacity(0.1),
+                ? AppColors.error.withValues(alpha: 0.1)
+                : AppColors.success.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
           ),
           child: Row(
