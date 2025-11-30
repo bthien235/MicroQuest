@@ -34,23 +34,22 @@ class AuthApi {
 
     final uid = userCredential.user?.uid ?? '';
 
-    // Create user document in Firestore
+    // Create user document in Firestore (schema mới)
+    final now = FieldValue.serverTimestamp();
     await _firestore.collection('users').doc(uid).set({
       'uid': uid,
       'email': email,
       'displayName': displayName,
-      'createdAt': FieldValue.serverTimestamp(),
+      'avatarUrl': null,
+      'role': 'user', // Mặc định vai trò là user
+      'level': 1,
       'xp': 0,
       'streak': 0,
-      'level': 1,
-      'totalXP': 0,
-      'currentStreak': 0,
       'longestStreak': 0,
-      'lastActiveDate': FieldValue.serverTimestamp(),
-      'achievements': {},
-      'photoURL': '',
-      'savedLessons': [], // Tự động thêm savedLessons khi tạo user
-      'role': 'user', // Mặc định vai trò là user
+      'lastActiveDate': now,
+      'createdAt': now,
+      'updatedAt': now,
+      'savedLessons': [],
     });
 
     // Get user data and return as DTO
@@ -112,25 +111,23 @@ class AuthApi {
     // Check if user exists in Firestore
     final userDoc = await _firestore.collection('users').doc(uid).get();
 
-    // If not exists, create new document
+    // If not exists, create new document (schema mới)
     if (!userDoc.exists) {
+      final now = FieldValue.serverTimestamp();
       await _firestore.collection('users').doc(uid).set({
         'uid': uid,
         'email': userCredential.user?.email,
         'displayName': userCredential.user?.displayName ?? '',
-        'photoURL': userCredential.user?.photoURL ?? '',
-        'createdAt': FieldValue.serverTimestamp(),
+        'avatarUrl': userCredential.user?.photoURL,
+        'role': 'user', // Mặc định vai trò là user
+        'level': 1,
         'xp': 0,
         'streak': 0,
-        'level': 1,
-        'totalXP': 0,
-        'currentStreak': 0,
         'longestStreak': 0,
-        'lastActiveDate': FieldValue.serverTimestamp(),
-        'achievements': {},
-        'provider': 'google',
-        'savedLessons': [], // Tự động thêm savedLessons khi tạo user
-        'role': 'user', // Mặc định vai trò là user
+        'lastActiveDate': now,
+        'createdAt': now,
+        'updatedAt': now,
+        'savedLessons': [],
       });
 
       // Reload user doc after creation

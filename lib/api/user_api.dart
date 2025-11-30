@@ -38,25 +38,24 @@ class UserApi {
     });
   }
 
-  /// Update user XP and level
+  /// Update user XP (schema mới chỉ dùng field xp)
   Future<void> updateUserXP(String uid, int xpToAdd) async {
     final userDoc = await _firestore.collection('users').doc(uid).get();
     if (!userDoc.exists) {
       throw Exception('User not found');
     }
 
-    final currentXP = userDoc.get('totalXP') ?? 0;
+    // Tương thích ngược: đọc từ xp hoặc totalXP
+    final currentXP = (userDoc.get('xp') ?? userDoc.get('totalXP') ?? 0) as int;
     final newXP = currentXP + xpToAdd;
-    final newLevel = _calculateLevel(newXP);
 
     await _firestore.collection('users').doc(uid).update({
-      'totalXP': newXP,
-      'level': newLevel,
+      'xp': newXP,
       'updatedAt': FieldValue.serverTimestamp(),
     });
   }
 
-  /// Update user streak
+  /// Update user streak (schema mới dùng field streak thay vì currentStreak)
   Future<void> updateUserStreak(String uid) async {
     final userDoc = await _firestore.collection('users').doc(uid).get();
     if (!userDoc.exists) {
@@ -65,8 +64,10 @@ class UserApi {
 
     final now = DateTime.now();
     final lastActive = (userDoc.get('lastActiveDate') as Timestamp?)?.toDate();
-    final currentStreak = userDoc.get('currentStreak') ?? 0;
-    final longestStreak = userDoc.get('longestStreak') ?? 0;
+    
+    // Tương thích ngược: đọc từ streak hoặc currentStreak
+    final currentStreak = (userDoc.get('streak') ?? userDoc.get('currentStreak') ?? 0) as int;
+    final longestStreak = (userDoc.get('longestStreak') ?? 0) as int;
 
     int newStreak = currentStreak;
     int newLongestStreak = longestStreak;
@@ -94,7 +95,7 @@ class UserApi {
     }
 
     await _firestore.collection('users').doc(uid).update({
-      'currentStreak': newStreak,
+      'streak': newStreak,
       'longestStreak': newLongestStreak,
       'lastActiveDate': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
@@ -255,21 +256,4 @@ class UserApi {
     });
   }
 
-  /// Calculate level based on XP
-  /// Private helper method
-  int _calculateLevel(int xp) {
-    // Simple level calculation: each level requires 100 XP more than the previous
-    // Level 1: 0-99 XP, Level 2: 100-299 XP, Level 3: 300-599 XP, etc.
-    int level = 1;
-    int xpRequired = 100;
-    int totalXPRequired = 0;
-
-    while (xp >= totalXPRequired + xpRequired) {
-      totalXPRequired += xpRequired;
-      level++;
-      xpRequired += 100;
-    }
-
-    return level;
-  }
 }

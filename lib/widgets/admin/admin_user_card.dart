@@ -84,20 +84,14 @@ class AdminUserCard extends StatelessWidget {
             Row(
               children: [
                 _InfoChip(
-                  icon: Icons.star,
-                  label: 'Level ${user.level}',
-                  color: AppColors.warning,
-                ),
-                const SizedBox(width: AppDimensions.marginSmall),
-                _InfoChip(
                   icon: Icons.emoji_events,
-                  label: '${user.totalXP} XP',
+                  label: '${user.xp} XP',
                   color: AppColors.primary,
                 ),
                 const SizedBox(width: AppDimensions.marginSmall),
                 _InfoChip(
                   icon: Icons.local_fire_department,
-                  label: '${user.currentStreak} ngày',
+                  label: '${user.streak} ngày',
                   color: AppColors.error,
                 ),
               ],
@@ -155,9 +149,8 @@ class AdminUserCard extends StatelessWidget {
               _DetailRow('UID', user.uid),
               _DetailRow('Email', user.email),
               _DetailRow('Vai trò', user.role.displayName),
-              _DetailRow('Level', user.level.toString()),
-              _DetailRow('Tổng XP', user.totalXP.toString()),
-              _DetailRow('Streak hiện tại', '${user.currentStreak} ngày'),
+              _DetailRow('Tổng XP', user.xp.toString()),
+              _DetailRow('Streak hiện tại', '${user.streak} ngày'),
               _DetailRow('Streak dài nhất', '${user.longestStreak} ngày'),
               _DetailRow(
                 'Tham gia',

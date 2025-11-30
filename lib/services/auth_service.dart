@@ -29,15 +29,22 @@ class AuthService {
       // Cập nhật display name
       await userCredential.user?.updateDisplayName(displayName);
 
-      // Tạo document cho user trong Firestore
+      // Tạo document cho user trong Firestore (schema mới)
+      final now = FieldValue.serverTimestamp();
       await _firestore.collection('users').doc(userCredential.user?.uid).set({
         'uid': userCredential.user?.uid,
         'email': email,
         'displayName': displayName,
-        'createdAt': FieldValue.serverTimestamp(),
+        'avatarUrl': null,
+        'role': 'user',
+        'level': 1,
         'xp': 0,
         'streak': 0,
-        'level': 1,
+        'longestStreak': 0,
+        'lastActiveDate': now,
+        'createdAt': now,
+        'updatedAt': now,
+        'savedLessons': [],
       });
 
       return userCredential;
@@ -100,18 +107,23 @@ class AuthService {
           .doc(userCredential.user?.uid)
           .get();
 
-      // Nếu chưa có, tạo document mới
+      // Nếu chưa có, tạo document mới (schema mới)
       if (!userDoc.exists) {
+        final now = FieldValue.serverTimestamp();
         await _firestore.collection('users').doc(userCredential.user?.uid).set({
           'uid': userCredential.user?.uid,
           'email': userCredential.user?.email,
           'displayName': userCredential.user?.displayName,
-          'photoURL': userCredential.user?.photoURL,
-          'createdAt': FieldValue.serverTimestamp(),
+          'avatarUrl': userCredential.user?.photoURL,
+          'role': 'user',
+          'level': 1,
           'xp': 0,
           'streak': 0,
-          'level': 1,
-          'provider': 'google',
+          'longestStreak': 0,
+          'lastActiveDate': now,
+          'createdAt': now,
+          'updatedAt': now,
+          'savedLessons': [],
         });
       }
 

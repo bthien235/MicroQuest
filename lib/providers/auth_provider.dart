@@ -140,7 +140,7 @@ class AuthProvider extends BaseProvider {
   Future<bool> updateProfile({
     required String displayName,
     required String email,
-    String? photoURL,
+    String? avatarUrl,
   }) async {
     if (_user == null) {
       _errorMessage = 'User not loaded';
@@ -152,19 +152,10 @@ class AuthProvider extends BaseProvider {
     await executeWithLoadingState<void>(
       () {
         // Create updated user model
-        final updatedUser = UserModel(
-          uid: _user!.uid,
+        final updatedUser = _user!.copyWith(
           displayName: displayName,
           email: email,
-          photoURL: photoURL ?? _user!.photoURL,
-          totalXP: _user!.totalXP,
-          level: _user!.level,
-          currentStreak: _user!.currentStreak,
-          longestStreak: _user!.longestStreak,
-          lastActiveDate: _user!.lastActiveDate,
-          createdAt: _user!.createdAt,
-          achievements: _user!.achievements,
-          role: _user!.role, // Giữ nguyên role hiện tại
+          avatarUrl: avatarUrl ?? _user!.avatarUrl,
         );
 
         return _authRepository.updateProfile(updatedUser);

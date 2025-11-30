@@ -54,7 +54,7 @@ class UserRepository {
     required String uid,
     required String displayName,
     required String email,
-    String? photoURL,
+    String? avatarUrl,
   }) async {
     try {
       // Validate input
@@ -62,8 +62,8 @@ class UserRepository {
 
       final userData = {'displayName': displayName, 'email': email};
 
-      if (photoURL != null) {
-        userData['photoURL'] = photoURL;
+      if (avatarUrl != null) {
+        userData['avatarUrl'] = avatarUrl;
       }
 
       await _userApi.updateUserProfile(uid, userData);

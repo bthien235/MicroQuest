@@ -60,7 +60,7 @@ class UserProvider extends BaseProvider {
   Future<bool> updateProfile({
     required String displayName,
     required String email,
-    String? photoURL,
+    String? avatarUrl,
   }) async {
     if (_user == null) {
       _errorMessage = 'User not loaded';
@@ -74,7 +74,7 @@ class UserProvider extends BaseProvider {
         uid: _user!.uid,
         displayName: displayName,
         email: email,
-        photoURL: photoURL,
+        avatarUrl: avatarUrl,
       ),
       onStart: () => _isLoading = true,
       onComplete: () => _isLoading = false,

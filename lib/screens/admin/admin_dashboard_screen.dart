@@ -471,8 +471,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
           1: FlexColumnWidth(2), // Tên
           2: FlexColumnWidth(2.5), // Email
           3: FlexColumnWidth(1), // Vai trò
-          4: FlexColumnWidth(1), // Level
-          5: FlexColumnWidth(1), // XP
+          4: FlexColumnWidth(1), // XP
+          5: FlexColumnWidth(1), // Streak
           6: FlexColumnWidth(1.5), // Ngày tham gia
           7: FlexColumnWidth(1), // Thao tác
         },
@@ -494,8 +494,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
               _buildTableHeader('Tên'),
               _buildTableHeader('Email'),
               _buildTableHeader('Vai trò'),
-              _buildTableHeader('Level'),
               _buildTableHeader('XP'),
+              _buildTableHeader('Streak'),
               _buildTableHeader('Ngày tham gia'),
               _buildTableHeader('Thao tác'),
             ],
@@ -534,8 +534,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
         ),
         _buildTableCell(user.email),
         _buildRoleBadgeCell(user.role),
-        _buildTableCell(user.level.toString()),
-        _buildTableCell(user.totalXP.toString()),
+        _buildTableCell(user.xp.toString()),
+        _buildTableCell('${user.streak} 🔥'),
         _buildTableCell(
           DateFormat('dd/MM/yyyy').format(user.createdAt),
         ),
@@ -653,9 +653,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
               _buildDetailRow('UID', user.uid),
               _buildDetailRow('Email', user.email),
               _buildDetailRow('Vai trò', user.role.displayName),
-              _buildDetailRow('Level', user.level.toString()),
-              _buildDetailRow('Tổng XP', user.totalXP.toString()),
-              _buildDetailRow('Streak hiện tại', '${user.currentStreak} ngày'),
+              _buildDetailRow('Tổng XP', user.xp.toString()),
+              _buildDetailRow('Streak hiện tại', '${user.streak} ngày'),
               _buildDetailRow('Streak dài nhất', '${user.longestStreak} ngày'),
               _buildDetailRow(
                 'Tham gia',

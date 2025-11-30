@@ -7,15 +7,15 @@ class FriendshipModel {
 class Friend {
   final String friendId;
   final String displayName;
-  final String photoURL;
-  final int totalXP;
+  final String? avatarUrl;
+  final int xp; // Đổi từ totalXP sang xp
   final DateTime addedAt;
 
   Friend({
     required this.friendId,
     required this.displayName,
-    required this.photoURL,
-    required this.totalXP,
+    this.avatarUrl,
+    required this.xp,
     required this.addedAt,
   });
 }

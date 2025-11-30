@@ -159,7 +159,7 @@ class AuthRepository {
       await _authApi.updateUserData(user.uid, {
         'displayName': user.displayName,
         'email': user.email,
-        'photoURL': user.photoURL,
+        'avatarUrl': user.avatarUrl,
       });
     } catch (e) {
       throw Exception(ErrorHandler.handleGenericError(e));

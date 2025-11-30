@@ -6,24 +6,56 @@ import '../../models/enums/user_role.dart';
 /// Handles data transformation from API layer to domain layer
 class UserMapper {
   /// Convert UserDataDto to UserModel
+  /// Tương thích ngược với schema cũ (totalXP, level, currentStreak)
   static UserModel fromDto(UserDataDto dto) {
     final data = dto.rawData;
+
+    // Tương thích ngược: nếu có totalXP thì dùng, không thì dùng xp
+    final xp = data['xp'] as int? ?? data['totalXP'] as int? ?? 0;
+    
+    // Tương thích ngược: nếu có currentStreak thì dùng, không thì dùng streak
+    final streak = data['streak'] as int? ?? data['currentStreak'] as int? ?? 0;
+
+    // Tương thích ngược: nếu không có level thì mặc định = 1
+    final level = data['level'] as int? ?? 1;
 
     return UserModel(
       uid: dto.uid,
       displayName: dto.displayName,
       email: dto.email,
-      photoURL: dto.photoURL,
-      totalXP: data['totalXP'] as int? ?? 0,
-      level: data['level'] as int? ?? 1,
-      currentStreak: data['currentStreak'] as int? ?? 0,
+      avatarUrl: data['avatarUrl'] as String?,
+      level: level,
+      xp: xp,
+      streak: streak,
       longestStreak: data['longestStreak'] as int? ?? 0,
       lastActiveDate: _parseTimestamp(data['lastActiveDate']),
       createdAt: _parseTimestamp(data['createdAt']),
+      updatedAt: _parseTimestamp(data['updatedAt']),
       achievements: _parseAchievements(data['achievements']),
       savedLessons: _parseSavedLessons(data['savedLessons']),
       role: UserRole.fromString(dto.role),
     );
+  }
+
+  /// Convert UserModel to Map for Firestore
+  /// Chỉ ghi các field theo schema mới
+  static Map<String, dynamic> toMap(UserModel model) {
+    return {
+      'uid': model.uid,
+      'email': model.email,
+      'displayName': model.displayName,
+      'avatarUrl': model.avatarUrl,
+      'role': model.role.value,
+      'level': model.level,
+      'xp': model.xp,
+      'streak': model.streak,
+      'longestStreak': model.longestStreak,
+      'lastActiveDate': model.lastActiveDate,
+      'createdAt': model.createdAt,
+      'updatedAt': model.updatedAt,
+      'savedLessons': model.savedLessons,
+      // Không ghi achievements vào đây (dùng subcollection hoặc field riêng)
+    };
   }
 
   /// Parse saved lessons list from Firestore
