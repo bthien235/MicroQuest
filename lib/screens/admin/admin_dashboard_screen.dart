@@ -13,6 +13,9 @@ import '../../widgets/admin/admin_levels_section.dart';
 import '../../widgets/admin/admin_lessons_section.dart';
 import '../../widgets/admin/admin_classes_section.dart';
 import '../../widgets/admin/edit_user_dialog.dart';
+import '../../widgets/admin/user_details_dialog.dart';
+import '../../widgets/admin/change_role_dialog.dart';
+import '../../widgets/admin/admin_common_widgets.dart';
 import 'package:intl/intl.dart';
 
 /// Màn hình Dashboard dành cho Admin - Giao diện bảng web
@@ -270,13 +273,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
                 spacing: AppDimensions.marginSmall,
                 runSpacing: AppDimensions.marginSmall,
                 children: [
-                  _buildStatChip(
+                  AdminStatChip(
                     icon: Icons.people,
                     label: 'Tổng',
                     value: userProvider.allUsers.length.toString(),
                     color: AppColors.primary,
                   ),
-                  _buildStatChip(
+                  AdminStatChip(
                     icon: Icons.admin_panel_settings,
                     label: 'Admin',
                     value: userProvider.allUsers
@@ -285,7 +288,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
                         .toString(),
                     color: AppColors.error,
                   ),
-                  _buildStatChip(
+                  AdminStatChip(
                     icon: Icons.person,
                     label: 'User',
                     value: userProvider.allUsers
@@ -443,45 +446,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
     );
   }
 
-  Widget _buildStatChip({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.paddingMedium,
-        vertical: AppDimensions.paddingSmall,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: AppTextStyles.heading3.copyWith(color: color),
-              ),
-              Text(
-                label,
-                style: AppTextStyles.body3.copyWith(color: color),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildUserTable(List<UserModel> users) {
     return Container(
       margin: const EdgeInsets.all(AppDimensions.paddingLarge),
@@ -515,15 +479,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
                 topRight: Radius.circular(AppDimensions.radiusMedium),
               ),
             ),
-            children: [
-              _buildTableHeader('#'),
-              _buildTableHeader('Tên'),
-              _buildTableHeader('Email'),
-              _buildTableHeader('Vai trò'),
-              _buildTableHeader('XP'),
-              _buildTableHeader('Streak'),
-              _buildTableHeader('Ngày tham gia'),
-              _buildTableHeader('Thao tác'),
+            children: const [
+              AdminTableHeader(text: '#'),
+              AdminTableHeader(text: 'Tên'),
+              AdminTableHeader(text: 'Email'),
+              AdminTableHeader(text: 'Vai trò'),
+              AdminTableHeader(text: 'XP'),
+              AdminTableHeader(text: 'Streak'),
+              AdminTableHeader(text: 'Ngày tham gia'),
+              AdminTableHeader(text: 'Thao tác'),
             ],
           ),
           // Rows
@@ -537,59 +501,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
     );
   }
 
-  Widget _buildTableHeader(String text) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Text(
-        text,
-        style: AppTextStyles.label.copyWith(
-          fontWeight: FontWeight.bold,
-          color: AppColors.textPrimary,
-        ),
-      ),
-    );
-  }
-
   TableRow _buildTableRow(int index, UserModel user) {
     return TableRow(
       children: [
-        _buildTableCell(index.toString()),
-        _buildTableCell(
-          user.displayName,
-          icon: Icons.person,
-        ),
-        _buildTableCell(user.email),
+        AdminTableCell(text: index.toString()),
+        AdminTableCell(text: user.displayName, icon: Icons.person),
+        AdminTableCell(text: user.email),
         _buildRoleBadgeCell(user.role),
-        _buildTableCell(user.xp.toString()),
-        _buildTableCell('${user.streak} 🔥'),
-        _buildTableCell(
-          DateFormat('dd/MM/yyyy').format(user.createdAt),
-        ),
+        AdminTableCell(text: user.xp.toString()),
+        AdminTableCell(text: '${user.streak} 🔥'),
+        AdminTableCell(text: DateFormat('dd/MM/yyyy').format(user.createdAt)),
         _buildActionCell(user),
       ],
-    );
-  }
-
-  Widget _buildTableCell(String text, {IconData? icon}) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 16, color: AppColors.textSecondary),
-            const SizedBox(width: 8),
-          ],
-          Flexible(
-            child: Text(
-              text,
-              style: AppTextStyles.body2,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -681,179 +604,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> with Single
   void _showUserDetails(UserModel user) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        ),
-        title: Text(
-          'Thông tin ${user.displayName}',
-          style: AppTextStyles.heading2.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _buildDetailRow('UID', user.uid),
-              _buildDetailRow('Email', user.email),
-              _buildDetailRow('Vai trò', user.role.displayName),
-              _buildDetailRow('Tổng XP', user.xp.toString()),
-              _buildDetailRow('Streak hiện tại', '${user.streak} ngày'),
-              _buildDetailRow('Streak dài nhất', '${user.longestStreak} ngày'),
-              _buildDetailRow(
-                'Tham gia',
-                DateFormat('dd/MM/yyyy HH:mm').format(user.createdAt),
-              ),
-              _buildDetailRow(
-                'Hoạt động gần nhất',
-                DateFormat('dd/MM/yyyy HH:mm').format(user.lastActiveDate),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-            ),
-            child: const Text('Đóng'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimensions.marginSmall),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 150,
-            child: Text(
-              '$label:',
-              style: AppTextStyles.body1.copyWith(
-                fontWeight: FontWeight.bold,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTextStyles.body1.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ],
-      ),
+      builder: (context) => UserDetailsDialog(user: user),
     );
   }
 
   void _showChangeRoleDialog(UserModel user) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        ),
-        title: Text(
-          'Thay đổi vai trò',
-          style: AppTextStyles.heading2.copyWith(
-            color: AppColors.textPrimary,
-          ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Chọn vai trò mới cho ${user.displayName}:',
-              style: AppTextStyles.body1.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: AppDimensions.marginMedium),
-            ListTile(
-              leading: const Icon(Icons.person, color: AppColors.success),
-              title: Text(
-                'Người dùng',
-                style: AppTextStyles.body1.copyWith(
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              trailing: user.isUser
-                  ? const Icon(Icons.check, color: AppColors.success)
-                  : null,
-              onTap: () {
-                if (!user.isUser) {
-                  _changeRole(user, UserRole.user);
-                }
-              },
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.admin_panel_settings,
-                color: AppColors.error,
-              ),
-              title: Text(
-                'Quản trị viên',
-                style: AppTextStyles.body1.copyWith(
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              trailing: user.isAdmin
-                  ? const Icon(Icons.check, color: AppColors.success)
-                  : null,
-              onTap: () {
-                if (!user.isAdmin) {
-                  _changeRole(user, UserRole.admin);
-                }
-              },
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.textSecondary,
-            ),
-            child: const Text('Hủy'),
-          ),
-        ],
-      ),
+      builder: (context) => ChangeRoleDialog(user: user),
     );
-  }
-
-  void _changeRole(UserModel user, UserRole newRole) {
-    final userProvider = context.read<UserProvider>();
-
-    Navigator.pop(context); // Đóng dialog
-
-    userProvider.updateUserRole(user.uid, newRole).then((_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Đã thay đổi vai trò của ${user.displayName} thành ${newRole.displayName}',
-          ),
-          backgroundColor: AppColors.success,
-        ),
-      );
-    }).catchError((error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Lỗi: ${error.toString()}'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-    });
   }
 }

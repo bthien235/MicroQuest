@@ -8,6 +8,7 @@ import '../../models/mission_model.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
+import 'admin_common_widgets.dart';
 import 'mission_form_dialog.dart';
 
 /// Admin section for managing missions
@@ -114,13 +115,13 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
                     spacing: AppDimensions.marginSmall,
                     runSpacing: AppDimensions.marginSmall,
                     children: [
-                      _buildStatChip(
+                      AdminStatChip(
                         icon: Icons.flag,
                         label: 'Tổng',
                         value: missionProvider.missions.length.toString(),
                         color: AppColors.primary,
                       ),
-                      _buildStatChip(
+                      AdminStatChip(
                         icon: Icons.check_circle,
                         label: 'Đang hoạt động',
                         value: missionProvider.missions
@@ -129,7 +130,7 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
                             .toString(),
                         color: AppColors.success,
                       ),
-                      _buildStatChip(
+                      AdminStatChip(
                         icon: Icons.cancel,
                         label: 'Tạm dừng',
                         value: missionProvider.missions
@@ -289,45 +290,6 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
     );
   }
 
-  Widget _buildStatChip({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.paddingMedium,
-        vertical: AppDimensions.paddingSmall,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: AppTextStyles.heading3.copyWith(color: color),
-              ),
-              Text(
-                label,
-                style: AppTextStyles.body3.copyWith(color: color),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildFilterDropdown<T>({
     required T? value,
     required String hint,
@@ -398,16 +360,16 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
                 topRight: Radius.circular(AppDimensions.radiusMedium),
               ),
             ),
-            children: [
-              _buildTableHeader('#'),
-              _buildTableHeader('Tiêu đề'),
-              _buildTableHeader('Loại'),
-              _buildTableHeader('Phạm vi'),
-              _buildTableHeader('Yêu cầu'),
-              _buildTableHeader('XP'),
-              _buildTableHeader('Trạng thái'),
-              _buildTableHeader('Ngày tạo'),
-              _buildTableHeader('Thao tác'),
+            children: const [
+              AdminTableHeader(text: '#'),
+              AdminTableHeader(text: 'Tiêu đề'),
+              AdminTableHeader(text: 'Loại'),
+              AdminTableHeader(text: 'Phạm vi'),
+              AdminTableHeader(text: 'Yêu cầu'),
+              AdminTableHeader(text: 'XP'),
+              AdminTableHeader(text: 'Trạng thái'),
+              AdminTableHeader(text: 'Ngày tạo'),
+              AdminTableHeader(text: 'Thao tác'),
             ],
           ),
           // Rows
@@ -421,55 +383,19 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
     );
   }
 
-  Widget _buildTableHeader(String text) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Text(
-        text,
-        style: AppTextStyles.label.copyWith(
-          fontWeight: FontWeight.bold,
-          color: AppColors.textPrimary,
-        ),
-      ),
-    );
-  }
-
   TableRow _buildTableRow(int index, MissionModel mission) {
     return TableRow(
       children: [
-        _buildTableCell(index.toString()),
-        _buildTableCell(mission.title, icon: Icons.flag),
-        _buildTableCell(mission.type.displayName),
-        _buildTableCell(mission.scope.displayName),
-        _buildTableCell('${mission.requirementType}: ${mission.requirementValue}'),
-        _buildTableCell(mission.xpReward.toString()),
+        AdminTableCell(text: index.toString()),
+        AdminTableCell(text: mission.title, icon: Icons.flag),
+        AdminTableCell(text: mission.type.displayName),
+        AdminTableCell(text: mission.scope.displayName),
+        AdminTableCell(text: '${mission.requirementType}: ${mission.requirementValue}'),
+        AdminTableCell(text: mission.xpReward.toString()),
         _buildStatusBadgeCell(mission.isActive),
-        _buildTableCell(DateFormat('dd/MM/yyyy').format(mission.createdAt)),
+        AdminTableCell(text: DateFormat('dd/MM/yyyy').format(mission.createdAt)),
         _buildActionCell(mission),
       ],
-    );
-  }
-
-  Widget _buildTableCell(String text, {IconData? icon}) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 16, color: AppColors.textSecondary),
-            const SizedBox(width: 8),
-          ],
-          Flexible(
-            child: Text(
-              text,
-              style: AppTextStyles.body2,
-              overflow: TextOverflow.ellipsis,
-              maxLines: 2,
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -607,31 +533,31 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildDetailRow('Mô tả', mission.description),
-              _buildDetailRow('Loại', mission.type.displayName),
-              _buildDetailRow('Phạm vi', mission.scope.displayName),
+              AdminDetailRow(label: 'Mô tả', value: mission.description),
+              AdminDetailRow(label: 'Loại', value: mission.type.displayName),
+              AdminDetailRow(label: 'Phạm vi', value: mission.scope.displayName),
               if (classNames.isNotEmpty)
-                _buildDetailRow(
-                  'Lớp học (${classNames.length})',
-                  classNames.join(', '),
+                AdminDetailRow(
+                  label: 'Lớp học (${classNames.length})',
+                  value: classNames.join(', '),
                 ),
               if (lessonNames.isNotEmpty)
-                _buildDetailRow(
-                  'Bài học (${lessonNames.length})',
-                  lessonNames.join(', '),
+                AdminDetailRow(
+                  label: 'Bài học (${lessonNames.length})',
+                  value: lessonNames.join(', '),
                 ),
-              _buildDetailRow('Loại yêu cầu', mission.requirementType),
-              _buildDetailRow('Giá trị yêu cầu', mission.requirementValue.toString()),
-              _buildDetailRow('XP thưởng', mission.xpReward.toString()),
-              _buildDetailRow('Tính streak', mission.streakEligible ? 'Có' : 'Không'),
-              _buildDetailRow('Trạng thái', mission.isActive ? 'Đang hoạt động' : 'Tạm dừng'),
-              _buildDetailRow(
-                'Ngày tạo',
-                DateFormat('dd/MM/yyyy HH:mm').format(mission.createdAt),
+              AdminDetailRow(label: 'Loại yêu cầu', value: mission.requirementType),
+              AdminDetailRow(label: 'Giá trị yêu cầu', value: mission.requirementValue.toString()),
+              AdminDetailRow(label: 'XP thưởng', value: mission.xpReward.toString()),
+              AdminDetailRow(label: 'Tính streak', value: mission.streakEligible ? 'Có' : 'Không'),
+              AdminDetailRow(label: 'Trạng thái', value: mission.isActive ? 'Đang hoạt động' : 'Tạm dừng'),
+              AdminDetailRow(
+                label: 'Ngày tạo',
+                value: DateFormat('dd/MM/yyyy HH:mm').format(mission.createdAt),
               ),
-              _buildDetailRow(
-                'Cập nhật',
-                DateFormat('dd/MM/yyyy HH:mm').format(mission.updatedAt),
+              AdminDetailRow(
+                label: 'Cập nhật',
+                value: DateFormat('dd/MM/yyyy HH:mm').format(mission.updatedAt),
               ),
             ],
           ),
@@ -640,32 +566,6 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Đóng'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimensions.marginSmall),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 150,
-            child: Text(
-              '$label:',
-              style: AppTextStyles.body1.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTextStyles.body1,
-            ),
           ),
         ],
       ),

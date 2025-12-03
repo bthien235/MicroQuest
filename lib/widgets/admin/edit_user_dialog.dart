@@ -166,8 +166,8 @@ class _EditUserDialogState extends State<EditUserDialog> {
 
   Widget _buildPlaceholder() {
     return Container(
-      color: Colors.grey.shade700,
-      child: const Icon(Icons.person, size: 40, color: Colors.white),
+      color: AppColors.secondaryBackground,
+      child: const Icon(Icons.person, size: 40, color: AppColors.textSecondary),
     );
   }
 

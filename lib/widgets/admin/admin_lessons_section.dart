@@ -7,6 +7,7 @@ import '../../models/lesson_model.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
+import 'admin_common_widgets.dart';
 import 'admin_lesson_form_dialog.dart';
 
 /// Admin section for managing all lessons
@@ -94,19 +95,19 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
                   Wrap(
                     spacing: AppDimensions.marginSmall,
                     children: [
-                      _buildStatChip(
+                      AdminStatChip(
                         icon: Icons.library_books,
                         label: 'Tổng',
                         value: lessonProvider.lessons.length.toString(),
                         color: AppColors.primary,
                       ),
-                      _buildStatChip(
+                      AdminStatChip(
                         icon: Icons.public,
                         label: 'Công khai',
                         value: lessonProvider.lessons.where((l) => l.isPublic).length.toString(),
                         color: AppColors.success,
                       ),
-                      _buildStatChip(
+                      AdminStatChip(
                         icon: Icons.lock,
                         label: 'Riêng tư',
                         value: lessonProvider.lessons.where((l) => !l.isPublic).length.toString(),
@@ -178,39 +179,6 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
                     ),
         ),
       ],
-    );
-  }
-
-  Widget _buildStatChip({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.paddingMedium,
-        vertical: AppDimensions.paddingSmall,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value, style: AppTextStyles.heading3.copyWith(color: color)),
-              Text(label, style: AppTextStyles.body3.copyWith(color: color)),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
@@ -288,15 +256,15 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
                 topRight: Radius.circular(AppDimensions.radiusMedium),
               ),
             ),
-            children: [
-              _buildTableHeader('#'),
-              _buildTableHeader('Tiêu đề'),
-              _buildTableHeader('Người tạo'),
-              _buildTableHeader('Trạng thái'),
-              _buildTableHeader('Số thẻ'),
-              _buildTableHeader('Lượt học'),
-              _buildTableHeader('Ngày tạo'),
-              _buildTableHeader('Thao tác'),
+            children: const [
+              AdminTableHeader(text: '#'),
+              AdminTableHeader(text: 'Tiêu đề'),
+              AdminTableHeader(text: 'Người tạo'),
+              AdminTableHeader(text: 'Trạng thái'),
+              AdminTableHeader(text: 'Số thẻ'),
+              AdminTableHeader(text: 'Lượt học'),
+              AdminTableHeader(text: 'Ngày tạo'),
+              AdminTableHeader(text: 'Thao tác'),
             ],
           ),
           ...lessons.asMap().entries.map((entry) {
@@ -307,46 +275,18 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
     );
   }
 
-  Widget _buildTableHeader(String text) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Text(
-        text,
-        style: AppTextStyles.label.copyWith(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-      ),
-    );
-  }
-
   TableRow _buildTableRow(int index, LessonModel lesson) {
     return TableRow(
       children: [
-        _buildTableCell(index.toString()),
-        _buildTableCell(lesson.title, icon: Icons.library_books),
-        _buildTableCell(_getCreatorName(lesson.creatorId)),
+        AdminTableCell(text: index.toString()),
+        AdminTableCell(text: lesson.title, icon: Icons.library_books),
+        AdminTableCell(text: _getCreatorName(lesson.creatorId)),
         _buildStatusBadgeCell(lesson.isPublic),
-        _buildTableCell(lesson.totalCards.toString()),
-        _buildTableCell(lesson.studyCount.toString()),
-        _buildTableCell(DateFormat('dd/MM/yyyy').format(lesson.createdAt)),
+        AdminTableCell(text: lesson.totalCards.toString()),
+        AdminTableCell(text: lesson.studyCount.toString()),
+        AdminTableCell(text: DateFormat('dd/MM/yyyy').format(lesson.createdAt)),
         _buildActionCell(lesson),
       ],
-    );
-  }
-
-  Widget _buildTableCell(String text, {IconData? icon}) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 16, color: AppColors.textSecondary),
-            const SizedBox(width: 8),
-          ],
-          Flexible(
-            child: Text(text, style: AppTextStyles.body2, overflow: TextOverflow.ellipsis, maxLines: 2),
-          ),
-        ],
-      ),
     );
   }
 
@@ -430,33 +370,20 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildDetailRow('ID', lesson.id),
-              _buildDetailRow('Mô tả', lesson.description),
-              _buildDetailRow('Người tạo', _getCreatorName(lesson.creatorId)),
-              _buildDetailRow('Trạng thái', lesson.isPublic ? 'Công khai' : 'Riêng tư'),
-              _buildDetailRow('Số thẻ', lesson.totalCards.toString()),
-              _buildDetailRow('Lượt học', lesson.studyCount.toString()),
-              _buildDetailRow('Tags', lesson.tags.join(', ')),
-              if (lesson.shareCode != null) _buildDetailRow('Mã chia sẻ', lesson.shareCode!),
-              _buildDetailRow('Ngày tạo', DateFormat('dd/MM/yyyy HH:mm').format(lesson.createdAt)),
-              _buildDetailRow('Cập nhật', DateFormat('dd/MM/yyyy HH:mm').format(lesson.updatedAt)),
+              AdminDetailRow(label: 'ID', value: lesson.id),
+              AdminDetailRow(label: 'Mô tả', value: lesson.description),
+              AdminDetailRow(label: 'Người tạo', value: _getCreatorName(lesson.creatorId)),
+              AdminDetailRow(label: 'Trạng thái', value: lesson.isPublic ? 'Công khai' : 'Riêng tư'),
+              AdminDetailRow(label: 'Số thẻ', value: lesson.totalCards.toString()),
+              AdminDetailRow(label: 'Lượt học', value: lesson.studyCount.toString()),
+              AdminDetailRow(label: 'Tags', value: lesson.tags.join(', ')),
+              if (lesson.shareCode != null) AdminDetailRow(label: 'Mã chia sẻ', value: lesson.shareCode!),
+              AdminDetailRow(label: 'Ngày tạo', value: DateFormat('dd/MM/yyyy HH:mm').format(lesson.createdAt)),
+              AdminDetailRow(label: 'Cập nhật', value: DateFormat('dd/MM/yyyy HH:mm').format(lesson.updatedAt)),
             ],
           ),
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng'))],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimensions.marginSmall),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 120, child: Text('$label:', style: AppTextStyles.body1.copyWith(fontWeight: FontWeight.bold))),
-          Expanded(child: Text(value.isEmpty ? '-' : value, style: AppTextStyles.body1)),
-        ],
       ),
     );
   }

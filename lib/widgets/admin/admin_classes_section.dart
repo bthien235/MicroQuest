@@ -8,6 +8,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
 import 'admin_class_form_dialog.dart';
+import 'admin_common_widgets.dart';
 
 /// Admin section for managing all classes
 /// Displays list of classes with create/edit/delete functionality
@@ -91,19 +92,19 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
                   Wrap(
                     spacing: AppDimensions.marginSmall,
                     children: [
-                      _buildStatChip(
+                      AdminStatChip(
                         icon: Icons.class_,
                         label: 'Tổng',
                         value: classProvider.classes.length.toString(),
                         color: AppColors.primary,
                       ),
-                      _buildStatChip(
+                      AdminStatChip(
                         icon: Icons.check_circle,
                         label: 'Hoạt động',
                         value: classProvider.classes.where((c) => c.isActive).length.toString(),
                         color: AppColors.success,
                       ),
-                      _buildStatChip(
+                      AdminStatChip(
                         icon: Icons.cancel,
                         label: 'Tạm dừng',
                         value: classProvider.classes.where((c) => !c.isActive).length.toString(),
@@ -175,39 +176,6 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
                     ),
         ),
       ],
-    );
-  }
-
-  Widget _buildStatChip({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.paddingMedium,
-        vertical: AppDimensions.paddingSmall,
-      ),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value, style: AppTextStyles.heading3.copyWith(color: color)),
-              Text(label, style: AppTextStyles.body3.copyWith(color: color)),
-            ],
-          ),
-        ],
-      ),
     );
   }
 
@@ -285,15 +253,15 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
                 topRight: Radius.circular(AppDimensions.radiusMedium),
               ),
             ),
-            children: [
-              _buildTableHeader('#'),
-              _buildTableHeader('Tên lớp'),
-              _buildTableHeader('Giáo viên'),
-              _buildTableHeader('Trạng thái'),
-              _buildTableHeader('Thành viên'),
-              _buildTableHeader('Bộ thẻ'),
-              _buildTableHeader('Ngày tạo'),
-              _buildTableHeader('Thao tác'),
+            children: const [
+              AdminTableHeader(text: '#'),
+              AdminTableHeader(text: 'Tên lớp'),
+              AdminTableHeader(text: 'Giáo viên'),
+              AdminTableHeader(text: 'Trạng thái'),
+              AdminTableHeader(text: 'Thành viên'),
+              AdminTableHeader(text: 'Bộ thẻ'),
+              AdminTableHeader(text: 'Ngày tạo'),
+              AdminTableHeader(text: 'Thao tác'),
             ],
           ),
           ...classes.asMap().entries.map((entry) {
@@ -304,46 +272,18 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
     );
   }
 
-  Widget _buildTableHeader(String text) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Text(
-        text,
-        style: AppTextStyles.label.copyWith(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-      ),
-    );
-  }
-
   TableRow _buildTableRow(int index, ClassModel classModel) {
     return TableRow(
       children: [
-        _buildTableCell(index.toString()),
-        _buildTableCell(classModel.name, icon: Icons.class_),
-        _buildTableCell(_getTeacherName(classModel.teacherId)),
+        AdminTableCell(text: index.toString()),
+        AdminTableCell(text: classModel.name, icon: Icons.class_),
+        AdminTableCell(text: _getTeacherName(classModel.teacherId)),
         _buildStatusBadgeCell(classModel.isActive),
-        _buildTableCell(classModel.memberCount.toString()),
-        _buildTableCell(classModel.lessonCount.toString()),
-        _buildTableCell(DateFormat('dd/MM/yyyy').format(classModel.createdAt)),
+        AdminTableCell(text: classModel.memberCount.toString()),
+        AdminTableCell(text: classModel.lessonCount.toString()),
+        AdminTableCell(text: DateFormat('dd/MM/yyyy').format(classModel.createdAt)),
         _buildActionCell(classModel),
       ],
-    );
-  }
-
-  Widget _buildTableCell(String text, {IconData? icon}) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 16, color: AppColors.textSecondary),
-            const SizedBox(width: 8),
-          ],
-          Flexible(
-            child: Text(text, style: AppTextStyles.body2, overflow: TextOverflow.ellipsis, maxLines: 2),
-          ),
-        ],
-      ),
     );
   }
 
@@ -436,33 +376,20 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildDetailRow('ID', classModel.id),
-              _buildDetailRow('Mô tả', classModel.description),
-              _buildDetailRow('Giáo viên', _getTeacherName(classModel.teacherId)),
-              _buildDetailRow('Trạng thái', classModel.isActive ? 'Hoạt động' : 'Tạm dừng'),
-              _buildDetailRow('Số thành viên', classModel.memberCount.toString()),
-              _buildDetailRow('Số bộ thẻ', classModel.lessonCount.toString()),
-              _buildDetailRow('Thành viên', memberNames.join(', ')),
-              if (classModel.shareCode != null) _buildDetailRow('Mã chia sẻ', classModel.shareCode!),
-              _buildDetailRow('Ngày tạo', DateFormat('dd/MM/yyyy HH:mm').format(classModel.createdAt)),
-              _buildDetailRow('Cập nhật', DateFormat('dd/MM/yyyy HH:mm').format(classModel.updatedAt)),
+              AdminDetailRow(label: 'ID', value: classModel.id),
+              AdminDetailRow(label: 'Mô tả', value: classModel.description),
+              AdminDetailRow(label: 'Giáo viên', value: _getTeacherName(classModel.teacherId)),
+              AdminDetailRow(label: 'Trạng thái', value: classModel.isActive ? 'Hoạt động' : 'Tạm dừng'),
+              AdminDetailRow(label: 'Số thành viên', value: classModel.memberCount.toString()),
+              AdminDetailRow(label: 'Số bộ thẻ', value: classModel.lessonCount.toString()),
+              AdminDetailRow(label: 'Thành viên', value: memberNames.join(', ')),
+              if (classModel.shareCode != null) AdminDetailRow(label: 'Mã chia sẻ', value: classModel.shareCode!),
+              AdminDetailRow(label: 'Ngày tạo', value: DateFormat('dd/MM/yyyy HH:mm').format(classModel.createdAt)),
+              AdminDetailRow(label: 'Cập nhật', value: DateFormat('dd/MM/yyyy HH:mm').format(classModel.updatedAt)),
             ],
           ),
         ),
         actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng'))],
-      ),
-    );
-  }
-
-  Widget _buildDetailRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimensions.marginSmall),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: 120, child: Text('$label:', style: AppTextStyles.body1.copyWith(fontWeight: FontWeight.bold))),
-          Expanded(child: Text(value.isEmpty ? '-' : value, style: AppTextStyles.body1)),
-        ],
       ),
     );
   }

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../../models/user_model.dart';
 import '../../models/enums/user_role.dart';
-import '../../providers/user_provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
 import 'package:intl/intl.dart';
 import 'edit_user_dialog.dart';
+import 'user_details_dialog.dart';
+import 'change_role_dialog.dart';
 
 /// Card hiển thị thông tin user cho admin
 class AdminUserCard extends StatelessWidget {
@@ -156,123 +156,19 @@ class AdminUserCard extends StatelessWidget {
   void _showUserDetails(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        ),
-        title: Text('Thông tin ${user.displayName}'),
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _DetailRow('UID', user.uid),
-              _DetailRow('Email', user.email),
-              _DetailRow('Vai trò', user.role.displayName),
-              _DetailRow('Tổng XP', user.xp.toString()),
-              _DetailRow('Streak hiện tại', '${user.streak} ngày'),
-              _DetailRow('Streak dài nhất', '${user.longestStreak} ngày'),
-              _DetailRow(
-                'Tham gia',
-                DateFormat('dd/MM/yyyy HH:mm').format(user.createdAt),
-              ),
-              _DetailRow(
-                'Hoạt động gần nhất',
-                DateFormat('dd/MM/yyyy HH:mm').format(user.lastActiveDate),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng'),
-          ),
-        ],
-      ),
+      builder: (context) => UserDetailsDialog(user: user),
     );
   }
 
   void _showChangeRoleDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        ),
-        title: const Text('Thay đổi vai trò'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Chọn vai trò mới cho ${user.displayName}:',
-              style: AppTextStyles.body1,
-            ),
-            const SizedBox(height: AppDimensions.marginMedium),
-            ListTile(
-              leading: const Icon(Icons.person),
-              title: const Text('Người dùng'),
-              trailing: user.isUser
-                  ? const Icon(Icons.check, color: AppColors.success)
-                  : null,
-              onTap: () {
-                if (!user.isUser) {
-                  _changeRole(context, UserRole.user);
-                }
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.admin_panel_settings),
-              title: const Text('Quản trị viên'),
-              trailing: user.isAdmin
-                  ? const Icon(Icons.check, color: AppColors.success)
-                  : null,
-              onTap: () {
-                if (!user.isAdmin) {
-                  _changeRole(context, UserRole.admin);
-                }
-              },
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
-          ),
-        ],
-      ),
+      builder: (context) => ChangeRoleDialog(user: user),
     );
-  }
-
-  void _changeRole(BuildContext context, UserRole newRole) {
-    final userProvider = context.read<UserProvider>();
-    
-    Navigator.pop(context); // Đóng dialog
-
-    userProvider.updateUserRole(user.uid, newRole).then((_) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Đã thay đổi vai trò của ${user.displayName} thành ${newRole.displayName}',
-          ),
-          backgroundColor: AppColors.success,
-        ),
-      );
-    }).catchError((error) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Lỗi: ${error.toString()}'),
-          backgroundColor: AppColors.error,
-        ),
-      );
-    });
   }
 }
 
+/// Widget hiển thị badge vai trò user
 class _RoleBadge extends StatelessWidget {
   final UserRole role;
 
@@ -313,6 +209,7 @@ class _RoleBadge extends StatelessWidget {
   }
 }
 
+/// Widget hiển thị thông tin dạng chip nhỏ
 class _InfoChip extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -343,40 +240,6 @@ class _InfoChip extends StatelessWidget {
           Text(
             label,
             style: AppTextStyles.body3.copyWith(color: color),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _DetailRow(this.label, this.value);
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppDimensions.marginSmall),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 120,
-            child: Text(
-              '$label:',
-              style: AppTextStyles.body1.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTextStyles.body1,
-            ),
           ),
         ],
       ),
