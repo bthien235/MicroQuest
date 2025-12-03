@@ -114,6 +114,39 @@ class AuthRepository {
     }
   }
 
+  /// Change password for current user
+  /// Validates passwords and calls API
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      // Validate current password
+      final currentPasswordError = AuthValidator.validatePassword(currentPassword);
+      if (currentPasswordError != null) {
+        throw Exception('Mật khẩu hiện tại: $currentPasswordError');
+      }
+
+      // Validate new password
+      final newPasswordError = AuthValidator.validatePassword(newPassword);
+      if (newPasswordError != null) {
+        throw Exception('Mật khẩu mới: $newPasswordError');
+      }
+
+      // Check if passwords are different
+      if (currentPassword == newPassword) {
+        throw Exception('Mật khẩu mới phải khác mật khẩu hiện tại');
+      }
+
+      await _authApi.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirebaseAuthError(e));
+    }
+  }
+
   /// Get current user data
   /// Returns null if no user is logged in
   Future<UserModel?> getCurrentUserData() async {

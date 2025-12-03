@@ -103,6 +103,16 @@ class NavigationService {
     return navigatorKey.currentState!.pushNamed(RouteNames.profile);
   }
 
+  /// Navigate to edit profile screen
+  static Future<dynamic> toEditProfile() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.editProfile);
+  }
+
+  /// Navigate to change password screen
+  static Future<void> toChangePassword() {
+    return navigatorKey.currentState!.pushNamed(RouteNames.changePassword);
+  }
+
   // ============ Leaderboard Navigation ============
 
   /// Navigate to leaderboard screen

@@ -151,6 +151,29 @@ class AuthApi {
     await _auth.sendPasswordResetEmail(email: email);
   }
 
+  /// Change password for current user
+  /// Requires current password for re-authentication
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _auth.currentUser;
+    if (user == null || user.email == null) {
+      throw Exception('Không tìm thấy người dùng');
+    }
+
+    // Re-authenticate user with current password
+    final credential = EmailAuthProvider.credential(
+      email: user.email!,
+      password: currentPassword,
+    );
+
+    await user.reauthenticateWithCredential(credential);
+
+    // Update password
+    await user.updatePassword(newPassword);
+  }
+
   /// Get user data from Firestore
   /// Returns UserDataDto instead of DocumentSnapshot
   Future<UserDataDto> getUserData(String uid) async {

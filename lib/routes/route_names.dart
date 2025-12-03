@@ -27,6 +27,8 @@ class RouteNames {
 
   // ============ Profile Routes ============
   static const String profile = '/profile';
+  static const String editProfile = '/edit-profile';
+  static const String changePassword = '/change-password';
 
   // ============ Leaderboard Routes ============
   static const String leaderboard = '/leaderboard';

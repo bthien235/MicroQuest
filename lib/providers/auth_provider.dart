@@ -136,6 +136,29 @@ class AuthProvider extends BaseProvider {
     return success;
   }
 
+  /// Change password for current user
+  Future<bool> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    bool success = false;
+    await executeWithLoadingState<void>(
+      () => _authRepository.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      ),
+      onStart: () => _isLoading = true,
+      onComplete: () => _isLoading = false,
+      onSuccess: (_) {
+        _errorMessage = null;
+        success = true;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+
+    return success;
+  }
+
   /// Update user profile
   Future<bool> updateProfile({
     required String displayName,
