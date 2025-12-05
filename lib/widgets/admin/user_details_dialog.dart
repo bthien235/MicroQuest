@@ -80,3 +80,4 @@ class UserDetailsDialog extends StatelessWidget {
     );
   }
 }
+
