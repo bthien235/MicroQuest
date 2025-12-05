@@ -376,6 +376,7 @@ flutterfire configure --project=microquest-d9eca
 
 4. Chạy ứng dụng
 ```bash
+adb connect 127.0.0.1:7555
 flutter run
 ```
 
