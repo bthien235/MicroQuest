@@ -72,6 +72,17 @@ class NavigationService {
     );
   }
 
+  /// Navigate to quiz learning screen
+  static Future<void> toQuizLearning({
+    required LessonModel lesson,
+    required List<CardModel> cards,
+  }) {
+    return navigatorKey.currentState!.pushNamed(
+      RouteNames.quizLearning,
+      arguments: {'lesson': lesson, 'cards': cards},
+    );
+  }
+
   // ============ Library Navigation ============
 
   /// Navigate to create study set screen

@@ -7,6 +7,7 @@ import '../screens/welcome/onboarding_page.dart';
 import '../screens/mission/mission_screen.dart';
 import '../screens/learning/learning_modes_screen.dart';
 import '../screens/learning/flashcard_learning_screen.dart';
+import '../screens/learning/quiz_learning_screen.dart';
 import '../screens/library/create_studyset_screen.dart';
 import '../screens/library/create_class_screen.dart';
 import '../screens/library/class_details_screen.dart';
@@ -76,6 +77,17 @@ class AppRouter {
           );
         }
         return _errorRoute('Invalid flashcard learning data');
+
+      case RouteNames.quizLearning:
+        final args = settings.arguments as Map<String, dynamic>?;
+        if (RouteGuards.validateFlashcardArgs(args)) {
+          final lesson = args!['lesson'] as LessonModel;
+          final cards = args['cards'] as List<CardModel>;
+          return _buildRoute(
+            QuizLearningScreen(lesson: lesson, cards: cards),
+          );
+        }
+        return _errorRoute('Invalid quiz learning data');
 
       // ============ Library ============
       case RouteNames.createStudySet:

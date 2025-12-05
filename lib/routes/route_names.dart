@@ -19,6 +19,7 @@ class RouteNames {
   // ============ Learning Routes ============
   static const String learningModes = '/learning-modes';
   static const String flashcardLearning = '/flashcard-learning';
+  static const String quizLearning = '/quiz-learning';
 
   // ============ Library Routes ============
   static const String createStudySet = '/create-studyset';

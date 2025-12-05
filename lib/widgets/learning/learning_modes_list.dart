@@ -129,8 +129,9 @@ class _LearningModeCard extends StatelessWidget {
         );
         break;
       case LearningMode.learn:
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Chế độ học đang phát triển')),
+        NavigationService.toQuizLearning(
+          lesson: lesson,
+          cards: cards,
         );
         break;
       case LearningMode.test:
