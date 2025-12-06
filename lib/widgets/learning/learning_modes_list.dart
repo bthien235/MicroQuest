@@ -8,11 +8,16 @@ import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
 import 'package:microquest/providers/test_room_provider.dart';
+import 'package:microquest/providers/match_room_provider.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/screens/learning/test_room_screen.dart';
 import 'package:microquest/screens/learning/test_question_screen.dart';
+import 'package:microquest/screens/learning/match_room_screen.dart';
+import 'package:microquest/screens/learning/match_game_screen.dart';
 import 'package:microquest/widgets/learning/test_config_dialog.dart';
 import 'package:microquest/widgets/learning/join_test_room_dialog.dart';
+import 'package:microquest/widgets/learning/match_config_dialog.dart';
+import 'package:microquest/widgets/learning/join_match_room_dialog.dart';
 
 /// Widget danh sách chế độ học
 class LearningModesList extends StatelessWidget {
@@ -145,9 +150,7 @@ class _LearningModeCard extends StatelessWidget {
         _showTestOptions(context);
         break;
       case LearningMode.match:
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Chế độ ghép thẻ đang phát triển')),
-        );
+        _showMatchOptions(context);
         break;
       case LearningMode.blast:
         ScaffoldMessenger.of(context).showSnackBar(
@@ -175,6 +178,30 @@ class _LearningModeCard extends StatelessWidget {
         ),
       ),
       builder: (ctx) => _TestOptionsSheet(
+        lesson: lesson,
+        cards: cards,
+      ),
+    );
+  }
+
+  void _showMatchOptions(BuildContext context) {
+    // Check minimum cards
+    if (cards.length < 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cần ít nhất 4 thẻ để chơi ghép thẻ')),
+      );
+      return;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.cardBackground,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDimensions.radiusLarge),
+        ),
+      ),
+      builder: (ctx) => _MatchOptionsSheet(
         lesson: lesson,
         cards: cards,
       ),
@@ -408,6 +435,194 @@ class _ModeIconContainer extends StatelessWidget {
         icon,
         color: AppColors.textPrimary,
         size: AppDimensions.iconLarge,
+      ),
+    );
+  }
+}
+
+/// Bottom sheet chọn loại ghép thẻ
+class _MatchOptionsSheet extends StatelessWidget {
+  final LessonModel lesson;
+  final List<CardModel> cards;
+
+  const _MatchOptionsSheet({
+    required this.lesson,
+    required this.cards,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Chế độ ghép thẻ', style: AppTextStyles.heading2),
+          const SizedBox(height: AppDimensions.spaceLarge),
+          _buildOption(
+            context,
+            icon: Icons.person,
+            title: 'Chơi một mình',
+            subtitle: 'Tự luyện tập ghép thẻ',
+            onTap: () => _startSoloMatch(context),
+          ),
+          const SizedBox(height: AppDimensions.spaceDefault),
+          _buildOption(
+            context,
+            icon: Icons.group_add,
+            title: 'Tạo phòng chơi',
+            subtitle: 'Mời bạn bè cùng thi đấu',
+            onTap: () => _createMatchRoom(context),
+          ),
+          const SizedBox(height: AppDimensions.spaceDefault),
+          _buildOption(
+            context,
+            icon: Icons.meeting_room,
+            title: 'Tham gia phòng',
+            subtitle: 'Nhập mã để vào phòng chơi',
+            onTap: () => _joinMatchRoom(context),
+          ),
+          const SizedBox(height: AppDimensions.spaceLarge),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOption(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+      child: Container(
+        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+        decoration: BoxDecoration(
+          color: AppColors.secondaryBackground,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.info.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+              ),
+              child: Icon(icon, color: AppColors.info),
+            ),
+            const SizedBox(width: AppDimensions.spaceDefault),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppTextStyles.body1),
+                  Text(subtitle, style: AppTextStyles.caption),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: AppDimensions.iconSmall,
+              color: AppColors.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _startSoloMatch(BuildContext context) {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    
+    showDialog(
+      context: context,
+      builder: (dialogContext) => MatchConfigDialog(
+        maxCards: cards.length,
+        onStart: (cardCount, gameDuration, isMultiplayer) {
+          navigator.push(
+            MaterialPageRoute(
+              builder: (_) => MatchGameScreen(
+                cards: cards,
+                cardCount: cardCount,
+                gameDuration: gameDuration,
+                isMultiplayer: false,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _createMatchRoom(BuildContext context) {
+    final navigator = Navigator.of(context);
+    final authProvider = context.read<AuthProvider>();
+    final matchRoomProvider = context.read<MatchRoomProvider>();
+    navigator.pop();
+    
+    showDialog(
+      context: context,
+      builder: (dialogContext) => MatchConfigDialog(
+        maxCards: cards.length,
+        onStart: (cardCount, gameDuration, _) {
+          final user = authProvider.user;
+          if (user == null) return;
+
+          matchRoomProvider.createRoom(
+            lesson: lesson,
+            host: user,
+            cardCount: cardCount,
+            gameDuration: gameDuration,
+            totalCards: cards.length,
+          );
+
+          navigator.push(
+            MaterialPageRoute(
+              builder: (_) => MatchRoomScreen(
+                cards: cards,
+                isHost: true,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _joinMatchRoom(BuildContext context) {
+    final navigator = Navigator.of(context);
+    final authProvider = context.read<AuthProvider>();
+    final matchRoomProvider = context.read<MatchRoomProvider>();
+    navigator.pop();
+    
+    showDialog(
+      context: context,
+      builder: (dialogContext) => JoinMatchRoomDialog(
+        onJoin: (code) {
+          final user = authProvider.user;
+          if (user == null) return;
+
+          matchRoomProvider.joinRoom(
+            roomCode: code,
+            user: user,
+          );
+
+          navigator.push(
+            MaterialPageRoute(
+              builder: (_) => MatchRoomScreen(
+                cards: cards,
+                isHost: false,
+              ),
+            ),
+          );
+        },
       ),
     );
   }

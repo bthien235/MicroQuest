@@ -13,6 +13,7 @@ import 'package:microquest/providers/class_provider.dart';
 import 'package:microquest/providers/mission_provider.dart';
 import 'package:microquest/providers/level_provider.dart';
 import 'package:microquest/providers/test_room_provider.dart';
+import 'package:microquest/providers/match_room_provider.dart';
 import 'package:microquest/api/auth_api.dart';
 import 'package:microquest/repositories/auth_repository.dart';
 import 'package:microquest/api/lesson_api.dart';
@@ -97,6 +98,11 @@ class MyApp extends StatelessWidget {
         // Test Room Provider
         ChangeNotifierProvider(
           create: (_) => TestRoomProvider(),
+        ),
+
+        // Match Room Provider
+        ChangeNotifierProvider(
+          create: (_) => MatchRoomProvider(),
         ),
       ],
       child: MaterialApp(
