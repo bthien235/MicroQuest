@@ -12,8 +12,8 @@ enum LearningMode {
   /// Chế độ ghép thẻ - Ghép từ với nghĩa đúng
   match,
 
-  /// Chế độ Blast - Chơi game để ghi nhớ
-  blast,
+  /// Chế độ Trò chơi - Chơi game Laser để ghi nhớ
+  game,
 }
 
 /// Extension methods cho LearningMode enum
@@ -29,8 +29,8 @@ extension LearningModeExtension on LearningMode {
         return 'test';
       case LearningMode.match:
         return 'match';
-      case LearningMode.blast:
-        return 'blast';
+      case LearningMode.game:
+        return 'game';
     }
   }
 
@@ -45,8 +45,8 @@ extension LearningModeExtension on LearningMode {
         return 'Kiểm tra';
       case LearningMode.match:
         return 'Ghép thẻ';
-      case LearningMode.blast:
-        return 'Blast';
+      case LearningMode.game:
+        return 'Trò chơi';
     }
   }
 
@@ -61,8 +61,8 @@ extension LearningModeExtension on LearningMode {
         return 'Kiểm tra kiến thức của bạn';
       case LearningMode.match:
         return 'Ghép từ với nghĩa đúng';
-      case LearningMode.blast:
-        return 'Chơi game để ghi nhớ';
+      case LearningMode.game:
+        return 'Bắn máy bay để ghi nhớ';
     }
   }
 
@@ -77,8 +77,8 @@ extension LearningModeExtension on LearningMode {
         return 0xe8dc; // Icons.quiz
       case LearningMode.match:
         return 0xe30e; // Icons.gamepad
-      case LearningMode.blast:
-        return 0xe3a7; // Icons.flash_on
+      case LearningMode.game:
+        return 0xe55b; // Icons.rocket_launch
     }
   }
 
@@ -93,8 +93,8 @@ extension LearningModeExtension on LearningMode {
         return 0xFFFFA726; // AppColors.warning
       case LearningMode.match:
         return 0xFF42A5F5; // AppColors.info
-      case LearningMode.blast:
-        return 0xFFFFA726; // AppColors.warning
+      case LearningMode.game:
+        return 0xFFEF5350; // Red for game
     }
   }
 
@@ -109,8 +109,8 @@ extension LearningModeExtension on LearningMode {
         return LearningMode.test;
       case 'match':
         return LearningMode.match;
-      case 'blast':
-        return LearningMode.blast;
+      case 'game':
+        return LearningMode.game;
       default:
         throw ArgumentError('Unknown learning mode: $json');
     }
@@ -127,8 +127,8 @@ extension LearningModeExtension on LearningMode {
         return LearningMode.test;
       case 'Ghép thẻ':
         return LearningMode.match;
-      case 'Blast':
-        return LearningMode.blast;
+      case 'Trò chơi':
+        return LearningMode.game;
       default:
         throw ArgumentError('Unknown display name: $displayName');
     }

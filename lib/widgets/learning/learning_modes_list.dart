@@ -14,6 +14,7 @@ import 'package:microquest/screens/learning/test_room_screen.dart';
 import 'package:microquest/screens/learning/test_question_screen.dart';
 import 'package:microquest/screens/learning/match_room_screen.dart';
 import 'package:microquest/screens/learning/match_game_screen.dart';
+import 'package:microquest/screens/learning/laser_game_screen.dart';
 import 'package:microquest/widgets/learning/test_config_dialog.dart';
 import 'package:microquest/widgets/learning/join_test_room_dialog.dart';
 import 'package:microquest/widgets/learning/match_config_dialog.dart';
@@ -152,10 +153,8 @@ class _LearningModeCard extends StatelessWidget {
       case LearningMode.match:
         _showMatchOptions(context);
         break;
-      case LearningMode.blast:
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Chế độ Blast đang phát triển')),
-        );
+      case LearningMode.game:
+        _navigateToLaserGame(context);
         break;
     }
   }
@@ -204,6 +203,25 @@ class _LearningModeCard extends StatelessWidget {
       builder: (ctx) => _MatchOptionsSheet(
         lesson: lesson,
         cards: cards,
+      ),
+    );
+  }
+
+  void _navigateToLaserGame(BuildContext context) {
+    // Check minimum cards
+    if (cards.length < 2) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cần ít nhất 2 thẻ để chơi trò chơi')),
+      );
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => LaserGameScreen(
+          lesson: lesson,
+          cards: cards,
+        ),
       ),
     );
   }
