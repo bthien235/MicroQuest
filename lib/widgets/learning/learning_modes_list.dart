@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:microquest/models/lesson_model.dart';
 import 'package:microquest/models/card_model.dart';
 import 'package:microquest/models/enums/learning_mode.dart';
@@ -6,6 +7,12 @@ import 'package:microquest/routes/navigation_service.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
+import 'package:microquest/providers/test_room_provider.dart';
+import 'package:microquest/providers/auth_provider.dart';
+import 'package:microquest/screens/learning/test_room_screen.dart';
+import 'package:microquest/screens/learning/test_question_screen.dart';
+import 'package:microquest/widgets/learning/test_config_dialog.dart';
+import 'package:microquest/widgets/learning/join_test_room_dialog.dart';
 
 /// Widget danh sách chế độ học
 class LearningModesList extends StatelessWidget {
@@ -135,9 +142,7 @@ class _LearningModeCard extends StatelessWidget {
         );
         break;
       case LearningMode.test:
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Chế độ kiểm tra đang phát triển')),
-        );
+        _showTestOptions(context);
         break;
       case LearningMode.match:
         ScaffoldMessenger.of(context).showSnackBar(
@@ -150,6 +155,221 @@ class _LearningModeCard extends StatelessWidget {
         );
         break;
     }
+  }
+
+  void _showTestOptions(BuildContext context) {
+    // Check minimum cards
+    if (cards.length < 4) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cần ít nhất 4 thẻ để kiểm tra')),
+      );
+      return;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.cardBackground,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDimensions.radiusLarge),
+        ),
+      ),
+      builder: (ctx) => _TestOptionsSheet(
+        lesson: lesson,
+        cards: cards,
+      ),
+    );
+  }
+}
+
+/// Bottom sheet chọn loại kiểm tra
+class _TestOptionsSheet extends StatelessWidget {
+  final LessonModel lesson;
+  final List<CardModel> cards;
+
+  const _TestOptionsSheet({
+    required this.lesson,
+    required this.cards,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Chế độ kiểm tra', style: AppTextStyles.heading2),
+          const SizedBox(height: AppDimensions.spaceLarge),
+          _buildOption(
+            context,
+            icon: Icons.person,
+            title: 'Kiểm tra một mình',
+            subtitle: 'Tự kiểm tra kiến thức của bạn',
+            onTap: () => _startSoloTest(context),
+          ),
+          const SizedBox(height: AppDimensions.spaceDefault),
+          _buildOption(
+            context,
+            icon: Icons.group_add,
+            title: 'Tạo phòng kiểm tra',
+            subtitle: 'Mời bạn bè cùng thi đấu',
+            onTap: () => _createRoom(context),
+          ),
+          const SizedBox(height: AppDimensions.spaceDefault),
+          _buildOption(
+            context,
+            icon: Icons.meeting_room,
+            title: 'Tham gia phòng',
+            subtitle: 'Nhập mã để vào phòng kiểm tra',
+            onTap: () => _joinRoom(context),
+          ),
+          const SizedBox(height: AppDimensions.spaceLarge),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOption(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+      child: Container(
+        padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+        decoration: BoxDecoration(
+          color: AppColors.secondaryBackground,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+              ),
+              child: Icon(icon, color: AppColors.primary),
+            ),
+            const SizedBox(width: AppDimensions.spaceDefault),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppTextStyles.body1),
+                  Text(subtitle, style: AppTextStyles.caption),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              size: AppDimensions.iconSmall,
+              color: AppColors.textSecondary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _startSoloTest(BuildContext context) {
+    // Lưu navigator trước khi đóng bottom sheet
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    
+    showDialog(
+      context: context,
+      builder: (dialogContext) => TestConfigDialog(
+        maxQuestions: cards.length,
+        onStart: (questionCount, timePerQuestion, isMultiplayer) {
+          navigator.push(
+            MaterialPageRoute(
+              builder: (_) => TestQuestionScreen(
+                cards: cards,
+                questionCount: questionCount,
+                timePerQuestion: timePerQuestion,
+                isMultiplayer: false,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _createRoom(BuildContext context) {
+    // Lưu references trước khi đóng bottom sheet
+    final navigator = Navigator.of(context);
+    final authProvider = context.read<AuthProvider>();
+    final testRoomProvider = context.read<TestRoomProvider>();
+    navigator.pop();
+    
+    showDialog(
+      context: context,
+      builder: (dialogContext) => TestConfigDialog(
+        maxQuestions: cards.length,
+        onStart: (questionCount, timePerQuestion, _) {
+          final user = authProvider.user;
+          if (user == null) return;
+
+          testRoomProvider.createRoom(
+            lesson: lesson,
+            host: user,
+            questionCount: questionCount,
+            timePerQuestion: timePerQuestion,
+            totalCards: cards.length,
+          );
+
+          navigator.push(
+            MaterialPageRoute(
+              builder: (_) => TestRoomScreen(
+                cards: cards,
+                isHost: true,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _joinRoom(BuildContext context) {
+    // Lưu references trước khi đóng bottom sheet
+    final navigator = Navigator.of(context);
+    final authProvider = context.read<AuthProvider>();
+    final testRoomProvider = context.read<TestRoomProvider>();
+    navigator.pop();
+    
+    showDialog(
+      context: context,
+      builder: (dialogContext) => JoinTestRoomDialog(
+        onJoin: (code) {
+          final user = authProvider.user;
+          if (user == null) return;
+
+          testRoomProvider.joinRoom(
+            roomCode: code,
+            user: user,
+          );
+
+          navigator.push(
+            MaterialPageRoute(
+              builder: (_) => TestRoomScreen(
+                cards: cards,
+                isHost: false,
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }
 

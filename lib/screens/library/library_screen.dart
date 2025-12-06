@@ -4,15 +4,18 @@ import 'package:microquest/routes/navigation_service.dart';
 import 'package:microquest/providers/lesson_provider.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/providers/class_provider.dart';
+import 'package:microquest/providers/test_room_provider.dart';
 import 'package:microquest/widgets/common/loading_indicator.dart';
 import 'package:microquest/widgets/common/error_view.dart';
 import 'package:microquest/widgets/buttons/fab_menu.dart';
 import 'package:microquest/widgets/dialogs/join_by_code_dialog.dart';
+import 'package:microquest/widgets/learning/join_test_room_dialog.dart';
 import 'package:microquest/widgets/library/library_header.dart';
 import 'package:microquest/widgets/library/library_filter_tabs.dart';
 import 'package:microquest/widgets/library/library_content.dart';
 import 'package:microquest/models/enums/library_filter.dart';
 import 'package:microquest/models/enums/library_sort.dart';
+import 'package:microquest/screens/learning/test_room_screen.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
@@ -313,9 +316,91 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
 
 
+  Future<void> _showJoinTestRoomDialog() async {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => JoinTestRoomDialog(
+        onJoin: (code) => _handleJoinTestRoom(code),
+      ),
+    );
+  }
+
+  Future<void> _handleJoinTestRoom(String roomCode) async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final testRoomProvider = Provider.of<TestRoomProvider>(context, listen: false);
+    final lessonProvider = Provider.of<LessonProvider>(context, listen: false);
+    final user = authProvider.user;
+
+    if (user == null) {
+      _showSnackBar('Vui lòng đăng nhập để tham gia', AppColors.error);
+      return;
+    }
+
+    // Show loading
+    _showSnackBar('Đang tham gia phòng...', AppColors.primary);
+
+    try {
+      // Join room
+      await testRoomProvider.joinRoom(roomCode: roomCode, user: user);
+
+      if (!mounted) return;
+
+      // Check if join was successful
+      final roomState = testRoomProvider.roomState;
+      if (roomState.isError) {
+        _showSnackBar(roomState.errorMessage ?? 'Không thể tham gia phòng', AppColors.error);
+        return;
+      }
+
+      final room = roomState.data;
+      if (room == null) {
+        _showSnackBar('Không tìm thấy phòng', AppColors.error);
+        return;
+      }
+
+      // Fetch cards from lesson
+      final cards = await lessonProvider.getCards(room.lessonId);
+      if (!mounted) return;
+
+      if (cards.isEmpty) {
+        _showSnackBar('Không thể tải dữ liệu bài học', AppColors.error);
+        testRoomProvider.leaveRoom();
+        return;
+      }
+
+      // Navigate to test room
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => TestRoomScreen(
+            cards: cards,
+            isHost: false,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        _showSnackBar('Có lỗi xảy ra: ${e.toString()}', AppColors.error);
+      }
+    }
+  }
+
+  void _showSnackBar(String message, Color backgroundColor) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: backgroundColor,
+      ),
+    );
+  }
+
   Widget _buildFabMenu() {
     return FabMenu(
       menuItems: [
+        FabMenuItem(
+          icon: Icons.quiz,
+          label: 'Vào phòng thi',
+          onPressed: _showJoinTestRoomDialog,
+        ),
         FabMenuItem(
           icon: Icons.group_add,
           label: 'Tham gia',

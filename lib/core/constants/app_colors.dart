@@ -75,4 +75,14 @@ class AppColors {
 
   /// Blue gradient end
   static final Color gradientBlueEnd = Colors.blue.shade500;
+
+  // ============ Rank Colors ============
+  /// Gold rank color (1st place)
+  static const Color rankGold = Color(0xFFFFD700);
+
+  /// Silver rank color (2nd place)
+  static const Color rankSilver = Color(0xFFC0C0C0);
+
+  /// Bronze rank color (3rd place)
+  static const Color rankBronze = Color(0xFFCD7F32);
 }

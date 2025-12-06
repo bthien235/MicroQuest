@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:microquest/core/constants/app_colors.dart';
-import 'package:microquest/core/constants/app_dimensions.dart';
-import 'package:microquest/core/constants/app_text_styles.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_dimensions.dart';
+import '../../core/constants/app_text_styles.dart';
 
 /// Widget button đáp án trong chế độ quiz
 class QuizAnswerButton extends StatelessWidget {
