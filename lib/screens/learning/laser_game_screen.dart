@@ -51,8 +51,8 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   double _gameHeight = 0;
 
   // Difficulty settings
-  double _planeSpeed = 0.5;
-  int _spawnInterval = 3500;
+  double _planeSpeed = 1.2; // Tốc độ rơi nhanh hơn
+  int _spawnInterval = 3500; // Thời gian giữa các lần spawn
 
   // Constants
   static const double _gunHeight = 80;
@@ -111,8 +111,8 @@ class _LaserGameScreenState extends State<LaserGameScreen>
       _countdown = 3;
       _planes.clear();
       _bullets.clear();
-      _planeSpeed = 0.5;
-      _spawnInterval = 3500;
+      _planeSpeed = 0.8;
+      _spawnInterval = 4500;
       _initAmmoQueue();
     });
     _startCountdown();
@@ -294,8 +294,8 @@ class _LaserGameScreenState extends State<LaserGameScreen>
 
   void _updateDifficulty() {
     if (_score > 0 && _score % 50 == 0) {
-      _planeSpeed = min(2.0, 0.5 + (_score / 250));
-      final newInterval = max(1800, 3500 - (_score * 4));
+      _planeSpeed = min(2.0, 0.8 + (_score / 200)); // Tăng từ 0.8, max 2.0
+      final newInterval = max(2000, 4500 - (_score * 4));
       if (newInterval != _spawnInterval) {
         _spawnInterval = newInterval;
         _startSpawning();
@@ -459,7 +459,7 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   }
 
   Widget _buildPlane(_Plane plane) {
-    final isMatch = _ammoQueue.isNotEmpty && plane.back == _currentAmmo.back;
+    // Tất cả máy bay cùng màu đỏ - người chơi phải tự nhớ nghĩa để bắn đúng
     return Positioned(
       left: plane.x, top: plane.y,
       child: GestureDetector(
@@ -471,14 +471,12 @@ class _LaserGameScreenState extends State<LaserGameScreen>
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: isMatch
-                  ? [AppColors.success.withValues(alpha: 0.9), AppColors.success.withValues(alpha: 0.7)]
-                  : [AppColors.error.withValues(alpha: 0.9), AppColors.error.withValues(alpha: 0.7)],
+              colors: [AppColors.error.withValues(alpha: 0.9), AppColors.error.withValues(alpha: 0.7)],
             ),
             borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-            border: Border.all(color: isMatch ? AppColors.success : AppColors.error, width: 2),
+            border: Border.all(color: AppColors.error, width: 2),
             boxShadow: [BoxShadow(
-              color: (isMatch ? AppColors.success : AppColors.error).withValues(alpha: 0.4),
+              color: AppColors.error.withValues(alpha: 0.4),
               blurRadius: 8, spreadRadius: 1,
             )],
           ),
