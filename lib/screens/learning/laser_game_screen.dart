@@ -1,14 +1,18 @@
 import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:microquest/models/lesson_model.dart';
 import 'package:microquest/models/card_model.dart';
-import 'package:microquest/core/constants/app_colors.dart';
-import 'package:microquest/core/constants/app_dimensions.dart';
-import 'package:microquest/core/constants/app_text_styles.dart';
+import 'package:microquest/models/laser_game_model.dart';
+import 'package:microquest/core/helpers/laser_game_helper.dart';
+import 'package:microquest/widgets/learning/laser_game/laser_game_background.dart';
+import 'package:microquest/widgets/learning/laser_game/laser_game_danger_line.dart';
+import 'package:microquest/widgets/learning/laser_game/laser_game_header.dart';
+import 'package:microquest/widgets/learning/laser_game/laser_game_plane.dart';
+import 'package:microquest/widgets/learning/laser_game/laser_game_bullet.dart';
+import 'package:microquest/widgets/learning/laser_game/laser_game_gun.dart';
+import 'package:microquest/widgets/learning/laser_game/laser_game_overlays.dart';
 
-/// Màn hình game Laser - Tap vào máy bay để bắn
-/// Đạn hiển thị front, máy bay hiển thị back - phải khớp cặp mới bắn hạ được
+/// Màn hình game Laser - Bắn máy bay địch bằng từ vựng
 class LaserGameScreen extends StatefulWidget {
   final LessonModel lesson;
   final List<CardModel> cards;
@@ -32,40 +36,30 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   bool _isPaused = false;
   bool _isCountingDown = false;
   int _countdown = 3;
+  bool _showStartText = false;
+  bool _showIntro = true; // Hiện màn giới thiệu khi mở
 
   // Game objects
-  final List<_Plane> _planes = [];
-  final List<_Bullet> _bullets = [];
-
-  // Ammo queue (5 viên đạn tiếp theo) - lưu CardModel để có cả front và back
+  final List<PlaneModel> _planes = [];
+  final List<BulletModel> _bullets = [];
   final List<CardModel> _ammoQueue = [];
-  int _selectedAmmoIndex = 0;
+  final List<StarModel> _stars = [];
 
-  // Game loop
+  // Timers
   Timer? _gameTimer;
   Timer? _spawnTimer;
   Timer? _countdownTimer;
 
-  // Game area size
+  // Game dimensions
   double _gameWidth = 0;
   double _gameHeight = 0;
 
   // Difficulty settings
-  double _planeSpeed = 1.2; // Tốc độ rơi nhanh hơn
-  int _spawnInterval = 3500; // Thời gian giữa các lần spawn
+  double _planeSpeed = LaserGameHelper.initialPlaneSpeed;
+  int _spawnInterval = LaserGameHelper.initialSpawnInterval;
 
-  // Constants
-  static const double _gunHeight = 80;
-  static const double _ammoBarHeight = 80;
-  static const double _dangerLineOffset = 100;
-  static const double _planeWidth = 90;
-  static const double _planeHeight = 55;
-  static const double _bulletSize = 24;
-  static const double _bulletSpeed = 10;
-
-  final Random _random = Random();
-
-  // Animation
+  // Helper & Animation
+  final LaserGameHelper _helper = LaserGameHelper();
   late AnimationController _countdownAnimController;
   late Animation<double> _countdownScaleAnim;
 
@@ -73,6 +67,7 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   void initState() {
     super.initState();
     _initAnimations();
+    _stars.addAll(_helper.generateStars());
   }
 
   void _initAnimations() {
@@ -85,23 +80,14 @@ class _LaserGameScreenState extends State<LaserGameScreen>
     );
   }
 
-  void _initAmmoQueue() {
-    _ammoQueue.clear();
-    _selectedAmmoIndex = 0;
-    // Tạo 5 viên đạn ngẫu nhiên
-    for (int i = 0; i < 5; i++) {
-      _ammoQueue.add(widget.cards[_random.nextInt(widget.cards.length)]);
-    }
-  }
-
-  void _addNewAmmoToQueue() {
-    // Thêm 1 viên đạn mới vào cuối queue
-    _ammoQueue.add(widget.cards[_random.nextInt(widget.cards.length)]);
-  }
-
-  CardModel get _currentAmmo => _ammoQueue[_selectedAmmoIndex];
+  CardModel get _currentAmmo => _ammoQueue.first;
 
   void _startGame() {
+    // Cancel tất cả timer cũ trước khi restart
+    _gameTimer?.cancel();
+    _spawnTimer?.cancel();
+    _countdownTimer?.cancel();
+    
     setState(() {
       _score = 0;
       _lives = 3;
@@ -109,11 +95,15 @@ class _LaserGameScreenState extends State<LaserGameScreen>
       _isPaused = false;
       _isCountingDown = true;
       _countdown = 3;
+      _showStartText = false;
+      _showIntro = false;
       _planes.clear();
       _bullets.clear();
-      _planeSpeed = 0.8;
-      _spawnInterval = 4500;
-      _initAmmoQueue();
+      _planeSpeed = LaserGameHelper.initialPlaneSpeed;
+      _spawnInterval = LaserGameHelper.initialSpawnInterval;
+      _ammoQueue
+        ..clear()
+        ..addAll(_helper.initAmmoQueue(widget.cards));
     });
     _startCountdown();
   }
@@ -123,13 +113,25 @@ class _LaserGameScreenState extends State<LaserGameScreen>
     _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       setState(() {
         _countdown--;
-        if (_countdown > 0) _countdownAnimController.forward(from: 0);
+        if (_countdown > 0) {
+          _countdownAnimController.forward(from: 0);
+        }
       });
       if (_countdown <= 0) {
         timer.cancel();
         _countdownTimer = null;
-        setState(() => _isCountingDown = false);
-        _startGameLoop();
+        // Hiện chữ "BẮT ĐẦU" trong 1 giây
+        setState(() => _showStartText = true);
+        _countdownAnimController.forward(from: 0);
+        Future.delayed(const Duration(seconds: 1), () {
+          if (mounted) {
+            setState(() {
+              _isCountingDown = false;
+              _showStartText = false;
+            });
+            _startGameLoop();
+          }
+        });
       }
     });
   }
@@ -154,61 +156,32 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   }
 
   void _spawnPlane() {
-    if (_gameWidth <= 0 || _ammoQueue.isEmpty) return;
-
-    // Đảm bảo ít nhất 1 máy bay khớp với đạn hiện tại
-    final currentCard = _currentAmmo;
-    final shouldSpawnMatching = _random.nextDouble() < 0.6; // 60% chance spawn matching
-
-    CardModel cardToUse;
-    if (shouldSpawnMatching || !_planes.any((p) => p.back == currentCard.back)) {
-      // Spawn máy bay khớp với đạn hiện tại
-      cardToUse = currentCard;
-    } else {
-      // Spawn máy bay ngẫu nhiên
-      cardToUse = widget.cards[_random.nextInt(widget.cards.length)];
+    final plane = _helper.spawnPlane(
+      gameWidth: _gameWidth,
+      cards: widget.cards,
+      ammoQueue: _ammoQueue,
+      currentPlanes: _planes,
+      planeSpeed: _planeSpeed,
+    );
+    if (plane != null) {
+      setState(() => _planes.add(plane));
     }
-
-    final x = _random.nextDouble() * (_gameWidth - _planeWidth);
-    setState(() {
-      _planes.add(_Plane(
-        id: DateTime.now().millisecondsSinceEpoch,
-        x: x,
-        y: -_planeHeight,
-        front: cardToUse.front,
-        back: cardToUse.back,
-        speed: _planeSpeed,
-      ));
-    });
   }
 
   void _updateGame() {
     setState(() {
-      // Update bullets
+      // Cập nhật vị trí đạn
       for (var bullet in _bullets) {
-        final dx = bullet.targetX - bullet.x;
-        final dy = bullet.targetY - bullet.y;
-        final distance = sqrt(dx * dx + dy * dy);
-        if (distance > _bulletSpeed) {
-          bullet.x += (dx / distance) * _bulletSpeed;
-          bullet.y += (dy / distance) * _bulletSpeed;
-        } else {
-          bullet.x = bullet.targetX;
-          bullet.y = bullet.targetY;
-          bullet.reachedTarget = true;
-        }
+        _helper.updateBullet(bullet);
       }
-
-      // Update planes
+      // Cập nhật vị trí máy bay
       for (var plane in _planes) {
-        plane.y += plane.speed;
+        _helper.updatePlane(plane);
       }
-
       _checkCollisions();
       _checkDangerZone();
       _updateDifficulty();
-      
-      // Spawn ngay khi hết máy bay
+      // Spawn máy bay nếu không còn
       if (_planes.isEmpty && !_isGameOver) {
         _spawnPlane();
       }
@@ -216,46 +189,35 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   }
 
   void _checkCollisions() {
-    final bulletsToRemove = <_Bullet>[];
-    final planesToRemove = <_Plane>[];
-    final ammoIndicesToRemove = <int>[]; // Lưu index đạn cần xóa khỏi queue
+    final bulletsToRemove = <BulletModel>[];
+    final planesToRemove = <PlaneModel>[];
 
     for (var bullet in _bullets) {
       if (bullet.reachedTarget) {
-        // Tìm máy bay theo ID
-        _Plane? targetPlane;
-        for (var plane in _planes) {
-          if (plane.id == bullet.targetPlaneId) {
-            targetPlane = plane;
-            break;
-          }
-        }
-
+        final targetPlane = _helper.findPlaneById(_planes, bullet.targetPlaneId);
+        
         if (targetPlane != null) {
-          // Kiểm tra front của đạn khớp với back của máy bay
-          if (bullet.front == targetPlane.front && bullet.back == targetPlane.back) {
-            // Bắn đúng! +10 điểm, đạn bay biến mất, máy bay biến mất
+          if (_helper.isBulletHitPlane(bullet, targetPlane)) {
             _score += 10;
             planesToRemove.add(targetPlane);
             bulletsToRemove.add(bullet);
-            // Đánh dấu xóa đạn khỏi queue và thêm đạn mới
-            ammoIndicesToRemove.add(bullet.ammoIndex);
+            // Xóa đạn đầu tiên và thêm đạn mới
+            if (_ammoQueue.isNotEmpty) {
+              _ammoQueue.removeAt(0);
+              _ammoQueue.add(_helper.getRandomAmmo(widget.cards));
+            }
           } else {
-            // Bắn sai! -5 điểm, đạn bay biến mất, đạn trong list KHÔNG xóa
             if (!bullet.wrongHit) {
               _score -= 5;
               bullet.wrongHit = true;
-              // Kiểm tra thua nếu điểm âm
               if (_score < 0) {
                 _gameOver();
                 return;
               }
             }
-            // Đạn bay vẫn biến mất trên màn hình
             bulletsToRemove.add(bullet);
           }
         } else {
-          // Máy bay đã bị xóa (rơi xuống), xóa đạn bay
           bulletsToRemove.add(bullet);
         }
       }
@@ -263,27 +225,14 @@ class _LaserGameScreenState extends State<LaserGameScreen>
 
     _bullets.removeWhere((b) => bulletsToRemove.contains(b));
     _planes.removeWhere((p) => planesToRemove.contains(p));
-    
-    // Xóa đạn khỏi queue (chỉ khi bắn đúng) và thêm đạn mới
-    // Sắp xếp giảm dần để xóa từ cuối lên đầu (tránh lỗi index)
-    ammoIndicesToRemove.sort((a, b) => b.compareTo(a));
-    for (var index in ammoIndicesToRemove) {
-      if (index < _ammoQueue.length) {
-        _ammoQueue.removeAt(index);
-        _addNewAmmoToQueue();
-        // Điều chỉnh selectedIndex nếu cần
-        if (_selectedAmmoIndex >= _ammoQueue.length && _ammoQueue.isNotEmpty) {
-          _selectedAmmoIndex = 0;
-        }
-      }
-    }
   }
 
   void _checkDangerZone() {
-    final dangerLine = _gameHeight - _gunHeight - _ammoBarHeight - _dangerLineOffset;
-    final planesToRemove = <_Plane>[];
+    final dangerLineY = _helper.getDangerLineY(_gameHeight);
+    final planesToRemove = <PlaneModel>[];
+    
     for (var plane in _planes) {
-      if (plane.y + _planeHeight >= dangerLine) {
+      if (_helper.isPlaneInDangerZone(plane, dangerLineY)) {
         _lives--;
         planesToRemove.add(plane);
         if (_lives <= 0) _gameOver();
@@ -294,44 +243,30 @@ class _LaserGameScreenState extends State<LaserGameScreen>
 
   void _updateDifficulty() {
     if (_score > 0 && _score % 50 == 0) {
-      _planeSpeed = min(2.0, 0.8 + (_score / 200)); // Tăng từ 0.8, max 2.0
-      final newInterval = max(2000, 4500 - (_score * 4));
-      if (newInterval != _spawnInterval) {
-        _spawnInterval = newInterval;
+      final difficulty = _helper.calculateDifficulty(_score);
+      _planeSpeed = difficulty.speed;
+      
+      if (difficulty.interval != _spawnInterval) {
+        _spawnInterval = difficulty.interval;
         _startSpawning();
       }
     }
   }
 
-  void _shootAtPlane(_Plane plane) {
+  void _shootAtPlane(PlaneModel plane) {
     if (_isGameOver || _isPaused || _isCountingDown || _ammoQueue.isEmpty) return;
-
+    
     final gunX = _gameWidth / 2;
-    final gunY = _gameHeight - _gunHeight - _ammoBarHeight;
-    final targetX = plane.x + _planeWidth / 2;
-    final targetY = plane.y + _planeHeight / 2;
-
-    final ammo = _currentAmmo;
-
+    final gunY = _gameHeight - LaserGameHelper.gunHeight;
+    
     setState(() {
-      _bullets.add(_Bullet(
-        x: gunX,
-        y: gunY,
-        targetX: targetX,
-        targetY: targetY,
-        front: ammo.front,
-        back: ammo.back,
-        targetPlaneId: plane.id,
-        ammoIndex: _selectedAmmoIndex, // Lưu index để xóa sau khi bắn đúng
+      _bullets.add(_helper.createBullet(
+        gunX: gunX,
+        gunY: gunY,
+        targetPlane: plane,
+        ammo: _currentAmmo,
       ));
-      // KHÔNG xóa đạn khỏi queue ở đây, chỉ xóa khi bắn đúng
     });
-  }
-
-  void _selectAmmo(int index) {
-    if (index >= 0 && index < _ammoQueue.length) {
-      setState(() => _selectedAmmoIndex = index);
-    }
   }
 
   void _gameOver() {
@@ -354,474 +289,60 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryBackground,
-      appBar: _buildAppBar(),
+      backgroundColor: const Color(0xFF0B0E17),
       body: LayoutBuilder(
         builder: (context, constraints) {
           _gameWidth = constraints.maxWidth;
           _gameHeight = constraints.maxHeight;
           return Stack(
             children: [
-              _buildGameArea(),
-              _buildDangerLine(),
-              ..._planes.map((p) => _buildPlane(p)),
-              ..._bullets.map((b) => _buildBullet(b)),
-              _buildGun(),
-              _buildAmmoBar(),
-              if (_score == 0 && _planes.isEmpty && !_isGameOver && !_isCountingDown)
-                _buildStartOverlay(),
-              if (_isCountingDown) _buildCountdownOverlay(),
-              if (_isPaused) _buildPauseOverlay(),
-              if (_isGameOver) _buildGameOverOverlay(),
+              LaserGameBackground(stars: _stars),
+              LaserGameDangerLine(
+                dangerLineY: _helper.getDangerLineY(_gameHeight),
+              ),
+              ..._planes.map((p) => LaserGamePlane(
+                plane: p,
+                onTap: () => _shootAtPlane(p),
+              )),
+              ..._bullets.map((b) => LaserGameBullet(bullet: b)),
+              LaserGameGun(
+                gameWidth: _gameWidth,
+                ammoQueue: _ammoQueue,
+              ),
+              LaserGameHeader(
+                lives: _lives,
+                score: _score,
+                isPaused: _isPaused,
+                isGameOver: _isGameOver,
+                hasPlanes: _planes.isNotEmpty,
+                onBack: () => Navigator.of(context).pop(),
+                onTogglePause: _togglePause,
+              ),
+
+              if (_showIntro)
+                LaserGameStartOverlay(onStart: _startGame),
+              if (_isPaused && !_isCountingDown)
+                LaserGamePauseOverlay(
+                  onResume: _togglePause,
+                  onRestart: _startGame,
+                ),
+              if (_isGameOver && !_isCountingDown)
+                LaserGameOverOverlay(
+                  score: _score,
+                  onRetry: _startGame,
+                  onExit: () => Navigator.of(context).pop(),
+                ),
+              if (_isCountingDown)
+                LaserGameCountdownOverlay(
+                  countdown: _countdown,
+                  showStartText: _showStartText,
+                  scaleAnimation: _countdownScaleAnim,
+                  animationController: _countdownAnimController,
+                ),
             ],
           );
         },
       ),
     );
   }
-
-  PreferredSizeWidget _buildAppBar() {
-    return AppBar(
-      backgroundColor: AppColors.primaryBackground,
-      elevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: AppColors.textPrimary),
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-      title: Row(
-        children: List.generate(3, (i) => Padding(
-          padding: const EdgeInsets.only(right: 4),
-          child: Icon(
-            i < _lives ? Icons.favorite : Icons.favorite_border,
-            color: AppColors.error,
-            size: 24,
-          ),
-        )),
-      ),
-      actions: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingMedium,
-            vertical: AppDimensions.paddingSmall,
-          ),
-          margin: const EdgeInsets.only(right: AppDimensions.paddingSmall),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackground,
-            borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.star, color: AppColors.warning, size: 20),
-              const SizedBox(width: 4),
-              Text('$_score', style: AppTextStyles.heading3.copyWith(color: AppColors.warning)),
-            ],
-          ),
-        ),
-        if (!_isGameOver && _planes.isNotEmpty)
-          IconButton(
-            icon: Icon(_isPaused ? Icons.play_arrow : Icons.pause, color: AppColors.textPrimary),
-            onPressed: _togglePause,
-          ),
-      ],
-    );
-  }
-
-  Widget _buildGameArea() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.primaryBackground, AppColors.secondaryBackground],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDangerLine() {
-    final dangerY = _gameHeight - _gunHeight - _ammoBarHeight - _dangerLineOffset;
-    return Positioned(
-      left: 0, right: 0, top: dangerY,
-      child: Container(
-        height: 3,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [
-            Colors.transparent,
-            AppColors.error.withValues(alpha: 0.8),
-            AppColors.error,
-            AppColors.error.withValues(alpha: 0.8),
-            Colors.transparent,
-          ]),
-          boxShadow: [BoxShadow(color: AppColors.error.withValues(alpha: 0.5), blurRadius: 10, spreadRadius: 2)],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPlane(_Plane plane) {
-    // Tất cả máy bay cùng màu đỏ - người chơi phải tự nhớ nghĩa để bắn đúng
-    return Positioned(
-      left: plane.x, top: plane.y,
-      child: GestureDetector(
-        onTap: () => _shootAtPlane(plane),
-        child: Container(
-          width: _planeWidth,
-          height: _planeHeight,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.error.withValues(alpha: 0.9), AppColors.error.withValues(alpha: 0.7)],
-            ),
-            borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-            border: Border.all(color: AppColors.error, width: 2),
-            boxShadow: [BoxShadow(
-              color: AppColors.error.withValues(alpha: 0.4),
-              blurRadius: 8, spreadRadius: 1,
-            )],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.airplanemode_active, color: AppColors.textPrimary, size: 18),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  plane.back.length > 10 ? '${plane.back.substring(0, 10)}...' : plane.back,
-                  style: AppTextStyles.caption.copyWith(
-                    color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 10,
-                  ),
-                  textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBullet(_Bullet bullet) {
-    return Positioned(
-      left: bullet.x - _bulletSize / 2,
-      top: bullet.y - _bulletSize / 2,
-      child: Container(
-        width: _bulletSize,
-        height: _bulletSize,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(colors: [AppColors.warning, AppColors.warning.withValues(alpha: 0.7)]),
-          boxShadow: [BoxShadow(color: AppColors.warning.withValues(alpha: 0.6), blurRadius: 10, spreadRadius: 2)],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGun() {
-    final currentAmmoText = _ammoQueue.isNotEmpty 
-        ? (_currentAmmo.front.length > 6 ? '${_currentAmmo.front.substring(0, 6)}...' : _currentAmmo.front)
-        : '';
-    
-    return Positioned(
-      left: _gameWidth / 2 - 40,
-      bottom: _ammoBarHeight + 10,
-      child: Column(
-        children: [
-          // Hiển thị đạn hiện tại trên súng (chỉ front, không hiện nghĩa)
-          if (_ammoQueue.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              margin: const EdgeInsets.only(bottom: 4),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.warning, AppColors.warning.withValues(alpha: 0.8)],
-                ),
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [BoxShadow(color: AppColors.warning.withValues(alpha: 0.5), blurRadius: 8, spreadRadius: 1)],
-              ),
-              child: Text(
-                currentAmmoText,
-                style: AppTextStyles.caption.copyWith(
-                  color: AppColors.primaryBackground,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 10,
-                ),
-              ),
-            ),
-          // Súng
-          Container(
-            width: 60, height: 60,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                colors: [AppColors.primary, AppColors.primaryDark],
-              ),
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(20), topRight: Radius.circular(20),
-                bottomLeft: Radius.circular(8), bottomRight: Radius.circular(8),
-              ),
-              boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 15, spreadRadius: 2)],
-            ),
-            child: const Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.keyboard_arrow_up, color: AppColors.textPrimary, size: 24),
-                Icon(Icons.gps_fixed, color: AppColors.textPrimary, size: 20),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildAmmoBar() {
-    return Positioned(
-      left: 0, right: 0, bottom: 0,
-      child: Container(
-        height: _ammoBarHeight,
-        padding: const EdgeInsets.all(AppDimensions.paddingSmall),
-        decoration: const BoxDecoration(
-          color: AppColors.cardBackground,
-          border: Border(top: BorderSide(color: AppColors.borderLight, width: 1)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Đạn (tap để chọn - tự nhớ nghĩa):', style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
-            const SizedBox(height: 4),
-            Expanded(
-              child: ListView.builder(
-                scrollDirection: Axis.horizontal,
-                itemCount: _ammoQueue.length,
-                itemBuilder: (context, index) {
-                  final ammo = _ammoQueue[index];
-                  final isSelected = index == _selectedAmmoIndex;
-                  return GestureDetector(
-                    onTap: () => _selectAmmo(index),
-                    child: Container(
-                      margin: const EdgeInsets.only(right: 8),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        gradient: isSelected
-                            ? LinearGradient(colors: [AppColors.warning, AppColors.warning.withValues(alpha: 0.8)])
-                            : null,
-                        color: isSelected ? null : AppColors.secondaryBackground,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: isSelected ? AppColors.warning : AppColors.borderLight,
-                          width: isSelected ? 2 : 1,
-                        ),
-                        boxShadow: isSelected ? [BoxShadow(
-                          color: AppColors.warning.withValues(alpha: 0.4), blurRadius: 8, spreadRadius: 1,
-                        )] : null,
-                      ),
-                      child: Center(
-                        child: Text(
-                          ammo.front.length > 10 ? '${ammo.front.substring(0, 10)}...' : ammo.front,
-                          style: AppTextStyles.caption.copyWith(
-                            color: isSelected ? AppColors.primaryBackground : AppColors.textPrimary,
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStartOverlay() {
-    return Container(
-      color: AppColors.overlayDark.withValues(alpha: 0.8),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.rocket_launch, color: AppColors.primary, size: 80),
-            const SizedBox(height: AppDimensions.spaceLarge),
-            Text('Laser Game', style: AppTextStyles.heading1.copyWith(color: AppColors.textPrimary)),
-            const SizedBox(height: AppDimensions.spaceSmall),
-            const Text('Đạn hiển thị FRONT - Máy bay hiển thị BACK', style: AppTextStyles.body2),
-            const SizedBox(height: 4),
-            const Text('Tap máy bay có nghĩa khớp với đạn!', style: AppTextStyles.body2),
-            const SizedBox(height: AppDimensions.spaceXLarge),
-            ElevatedButton(
-              onPressed: _startGame,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusLarge)),
-              ),
-              child: Text('BẮT ĐẦU', style: AppTextStyles.button.copyWith(color: AppColors.textPrimary)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCountdownOverlay() {
-    return Container(
-      color: AppColors.overlayDark.withValues(alpha: 0.7),
-      child: Center(
-        child: AnimatedBuilder(
-          animation: _countdownAnimController,
-          builder: (context, child) {
-            return Transform.scale(
-              scale: _countdownScaleAnim.value,
-              child: Opacity(
-                opacity: 1 - _countdownAnimController.value,
-                child: Container(
-                  width: 150, height: 150,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [AppColors.primary, AppColors.primary.withValues(alpha: 0.5)]),
-                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.5), blurRadius: 30, spreadRadius: 10)],
-                  ),
-                  child: Center(
-                    child: Text('$_countdown', style: const TextStyle(color: AppColors.textPrimary, fontSize: 72, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPauseOverlay() {
-    return Container(
-      color: AppColors.overlayDark.withValues(alpha: 0.8),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.pause_circle_filled, color: AppColors.primary, size: 80),
-            const SizedBox(height: AppDimensions.spaceLarge),
-            Text('TẠM DỪNG', style: AppTextStyles.heading1.copyWith(color: AppColors.textPrimary)),
-            const SizedBox(height: AppDimensions.spaceXLarge),
-            ElevatedButton(
-              onPressed: _togglePause,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusLarge)),
-              ),
-              child: Text('TIẾP TỤC', style: AppTextStyles.button.copyWith(color: AppColors.textPrimary)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildGameOverOverlay() {
-    return Container(
-      color: AppColors.overlayDark.withValues(alpha: 0.9),
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.sentiment_dissatisfied, color: AppColors.error, size: 80),
-            const SizedBox(height: AppDimensions.spaceLarge),
-            Text('GAME OVER', style: AppTextStyles.heading1.copyWith(color: AppColors.error)),
-            const SizedBox(height: AppDimensions.spaceDefault),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              decoration: BoxDecoration(
-                color: AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.star, color: AppColors.warning, size: 32),
-                  const SizedBox(width: 8),
-                  Text('$_score điểm', style: AppTextStyles.heading2.copyWith(color: AppColors.warning)),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppDimensions.spaceXLarge),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ElevatedButton(
-                  onPressed: _startGame,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusLarge)),
-                  ),
-                  child: Text('CHƠI LẠI', style: AppTextStyles.button.copyWith(color: AppColors.textPrimary)),
-                ),
-                const SizedBox(width: AppDimensions.spaceDefault),
-                OutlinedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppColors.textSecondary),
-                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusLarge)),
-                  ),
-                  child: Text('THOÁT', style: AppTextStyles.button.copyWith(color: AppColors.textSecondary)),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-
-/// Model máy bay - hiển thị back
-class _Plane {
-  final int id;
-  double x;
-  double y;
-  final String front;
-  final String back;
-  final double speed;
-
-  _Plane({
-    required this.id,
-    required this.x,
-    required this.y,
-    required this.front,
-    required this.back,
-    required this.speed,
-  });
-}
-
-/// Model đạn - mang front và back để match
-class _Bullet {
-  double x;
-  double y;
-  final double targetX;
-  final double targetY;
-  final String front;
-  final String back;
-  final int targetPlaneId;
-  final int ammoIndex; // Index trong ammoQueue để xóa khi bắn đúng
-  bool reachedTarget = false;
-  bool wrongHit = false; // Đánh dấu đã bắn sai (để không trừ điểm nhiều lần)
-
-  _Bullet({
-    required this.x,
-    required this.y,
-    required this.targetX,
-    required this.targetY,
-    required this.front,
-    required this.back,
-    required this.targetPlaneId,
-    required this.ammoIndex,
-  });
 }
