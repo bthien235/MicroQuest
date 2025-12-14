@@ -1,6 +1,11 @@
 import '../../api/dtos/auth_dto.dart';
+import '../../api/dtos/user_dto.dart';
+import '../../api/dtos/lesson_completion_dto.dart';
 import '../../models/user_model.dart';
+import '../../models/current_learning_progress_model.dart';
+import '../../models/lesson_completion_model.dart';
 import '../../models/enums/user_role.dart';
+import '../../models/enums/learning_mode.dart';
 
 /// Mapper to convert UserDataDto to UserModel
 /// Handles data transformation from API layer to domain layer
@@ -89,5 +94,67 @@ class UserMapper {
     });
 
     return result;
+  }
+
+  // ============ Current Learning Progress Mapping ============
+
+  /// Convert CurrentLearningProgressDto to Model
+  static CurrentLearningProgressModel? currentLearningProgressFromDto(
+    CurrentLearningProgressDto? dto,
+  ) {
+    if (dto == null || !dto.isValid) return null;
+
+    return CurrentLearningProgressModel(
+      lessonId: dto.lessonId,
+      lessonTitle: dto.lessonTitle,
+      mode: LearningModeExtension.fromJson(dto.mode),
+      currentIndex: dto.currentIndex,
+      totalCards: dto.totalCards,
+      classId: dto.classId,
+      startedAt: dto.startedAt,
+      updatedAt: dto.updatedAt,
+    );
+  }
+
+  /// Convert CurrentLearningProgressModel to DTO
+  static CurrentLearningProgressDto currentLearningProgressToDto(
+    CurrentLearningProgressModel model,
+  ) {
+    return CurrentLearningProgressDto(
+      lessonId: model.lessonId,
+      lessonTitle: model.lessonTitle,
+      mode: model.mode.toJson(),
+      currentIndex: model.currentIndex,
+      totalCards: model.totalCards,
+      classId: model.classId,
+      startedAt: model.startedAt,
+      updatedAt: model.updatedAt,
+    );
+  }
+
+  // ============ Lesson Completion Mapping ============
+
+  /// Convert LessonCompletionDto to Model
+  static LessonCompletionModel lessonCompletionFromDto(LessonCompletionDto dto) {
+    return LessonCompletionModel(
+      lessonId: dto.lessonId,
+      lessonTitle: dto.lessonTitle,
+      mode: LearningModeExtension.fromJson(dto.mode),
+      score: dto.score,
+      completedAt: dto.completedAt,
+      classId: dto.classId,
+    );
+  }
+
+  /// Convert LessonCompletionModel to DTO
+  static LessonCompletionDto lessonCompletionToDto(LessonCompletionModel model) {
+    return LessonCompletionDto(
+      lessonId: model.lessonId,
+      lessonTitle: model.lessonTitle,
+      mode: model.mode.toJson(),
+      score: model.score,
+      completedAt: model.completedAt,
+      classId: model.classId,
+    );
   }
 }

@@ -14,11 +14,13 @@ import 'package:microquest/widgets/learning/learning_screen_menu.dart';
 class LearningModesScreen extends StatefulWidget {
   final LessonModel lesson;
   final bool fromClass;
+  final String? classId;
 
   const LearningModesScreen({
     super.key,
     required this.lesson,
     this.fromClass = false,
+    this.classId,
   });
 
   @override
@@ -103,6 +105,7 @@ class _LearningModesScreenState extends State<LearningModesScreen> {
                 LearningModesList(
                   lesson: widget.lesson,
                   cards: cards,
+                  classId: widget.classId,
                 ),
               ],
             ),

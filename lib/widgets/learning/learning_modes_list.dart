@@ -24,11 +24,13 @@ import 'package:microquest/widgets/learning/join_match_room_dialog.dart';
 class LearningModesList extends StatelessWidget {
   final LessonModel lesson;
   final List<CardModel> cards;
+  final String? classId;
 
   const LearningModesList({
     super.key,
     required this.lesson,
     required this.cards,
+    this.classId,
   });
 
   @override
@@ -56,6 +58,7 @@ class LearningModesList extends StatelessWidget {
                     mode: mode,
                     lesson: lesson,
                     cards: cards,
+                    classId: classId,
                   ),
                 );
               }),
@@ -73,11 +76,13 @@ class _LearningModeCard extends StatelessWidget {
   final LearningMode mode;
   final LessonModel lesson;
   final List<CardModel> cards;
+  final String? classId;
 
   const _LearningModeCard({
     required this.mode,
     required this.lesson,
     required this.cards,
+    this.classId,
   });
 
   @override
@@ -139,12 +144,14 @@ class _LearningModeCard extends StatelessWidget {
         NavigationService.toFlashcardLearning(
           lesson: lesson,
           cards: cards,
+          classId: classId,
         );
         break;
       case LearningMode.learn:
         NavigationService.toQuizLearning(
           lesson: lesson,
           cards: cards,
+          classId: classId,
         );
         break;
       case LearningMode.test:

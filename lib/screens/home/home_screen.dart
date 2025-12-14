@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:microquest/routes/route_names.dart';
+import 'package:microquest/routes/navigation_service.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/providers/user_provider.dart';
+import 'package:microquest/providers/lesson_provider.dart';
+import 'package:microquest/providers/class_provider.dart';
+import 'package:microquest/models/enums/learning_mode.dart';
+import 'package:microquest/models/lesson_model.dart';
 import 'package:microquest/widgets/buttons/primary_button.dart';
+import 'package:microquest/widgets/dialogs/pick_lesson_dialog.dart';
+import 'package:microquest/widgets/home/learning_path_section.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,16 +21,12 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with SingleTickerProviderStateMixin {
+class _HomeScreenState extends State<HomeScreen> {
   final List<String> dayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-
-  late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
     _loadStreakData();
   }
 
@@ -33,22 +36,157 @@ class _HomeScreenState extends State<HomeScreen>
       final userProvider = context.read<UserProvider>();
       final uid = authProvider.user?.uid;
       if (uid != null && uid.isNotEmpty) {
+        // Chỉ fetch weekly streak data (từ learning_activities collection)
+        // currentLearningProgress và lessonCompletions đã được realtime listener cập nhật
         userProvider.fetchWeeklyStreakData(uid);
       }
     });
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
+  /// Navigate đến chế độ học tương ứng
+  Future<void> _continueLearning() async {
+    final userProvider = context.read<UserProvider>();
+    final lessonProvider = context.read<LessonProvider>();
+    final progress = userProvider.currentLearningProgress;
+    
+    if (progress == null) return;
+
+    // Lấy lesson và cards
+    final lesson = await lessonProvider.getLessonById(progress.lessonId);
+    if (lesson == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Không tìm thấy bộ thẻ'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+      return;
+    }
+
+    final cards = await lessonProvider.getCards(progress.lessonId);
+    if (cards.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Bộ thẻ không có thẻ nào'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+      return;
+    }
+
+    // Navigate đến chế độ học tương ứng
+    switch (progress.mode) {
+      case LearningMode.flashcard:
+        NavigationService.toFlashcardLearning(
+          lesson: lesson,
+          cards: cards,
+          classId: progress.classId,
+        );
+        break;
+      case LearningMode.learn:
+        NavigationService.toQuizLearning(
+          lesson: lesson,
+          cards: cards,
+          classId: progress.classId,
+        );
+        break;
+      case LearningMode.test:
+      case LearningMode.match:
+      case LearningMode.game:
+        // Các chế độ khác navigate đến LearningModesScreen
+        NavigationService.toLearningModes(
+          lesson,
+          fromClass: progress.belongsToClass,
+          classId: progress.classId,
+        );
+        break;
+    }
+  }
+
+  /// Bắt đầu học bài ngẫu nhiên khi không có tiến độ
+  Future<void> _startRandomLesson() async {
+    final lessonProvider = context.read<LessonProvider>();
+    final userLessons = lessonProvider.userLessons;
+    
+    if (userLessons.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Bạn chưa có bộ thẻ nào'),
+            backgroundColor: AppColors.warning,
+          ),
+        );
+      }
+      return;
+    }
+
+    final lesson = userLessons.first;
+    NavigationService.toLearningModes(lesson);
+  }
+
+  /// Hiển thị dialog chọn Class và Lesson để đặt làm current learning
+  Future<void> _showPickLessonDialog() async {
+    final authProvider = context.read<AuthProvider>();
+    final userProvider = context.read<UserProvider>();
+    final lessonProvider = context.read<LessonProvider>();
+    final uid = authProvider.user?.uid;
+
+    if (uid == null || uid.isEmpty) return;
+
+    final result = await PickLessonDialog.show(context, userId: uid);
+
+    if (result != null && mounted) {
+      final classId = result['classId'] as String;
+      final lesson = result['lesson'] as LessonModel;
+
+      // Lấy cards của lesson
+      final cards = await lessonProvider.getCards(lesson.id);
+
+      if (cards.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Bộ thẻ không có thẻ nào'),
+              backgroundColor: AppColors.error,
+            ),
+          );
+        }
+        return;
+      }
+
+      // Lưu current learning progress với mode flashcard, index 0
+      await userProvider.saveCurrentLearningProgress(
+        uid: uid,
+        lessonId: lesson.id,
+        lessonTitle: lesson.title,
+        mode: LearningMode.flashcard,
+        currentIndex: 0,
+        totalCards: cards.length,
+        classId: classId,
+      );
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Đã chọn "${lesson.title}" làm bài học hiện tại'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
     final userProvider = context.watch<UserProvider>();
-    final user = authProvider.user;
+    final lessonProvider = context.watch<LessonProvider>();
+    // Ưu tiên dùng userProvider.user (realtime) nếu có, fallback về authProvider.user
+    final user = userProvider.user ?? authProvider.user;
     final streakDays = userProvider.weeklyStreakData;
     return Container(
       color: AppColors.primaryBackground,
@@ -391,288 +529,102 @@ class _HomeScreenState extends State<HomeScreen>
               const SizedBox(height: 24),
 
               // Current Lesson Card
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBackground,
-                    borderRadius: BorderRadius.circular(
-                      AppDimensions.radiusMedium,
-                    ),
-                    border: Border.all(color: AppColors.borderLight, width: 1),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Chủ đề: Từ vựng cơ bản',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Row(
-                        children: [
-                          Icon(Icons.book, color: Colors.white70, size: 16),
-                          SizedBox(width: 6),
-                          Text(
-                            'Bài 3 • 14/20',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: const LinearProgressIndicator(
-                          value: 0.7,
-                          minHeight: 8,
-                          backgroundColor: Color(0xFF2D3748),
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            Colors.green,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: PrimaryButton(
-                              text: 'Tiếp tục',
-                              icon: Icons.play_arrow,
-                              backgroundColor: AppColors.success,
-                              onPressed: () {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Tính năng đang phát triển'),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.secondaryBackground,
-                              borderRadius: BorderRadius.circular(
-                                AppDimensions.radiusSmall,
-                              ),
-                            ),
-                            child: IconButton(
-                              onPressed: () {},
-                              icon: const Icon(
-                                Icons.change_circle_outlined,
-                                color: Colors.white,
-                              ),
-                              padding: const EdgeInsets.all(12),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              _buildCurrentLessonCard(userProvider, lessonProvider),
 
               const SizedBox(height: 24),
 
-              // Learning Path Section
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  'Bộ lộ trình',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Modern TabBar với gradient và icon
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBackground,
-                    borderRadius: BorderRadius.circular(25),
-                    border: Border.all(color: AppColors.borderLight, width: 1),
-                  ),
-                  child: TabBar(
-                    controller: _tabController,
-                    indicator: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.blue.shade600, Colors.blue.shade400],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(25),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.blue.withValues(alpha: 0.4),
-                          blurRadius: 12,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    dividerColor: Colors.transparent,
-                    labelColor: Colors.white,
-                    unselectedLabelColor: Colors.grey.shade500,
-                    labelStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.normal,
-                    ),
-                    tabs: const [
-                      Tab(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.check_circle, size: 16),
-                            SizedBox(width: 6),
-                            Text('Đã học'),
-                          ],
-                        ),
-                      ),
-                      Tab(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.play_circle, size: 16),
-                            SizedBox(width: 6),
-                            Text('Đang học'),
-                          ],
-                        ),
-                      ),
-                      Tab(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.map, size: 16),
-                            SizedBox(width: 6),
-                            Text('Lộ trình'),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Scrollable Lesson Cards
-              SizedBox(
-                height: 280,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  children: [
-                    _buildLessonCard(
-                      title: 'Bài 1: Chào hỏi',
-                      subtitle: 'Hoàn thành • 100%',
-                      progress: 1.0,
-                      isLocked: false,
-                      isCompleted: true,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 2: Giới thiệu bản thân',
-                      subtitle: 'Hoàn thành • 100%',
-                      progress: 1.0,
-                      isLocked: false,
-                      isCompleted: true,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 3: Đồ vật',
-                      subtitle: 'Tiến độ • 70%',
-                      progress: 0.7,
-                      isLocked: false,
-                      isCompleted: false,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 4: Cụm từ cơ bản',
-                      subtitle: 'Khóa • Yêu cầu: Bài 3',
-                      progress: 0.0,
-                      isLocked: true,
-                      isCompleted: false,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 5: Số đếm',
-                      subtitle: 'Khóa • Yêu cầu: Bài 4',
-                      progress: 0.0,
-                      isLocked: true,
-                      isCompleted: false,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 6: Màu sắc',
-                      subtitle: 'Khóa • Yêu cầu: Bài 5',
-                      progress: 0.0,
-                      isLocked: true,
-                      isCompleted: false,
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Unlock Banner
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppColors.success.withValues(alpha: 0.2),
-                        AppColors.success.withValues(alpha: 0.1),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(
-                      AppDimensions.radiusMedium,
-                    ),
-                    border: Border.all(color: AppColors.success, width: 1),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(
-                        Icons.emoji_events,
-                        color: AppColors.success,
-                        size: 20,
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Hoàn thành Bài 3 để mở khóa Bài 4',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              // Learning Path Section - hiển thị lessons theo classId từ currentLearningProgress
+              _buildLearningPathSection(userProvider),
 
               const SizedBox(height: 24),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Build Learning Path Section dựa trên currentLearningProgress
+  Widget _buildLearningPathSection(UserProvider userProvider) {
+    final progress = userProvider.currentLearningProgress;
+    final classProvider = context.watch<ClassProvider>();
+
+    // Nếu có classId từ currentLearningProgress, hiển thị lessons của class đó
+    if (progress != null && progress.classId != null && progress.classId!.isNotEmpty) {
+      // Tìm class để lấy lessonIds
+      try {
+        final classModel = classProvider.memberClasses.firstWhere(
+          (c) => c.id == progress.classId,
+          orElse: () => classProvider.teacherClasses.firstWhere(
+            (c) => c.id == progress.classId,
+          ),
+        );
+
+        return LearningPathSection(
+          classId: progress.classId,
+          lessonIds: classModel.lessonIds,
+        );
+      } catch (_) {
+        // Class không tìm thấy, hiển thị empty state
+        return _buildEmptyLearningPath();
+      }
+    }
+
+    // Nếu không có classId, hiển thị empty state hoặc gợi ý chọn class
+    return _buildEmptyLearningPath();
+  }
+
+  /// Empty state khi chưa có class được chọn
+  Widget _buildEmptyLearningPath() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+          border: Border.all(color: AppColors.borderLight, width: 1),
+        ),
+        child: Column(
+          children: [
+            Icon(
+              Icons.school_outlined,
+              color: Colors.grey.shade500,
+              size: 48,
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Lộ trình học',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Chọn một bài học từ lớp để xem lộ trình học tập',
+              style: TextStyle(
+                color: Colors.grey.shade500,
+                fontSize: 14,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: _showPickLessonDialog,
+              icon: const Icon(Icons.add, size: 18),
+              label: const Text('Chọn bài học'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -685,91 +637,116 @@ class _HomeScreenState extends State<HomeScreen>
     );
   }
 
-  Widget _buildLessonCard({
-    required String title,
-    required String subtitle,
-    required double progress,
-    required bool isLocked,
-    required bool isCompleted,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        border: Border.all(
-          color: isCompleted
-              ? AppColors.success.withValues(alpha: 0.5)
-              : AppColors.borderLight,
-          width: 1,
+  /// Build Current Lesson Card widget
+  Widget _buildCurrentLessonCard(UserProvider userProvider, LessonProvider lessonProvider) {
+    final progress = userProvider.currentLearningProgress;
+
+    // Lấy thông tin hiển thị
+    String title;
+    String subtitle;
+    double progressValue;
+    bool hasProgress = progress != null;
+
+    if (hasProgress) {
+      // Có tiến độ học tập hiện tại
+      title = 'Chủ đề: ${progress.lessonTitle}';
+      subtitle = '${progress.mode.displayName} • ${progress.currentIndex}/${progress.totalCards}';
+      progressValue = progress.progressPercent;
+    } else {
+      // Không có tiến độ, lấy bài học bất kỳ của user
+      final userLessons = lessonProvider.userLessons;
+      if (userLessons.isNotEmpty) {
+        final randomLesson = userLessons.first;
+        title = 'Chủ đề: ${randomLesson.title}';
+        subtitle = 'Bài học • ${randomLesson.totalCards} thẻ';
+        progressValue = 0.0;
+      } else {
+        title = 'Chủ đề: Từ vựng cơ bản';
+        subtitle = 'Bài 3 • 14/20';
+        progressValue = 0.7;
+      }
+    }
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+          border: Border.all(color: AppColors.borderLight, width: 1),
         ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: isLocked
-                  ? Colors.grey.shade800
-                  : isCompleted
-                  ? AppColors.success.withValues(alpha: 0.2)
-                  : AppColors.primary.withValues(alpha: 0.2),
-              borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            child: Icon(
-              isLocked
-                  ? Icons.lock
-                  : isCompleted
-                  ? Icons.check_circle
-                  : Icons.play_circle_outline,
-              color: isLocked
-                  ? Colors.grey.shade600
-                  : isCompleted
-                  ? AppColors.success
-                  : AppColors.primary,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const SizedBox(height: 8),
+            Row(
               children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: isLocked ? Colors.grey.shade600 : Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 3),
+                const Icon(Icons.book, color: Colors.white70, size: 16),
+                const SizedBox(width: 6),
                 Text(
                   subtitle,
-                  style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                  ),
                 ),
               ],
             ),
-          ),
-          if (!isLocked && !isCompleted)
-            Text(
-              '${(progress * 100).toInt()}%',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progressValue,
+                minHeight: 8,
+                backgroundColor: const Color(0xFF2D3748),
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.green),
               ),
-            )
-          else if (isCompleted)
-            const Icon(Icons.star, color: Colors.amber, size: 20)
-          else
-            Icon(Icons.lock, color: Colors.grey.shade600, size: 18),
-        ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: PrimaryButton(
+                    text: 'Tiếp tục',
+                    icon: Icons.play_arrow,
+                    backgroundColor: AppColors.success,
+                    onPressed: hasProgress ? _continueLearning : _startRandomLesson,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.secondaryBackground,
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                  ),
+                  child: IconButton(
+                    onPressed: _showPickLessonDialog,
+                    icon: const Icon(
+                      Icons.change_circle_outlined,
+                      color: Colors.white,
+                    ),
+                    padding: const EdgeInsets.all(12),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
+
 }
 
 /// Dialog hiển thị lịch streak với khả năng chọn tháng/năm

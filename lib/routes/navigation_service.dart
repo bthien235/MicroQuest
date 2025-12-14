@@ -54,10 +54,10 @@ class NavigationService {
   /// Navigate to learning modes screen
   /// Set [fromClass] to true when navigating from class details
   /// Returns result (true if lesson was deleted)
-  static Future<dynamic> toLearningModes(LessonModel lesson, {bool fromClass = false}) {
+  static Future<dynamic> toLearningModes(LessonModel lesson, {bool fromClass = false, String? classId}) {
     return navigatorKey.currentState!.pushNamed(
       RouteNames.learningModes,
-      arguments: {'lesson': lesson, 'fromClass': fromClass},
+      arguments: {'lesson': lesson, 'fromClass': fromClass, 'classId': classId},
     );
   }
 
@@ -65,10 +65,11 @@ class NavigationService {
   static Future<void> toFlashcardLearning({
     required LessonModel lesson,
     required List<CardModel> cards,
+    String? classId,
   }) {
     return navigatorKey.currentState!.pushNamed(
       RouteNames.flashcardLearning,
-      arguments: {'lesson': lesson, 'cards': cards},
+      arguments: {'lesson': lesson, 'cards': cards, 'classId': classId},
     );
   }
 
@@ -76,10 +77,11 @@ class NavigationService {
   static Future<void> toQuizLearning({
     required LessonModel lesson,
     required List<CardModel> cards,
+    String? classId,
   }) {
     return navigatorKey.currentState!.pushNamed(
       RouteNames.quizLearning,
-      arguments: {'lesson': lesson, 'cards': cards},
+      arguments: {'lesson': lesson, 'cards': cards, 'classId': classId},
     );
   }
 

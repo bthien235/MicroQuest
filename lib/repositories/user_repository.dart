@@ -1,8 +1,14 @@
+import 'dart:async';
 import '../api/user_api.dart';
 import '../api/auth_api.dart';
+import '../api/dtos/lesson_completion_dto.dart';
+import '../api/dtos/user_dto.dart';
 import '../models/user_model.dart';
 import '../models/user_progress_model.dart';
+import '../models/current_learning_progress_model.dart';
+import '../models/lesson_completion_model.dart';
 import '../models/enums/user_role.dart';
+import '../models/enums/learning_mode.dart';
 import '../models/level_config_model.dart';
 import 'mappers/user_mapper.dart';
 import 'mappers/user_progress_mapper.dart';
@@ -400,6 +406,229 @@ class UserRepository {
       return _levelRepository.getXpToNextLevel(currentXp, currentLevel, levels);
     } catch (e) {
       throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  // ============ Current Learning Progress ============
+
+  /// Get current learning progress
+  Future<CurrentLearningProgressModel?> getCurrentLearningProgress(String uid) async {
+    try {
+      UserValidator.validateUserId(uid);
+      final dto = await _userApi.getCurrentLearningProgress(uid);
+      return UserMapper.currentLearningProgressFromDto(dto);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Save current learning progress (khi bắt đầu học)
+  Future<void> saveCurrentLearningProgress({
+    required String uid,
+    required String lessonId,
+    required String lessonTitle,
+    required LearningMode mode,
+    required int currentIndex,
+    required int totalCards,
+    String? classId,
+  }) async {
+    try {
+      UserValidator.validateUserId(uid);
+      UserValidator.validateLessonId(lessonId);
+
+      final model = CurrentLearningProgressModel(
+        lessonId: lessonId,
+        lessonTitle: lessonTitle,
+        mode: mode,
+        currentIndex: currentIndex,
+        totalCards: totalCards,
+        classId: classId,
+        startedAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+
+      final dto = UserMapper.currentLearningProgressToDto(model);
+      await _userApi.saveCurrentLearningProgress(uid, dto);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Update current learning progress index (khi đang học)
+  Future<void> updateCurrentLearningProgressIndex(
+    String uid,
+    int currentIndex,
+  ) async {
+    try {
+      UserValidator.validateUserId(uid);
+      await _userApi.updateCurrentLearningProgressIndex(uid, currentIndex);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Clear current learning progress (khi hoàn thành)
+  Future<void> clearCurrentLearningProgress(String uid) async {
+    try {
+      UserValidator.validateUserId(uid);
+      await _userApi.clearCurrentLearningProgress(uid);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  // ============ Lesson Completion ============
+
+  /// Save lesson completion record
+  /// Gọi khi user hoàn thành một mode học
+  Future<void> saveLessonCompletion({
+    required String uid,
+    required String lessonId,
+    required String lessonTitle,
+    required LearningMode mode,
+    required int score,
+    String? classId,
+  }) async {
+    try {
+      UserValidator.validateUserId(uid);
+      UserValidator.validateLessonId(lessonId);
+
+      final completionData = {
+        'lessonTitle': lessonTitle,
+        'mode': mode.toJson(),
+        'score': score,
+        'classId': classId,
+      };
+
+      await _userApi.saveLessonCompletion(uid, lessonId, completionData);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Get lesson completion by lessonId
+  Future<LessonCompletionModel?> getLessonCompletion(
+    String uid,
+    String lessonId,
+  ) async {
+    try {
+      UserValidator.validateUserId(uid);
+      UserValidator.validateLessonId(lessonId);
+
+      final data = await _userApi.getLessonCompletion(uid, lessonId);
+      if (data == null) return null;
+
+      final dto = LessonCompletionDto.fromMap(data, lessonId);
+      return UserMapper.lessonCompletionFromDto(dto);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Get all lesson completions for a user
+  Future<List<LessonCompletionModel>> getAllLessonCompletions(String uid) async {
+    try {
+      UserValidator.validateUserId(uid);
+
+      final snapshot = await _userApi.getAllLessonCompletions(uid);
+      final listDto = LessonCompletionListDto.fromQuerySnapshot(snapshot);
+      
+      return listDto.completions
+          .map((dto) => UserMapper.lessonCompletionFromDto(dto))
+          .toList();
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Get lesson completions by classId
+  Future<List<LessonCompletionModel>> getLessonCompletionsByClass(
+    String uid,
+    String classId,
+  ) async {
+    try {
+      UserValidator.validateUserId(uid);
+
+      final snapshot = await _userApi.getLessonCompletionsByClass(uid, classId);
+      final listDto = LessonCompletionListDto.fromQuerySnapshot(snapshot);
+      
+      return listDto.completions
+          .map((dto) => UserMapper.lessonCompletionFromDto(dto))
+          .toList();
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Check if lesson is completed
+  Future<bool> isLessonCompleted(String uid, String lessonId) async {
+    try {
+      UserValidator.validateUserId(uid);
+      UserValidator.validateLessonId(lessonId);
+
+      return await _userApi.isLessonCompleted(uid, lessonId);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  // ============ Realtime Streams ============
+
+  /// Stream user data for realtime updates (streak, xp, level, etc.)
+  Stream<UserModel?> getUserStream(String uid) {
+    try {
+      UserValidator.validateUserId(uid);
+      return _userApi.getUserStream(uid).map((dto) {
+        if (dto.uid.isEmpty) return null;
+        return UserMapper.fromDto(dto);
+      });
+    } catch (e) {
+      return Stream.error(Exception(ErrorHandler.handleFirestoreError(e)));
+    }
+  }
+
+  /// Stream user data with currentLearningProgress for realtime updates
+  /// Returns Map with 'user' and 'currentLearningProgress' keys
+  Stream<Map<String, dynamic>> getUserStreamWithProgress(String uid) {
+    try {
+      UserValidator.validateUserId(uid);
+      return _userApi.getUserStream(uid).map((dto) {
+        if (dto.uid.isEmpty) {
+          return {'user': null, 'currentLearningProgress': null};
+        }
+        
+        final user = UserMapper.fromDto(dto);
+        
+        // Parse currentLearningProgress from rawData
+        CurrentLearningProgressModel? progress;
+        final progressData = dto.rawData['currentLearningProgress'] as Map<String, dynamic>?;
+        if (progressData != null) {
+          final progressDto = CurrentLearningProgressDto.fromMap(progressData);
+          progress = UserMapper.currentLearningProgressFromDto(progressDto);
+        }
+        
+        return {
+          'user': user,
+          'currentLearningProgress': progress,
+        };
+      });
+    } catch (e) {
+      return Stream.error(Exception(ErrorHandler.handleFirestoreError(e)));
+    }
+  }
+
+  /// Stream lesson completions for realtime updates
+  Stream<List<LessonCompletionModel>> getLessonCompletionsStream(String uid) {
+    try {
+      UserValidator.validateUserId(uid);
+      return _userApi.getLessonCompletionsStream(uid).map((snapshot) {
+        final listDto = LessonCompletionListDto.fromQuerySnapshot(snapshot);
+        return listDto.completions
+            .map((dto) => UserMapper.lessonCompletionFromDto(dto))
+            .toList();
+      });
+    } catch (e) {
+      return Stream.error(Exception(ErrorHandler.handleFirestoreError(e)));
     }
   }
 }

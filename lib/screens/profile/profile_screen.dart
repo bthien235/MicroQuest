@@ -42,6 +42,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       onConfirm: () async {
         try {
           final authProvider = context.read<AuthProvider>();
+          final userProvider = context.read<UserProvider>();
+          
+          // Dừng realtime listeners và clear state
+          userProvider.clearState();
+          
           await authProvider.signOut();
           if (mounted) {
             NavigationService.pushReplacement(RouteNames.root);

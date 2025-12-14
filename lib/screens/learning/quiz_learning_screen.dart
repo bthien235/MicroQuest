@@ -10,6 +10,7 @@ import 'package:microquest/core/constants/app_text_styles.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/providers/class_provider.dart';
 import 'package:microquest/providers/mission_provider.dart';
+import 'package:microquest/providers/user_provider.dart';
 import 'package:microquest/widgets/common/app_scaffold.dart';
 import 'package:microquest/widgets/common/empty_state_view.dart';
 import 'package:microquest/widgets/learning/quiz_question_widget.dart';
@@ -22,11 +23,13 @@ import 'package:microquest/routes/navigation_service.dart';
 class QuizLearningScreen extends StatefulWidget {
   final LessonModel lesson;
   final List<CardModel> cards;
+  final String? classId;
 
   const QuizLearningScreen({
     super.key,
     required this.lesson,
     required this.cards,
+    this.classId,
   });
 
   @override
@@ -51,6 +54,10 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
   void initState() {
     super.initState();
     _initializeQuiz();
+    // Lưu tiến độ sau khi build xong để tránh lỗi setState during build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _saveCurrentLearningProgress();
+    });
   }
 
   /// Khởi tạo quiz
@@ -61,6 +68,69 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
     _selectedAnswerIndex = null;
     _showResult = false;
     _generateQuestion();
+  }
+
+  /// Lưu tiến độ học tập hiện tại
+  Future<void> _saveCurrentLearningProgress() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final uid = authProvider.user?.uid;
+    
+    if (uid == null || uid.isEmpty) return;
+
+    await userProvider.saveCurrentLearningProgress(
+      uid: uid,
+      lessonId: widget.lesson.id,
+      lessonTitle: widget.lesson.title,
+      mode: LearningMode.learn,
+      currentIndex: _currentIndex,
+      totalCards: _shuffledCards.length,
+      classId: widget.classId,
+    );
+  }
+
+  /// Cập nhật tiến độ học tập
+  Future<void> _updateLearningProgress() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final uid = authProvider.user?.uid;
+    
+    if (uid == null || uid.isEmpty) return;
+
+    await userProvider.updateCurrentLearningProgressIndex(uid, _currentIndex);
+  }
+
+  /// Lưu tiến độ hoàn thành (giữ lại để hiển thị trên HomeScreen)
+  Future<void> _saveCompletedProgress() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final uid = authProvider.user?.uid;
+    
+    if (uid == null || uid.isEmpty) return;
+
+    // Lưu với currentIndex = totalCards để đánh dấu hoàn thành
+    await userProvider.saveCurrentLearningProgress(
+      uid: uid,
+      lessonId: widget.lesson.id,
+      lessonTitle: widget.lesson.title,
+      mode: LearningMode.learn,
+      currentIndex: _shuffledCards.length,
+      totalCards: _shuffledCards.length,
+      classId: widget.classId,
+    );
+
+    // Tính score thực tế (phần trăm đúng)
+    final score = (_correctCount / _shuffledCards.length * 100).round();
+
+    // Lưu lesson completion - chỉ tính hoàn thành khi score = 100%
+    await userProvider.saveLessonCompletion(
+      uid: uid,
+      lessonId: widget.lesson.id,
+      lessonTitle: widget.lesson.title,
+      mode: LearningMode.learn,
+      score: score,
+      classId: widget.classId,
+    );
   }
 
   /// Tạo câu hỏi mới
@@ -137,6 +207,7 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
         _currentIndex++;
         _generateQuestion();
       });
+      _updateLearningProgress();
     } else {
       // Hiển thị dialog kết quả
       _showCompletionDialog();
@@ -147,6 +218,9 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
   void _showCompletionDialog() {
     // Track learning completion
     _trackLearningCompletion();
+    
+    // Lưu tiến độ hoàn thành để hiển thị trên HomeScreen
+    _saveCompletedProgress();
 
     showDialog(
       context: context,

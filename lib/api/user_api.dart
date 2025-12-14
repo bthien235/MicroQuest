@@ -202,9 +202,20 @@ class UserApi {
   }
 
   /// Get user stream for real-time updates
-  /// Note: Still returns Stream<DocumentSnapshot> for real-time functionality
-  Stream<DocumentSnapshot> getUserStream(String uid) {
-    return _firestore.collection('users').doc(uid).snapshots();
+  /// Returns Stream<UserDataDto> for real-time functionality
+  Stream<UserDataDto> getUserStream(String uid) {
+    return _firestore.collection('users').doc(uid).snapshots().map(
+      (doc) => UserDataDto.fromFirestore(doc),
+    );
+  }
+
+  /// Get lesson completions stream for real-time updates
+  Stream<QuerySnapshot> getLessonCompletionsStream(String uid) {
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('lessonCompletions')
+        .snapshots();
   }
 
   /// Add lesson to user's saved lessons
@@ -256,4 +267,133 @@ class UserApi {
     });
   }
 
+  // ============ Current Learning Progress ============
+
+  /// Get current learning progress
+  Future<CurrentLearningProgressDto?> getCurrentLearningProgress(String uid) async {
+    final userDoc = await _firestore.collection('users').doc(uid).get();
+    if (!userDoc.exists) return null;
+
+    final data = userDoc.data();
+    if (data == null) return null;
+
+    final progressData = data['currentLearningProgress'] as Map<String, dynamic>?;
+    if (progressData == null) return null;
+
+    return CurrentLearningProgressDto.fromMap(progressData);
+  }
+
+  /// Save current learning progress
+  Future<void> saveCurrentLearningProgress(
+    String uid,
+    CurrentLearningProgressDto progress,
+  ) async {
+    await _firestore.collection('users').doc(uid).set({
+      'currentLearningProgress': progress.toMap(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  /// Update current learning progress (chỉ cập nhật currentIndex)
+  Future<void> updateCurrentLearningProgressIndex(
+    String uid,
+    int currentIndex,
+  ) async {
+    await _firestore.collection('users').doc(uid).update({
+      'currentLearningProgress.currentIndex': currentIndex,
+      'currentLearningProgress.updatedAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Clear current learning progress (khi hoàn thành hoặc chuyển lesson khác)
+  Future<void> clearCurrentLearningProgress(String uid) async {
+    await _firestore.collection('users').doc(uid).update({
+      'currentLearningProgress': FieldValue.delete(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  // ============ Lesson Completion ============
+
+  /// Save lesson completion record
+  Future<void> saveLessonCompletion(
+    String uid,
+    String lessonId,
+    Map<String, dynamic> completionData,
+  ) async {
+    await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('lessonCompletions')
+        .doc(lessonId)
+        .set({
+          ...completionData,
+          'completedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+  }
+
+  /// Get lesson completion by lessonId
+  Future<Map<String, dynamic>?> getLessonCompletion(
+    String uid,
+    String lessonId,
+  ) async {
+    final doc = await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('lessonCompletions')
+        .doc(lessonId)
+        .get();
+    
+    if (!doc.exists) return null;
+    return doc.data();
+  }
+
+  /// Get all lesson completions for a user
+  Future<QuerySnapshot> getAllLessonCompletions(String uid) async {
+    return await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('lessonCompletions')
+        .get();
+  }
+
+  /// Get lesson completions by classId
+  Future<QuerySnapshot> getLessonCompletionsByClass(
+    String uid,
+    String classId,
+  ) async {
+    return await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('lessonCompletions')
+        .where('classId', isEqualTo: classId)
+        .get();
+  }
+
+  /// Check if lesson is completed (any mode with score >= threshold)
+  Future<bool> isLessonCompleted(String uid, String lessonId) async {
+    final doc = await _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('lessonCompletions')
+        .doc(lessonId)
+        .get();
+    
+    if (!doc.exists) return false;
+    
+    final data = doc.data();
+    if (data == null) return false;
+    
+    final score = data['score'] as int? ?? 0;
+    final mode = data['mode'] as String? ?? '';
+    
+    // Flashcard: hoàn thành = true, Quiz: score >= 100
+    if (mode == 'flashcard') {
+      return score >= 100;
+    } else if (mode == 'learn') {
+      return score >= 100;
+    }
+    return score >= 100;
+  }
 }

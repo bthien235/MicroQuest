@@ -65,8 +65,9 @@ class AppRouter {
         if (args != null && args['lesson'] is LessonModel) {
           final lesson = args['lesson'] as LessonModel;
           final fromClass = args['fromClass'] as bool? ?? false;
+          final classId = args['classId'] as String?;
           return _buildRoute(
-            LearningModesScreen(lesson: lesson, fromClass: fromClass),
+            LearningModesScreen(lesson: lesson, fromClass: fromClass, classId: classId),
           );
         }
         return _errorRoute('Invalid lesson data');
@@ -76,8 +77,9 @@ class AppRouter {
         if (RouteGuards.validateFlashcardArgs(args)) {
           final lesson = args!['lesson'] as LessonModel;
           final cards = args['cards'] as List<CardModel>;
+          final classId = args['classId'] as String?;
           return _buildRoute(
-            FlashcardLearningScreen(lesson: lesson, cards: cards),
+            FlashcardLearningScreen(lesson: lesson, cards: cards, classId: classId),
           );
         }
         return _errorRoute('Invalid flashcard learning data');
@@ -87,7 +89,8 @@ class AppRouter {
         if (RouteGuards.validateFlashcardArgs(args)) {
           final lesson = args!['lesson'] as LessonModel;
           final cards = args['cards'] as List<CardModel>;
-          return _buildRoute(QuizLearningScreen(lesson: lesson, cards: cards));
+          final classId = args['classId'] as String?;
+          return _buildRoute(QuizLearningScreen(lesson: lesson, cards: cards, classId: classId));
         }
         return _errorRoute('Invalid quiz learning data');
 

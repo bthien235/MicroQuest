@@ -358,7 +358,7 @@ class LessonProvider extends BaseProvider {
     );
   }
 
-  /// Fetch lessons by IDs
+  /// Fetch lessons by IDs (updates classLessons state)
   Future<void> fetchLessonsByIds(List<String> lessonIds) async {
     await executeWithLoadingState(
       () => _lessonRepository.getLessonsByIds(lessonIds),
@@ -370,6 +370,18 @@ class LessonProvider extends BaseProvider {
       },
       onError: (error) => _errorMessage = error,
     );
+  }
+
+  /// Get lessons by IDs (returns list directly)
+  Future<List<LessonModel>> getLessonsByIds(List<String> lessonIds) async {
+    if (lessonIds.isEmpty) return [];
+    
+    final result = await executeWithLoading(
+      () => _lessonRepository.getLessonsByIds(lessonIds),
+      onError: (error) => _errorMessage = error,
+    );
+    
+    return result ?? [];
   }
 
   /// Share lesson - generates a share code

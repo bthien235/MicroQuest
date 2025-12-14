@@ -1,5 +1,68 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+/// Data Transfer Object for current learning progress
+/// Lưu tiến độ học tập hiện tại để hiển thị trên HomeScreen
+class CurrentLearningProgressDto {
+  final String lessonId;
+  final String lessonTitle;
+  final String mode;
+  final int currentIndex;
+  final int totalCards;
+  final String? classId; // ID của lớp học chứa lesson
+  final DateTime startedAt;
+  final DateTime updatedAt;
+
+  CurrentLearningProgressDto({
+    required this.lessonId,
+    required this.lessonTitle,
+    required this.mode,
+    required this.currentIndex,
+    required this.totalCards,
+    this.classId,
+    required this.startedAt,
+    required this.updatedAt,
+  });
+
+  /// Create DTO from Firestore map data
+  factory CurrentLearningProgressDto.fromMap(Map<String, dynamic> data) {
+    return CurrentLearningProgressDto(
+      lessonId: data['lessonId'] as String? ?? '',
+      lessonTitle: data['lessonTitle'] as String? ?? '',
+      mode: data['mode'] as String? ?? 'flashcard',
+      currentIndex: data['currentIndex'] as int? ?? 0,
+      totalCards: data['totalCards'] as int? ?? 0,
+      classId: data['classId'] as String?,
+      startedAt: (data['startedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    );
+  }
+
+  /// Convert to map for Firestore
+  Map<String, dynamic> toMap() {
+    final map = <String, dynamic>{
+      'lessonId': lessonId,
+      'lessonTitle': lessonTitle,
+      'mode': mode,
+      'currentIndex': currentIndex,
+      'totalCards': totalCards,
+      'startedAt': Timestamp.fromDate(startedAt),
+      'updatedAt': Timestamp.fromDate(updatedAt),
+    };
+    if (classId != null) {
+      map['classId'] = classId;
+    }
+    return map;
+  }
+
+  /// Check if DTO is valid (has required data)
+  bool get isValid => lessonId.isNotEmpty && totalCards > 0;
+
+  @override
+  String toString() {
+    return 'CurrentLearningProgressDto(lessonId: $lessonId, classId: $classId, mode: $mode, progress: $currentIndex/$totalCards)';
+  }
+}
+
 /// Data Transfer Object for user progress data from Firestore
 /// Isolates Firebase types from business logic
 class UserProgressDto {

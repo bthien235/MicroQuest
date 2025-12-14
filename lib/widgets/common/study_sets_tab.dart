@@ -105,7 +105,11 @@ class StudySetsTab extends StatelessWidget {
                     final result = await Navigator.pushNamed(
                       context,
                       RouteNames.learningModes,
-                      arguments: {'lesson': lesson, 'fromClass': true},
+                      arguments: {
+                        'lesson': lesson,
+                        'fromClass': true,
+                        'classId': classModel.id,
+                      },
                     );
                     // Refresh if lesson was deleted
                     if (result == true && context.mounted) {

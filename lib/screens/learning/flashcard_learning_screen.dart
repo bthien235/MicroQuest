@@ -10,6 +10,7 @@ import 'package:microquest/core/constants/app_text_styles.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/providers/class_provider.dart';
 import 'package:microquest/providers/mission_provider.dart';
+import 'package:microquest/providers/user_provider.dart';
 import 'package:microquest/widgets/common/app_scaffold.dart';
 import 'package:microquest/widgets/common/empty_state_view.dart';
 import 'package:microquest/widgets/learning/flashcard_progress_bar.dart';
@@ -29,11 +30,13 @@ import 'package:url_launcher/url_launcher.dart';
 class FlashcardLearningScreen extends StatefulWidget {
   final LessonModel lesson;
   final List<CardModel> cards;
+  final String? classId;
 
   const FlashcardLearningScreen({
     super.key,
     required this.lesson,
     required this.cards,
+    this.classId,
   });
 
   @override
@@ -94,6 +97,74 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
     ) {
       // TTS availability is handled via exception when speaking
     });
+
+    // Lưu tiến độ học tập hiện tại sau khi build xong
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _saveCurrentLearningProgress();
+    });
+  }
+
+  /// Lưu tiến độ học tập hiện tại vào Firestore
+  Future<void> _saveCurrentLearningProgress() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final uid = authProvider.user?.uid;
+    
+    if (uid == null || uid.isEmpty) return;
+
+    await userProvider.saveCurrentLearningProgress(
+      uid: uid,
+      lessonId: widget.lesson.id,
+      lessonTitle: widget.lesson.title,
+      mode: LearningMode.flashcard,
+      currentIndex: _queueService.masteredCount,
+      totalCards: _queueService.totalUniqueCards,
+      classId: widget.classId,
+    );
+  }
+
+  /// Cập nhật tiến độ học tập
+  Future<void> _updateLearningProgress() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final uid = authProvider.user?.uid;
+    
+    if (uid == null || uid.isEmpty) return;
+
+    await userProvider.updateCurrentLearningProgressIndex(
+      uid,
+      _queueService.masteredCount,
+    );
+  }
+
+  /// Lưu tiến độ hoàn thành (giữ lại để hiển thị trên HomeScreen)
+  Future<void> _saveCompletedProgress() async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    final uid = authProvider.user?.uid;
+    
+    if (uid == null || uid.isEmpty) return;
+
+    // Lưu với currentIndex = totalCards để đánh dấu hoàn thành
+    await userProvider.saveCurrentLearningProgress(
+      uid: uid,
+      lessonId: widget.lesson.id,
+      lessonTitle: widget.lesson.title,
+      mode: LearningMode.flashcard,
+      currentIndex: _queueService.totalUniqueCards,
+      totalCards: _queueService.totalUniqueCards,
+      classId: widget.classId,
+    );
+
+    // Lưu lesson completion với score = 100 (flashcard hoàn thành = 100%)
+    await userProvider.saveLessonCompletion(
+      uid: uid,
+      lessonId: widget.lesson.id,
+      lessonTitle: widget.lesson.title,
+      mode: LearningMode.flashcard,
+      score: 100,
+      classId: widget.classId,
+    );
   }
 
   void _initializeAnimations() {
@@ -146,6 +217,7 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
     _ttsService.stop();
     _queueService.markAsRemembered();
     _resetCardState();
+    _updateLearningProgress(); // Cập nhật tiến độ
     _checkCompletion();
   }
 
@@ -181,6 +253,9 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
   void _showCompletionDialog() {
     // Track learning completion
     _trackLearningCompletion();
+    
+    // Lưu tiến độ hoàn thành để hiển thị trên HomeScreen
+    _saveCompletedProgress();
 
     showDialog(
       context: context,

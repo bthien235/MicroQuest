@@ -1,8 +1,12 @@
+import 'dart:async';
 import '../repositories/user_repository.dart';
 import '../api/learning_activity_api.dart';
 import '../models/user_model.dart';
 import '../models/user_progress_model.dart';
+import '../models/current_learning_progress_model.dart';
+import '../models/lesson_completion_model.dart';
 import '../models/enums/user_role.dart';
+import '../models/enums/learning_mode.dart';
 import 'base/base_provider.dart';
 
 /// Provider for user state management
@@ -17,9 +21,17 @@ class UserProvider extends BaseProvider {
   List<UserModel> _allUsers = []; // Danh sách tất cả users (cho admin)
   List<bool> _weeklyStreakData = List.filled(7, false); // Streak data cho tuần hiện tại
   List<DateTime> _streakDates = []; // Các ngày có streak trong tháng
+  CurrentLearningProgressModel? _currentLearningProgress; // Tiến độ học tập hiện tại
+  List<LessonCompletionModel> _lessonCompletions = []; // Danh sách lesson đã hoàn thành
+  Map<String, bool> _lessonCompletionStatus = {}; // Cache trạng thái hoàn thành
 
   bool _isLoading = false;
   String? _errorMessage;
+
+  // Realtime stream subscriptions
+  StreamSubscription<Map<String, dynamic>>? _userStreamSubscription;
+  StreamSubscription<List<LessonCompletionModel>>? _lessonCompletionsStreamSubscription;
+  String? _currentListeningUid; // Track uid đang listen để tránh duplicate
 
   // Getters
   UserModel? get user => _user;
@@ -28,12 +40,90 @@ class UserProvider extends BaseProvider {
   List<UserModel> get allUsers => _allUsers;
   List<bool> get weeklyStreakData => _weeklyStreakData;
   List<DateTime> get streakDates => _streakDates;
+  CurrentLearningProgressModel? get currentLearningProgress => _currentLearningProgress;
+  bool get hasCurrentLearning => _currentLearningProgress != null;
+  List<LessonCompletionModel> get lessonCompletions => _lessonCompletions;
+  Map<String, bool> get lessonCompletionStatus => _lessonCompletionStatus;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
   // Constructor
   UserProvider(this._userRepository, {LearningActivityApi? learningActivityApi})
       : _learningActivityApi = learningActivityApi ?? LearningActivityApi();
+
+  // ============ Realtime Listeners ============
+
+  /// Start listening to user data changes (streak, xp, level, currentLearningProgress)
+  /// Call this once after login with user's uid
+  void startListeningToUserChanges(String uid) {
+    if (uid.isEmpty) return;
+    
+    // Nếu đã đang listen uid này rồi thì không cần listen lại
+    if (_currentListeningUid == uid) return;
+    
+    // Cancel subscriptions cũ nếu có
+    stopListening();
+    
+    _currentListeningUid = uid;
+
+    // Listen to user document changes (streak, xp, level, currentLearningProgress)
+    _userStreamSubscription = _userRepository.getUserStreamWithProgress(uid).listen(
+      (result) {
+        final userModel = result['user'] as UserModel?;
+        final progress = result['currentLearningProgress'] as CurrentLearningProgressModel?;
+        
+        if (userModel != null) {
+          // Kiểm tra streak có thay đổi không để refresh weekly data
+          final streakChanged = _user != null && _user!.streak != userModel.streak;
+          
+          _user = userModel;
+          _currentLearningProgress = progress;
+          notifyListeners();
+          
+          // Nếu streak thay đổi, refresh weekly streak data
+          if (streakChanged) {
+            fetchWeeklyStreakData(uid);
+          }
+        }
+      },
+      onError: (error) {
+        _errorMessage = error.toString();
+        notifyListeners();
+      },
+    );
+
+    // Listen to lesson completions changes
+    _lessonCompletionsStreamSubscription = _userRepository.getLessonCompletionsStream(uid).listen(
+      (completions) {
+        _lessonCompletions = completions;
+        // Cập nhật cache
+        _lessonCompletionStatus.clear();
+        for (final completion in completions) {
+          _lessonCompletionStatus[completion.lessonId] = completion.isCompleted;
+        }
+        notifyListeners();
+      },
+      onError: (error) {
+        _errorMessage = error.toString();
+        notifyListeners();
+      },
+    );
+  }
+
+  /// Stop listening to realtime changes
+  void stopListening() {
+    _userStreamSubscription?.cancel();
+    _userStreamSubscription = null;
+    _lessonCompletionsStreamSubscription?.cancel();
+    _lessonCompletionsStreamSubscription = null;
+    _currentListeningUid = null;
+  }
+
+  @override
+  void dispose() {
+    stopListening();
+    super.dispose();
+  }
 
   /// Fetch current user
   Future<void> fetchCurrentUser() async {
@@ -310,14 +400,227 @@ class UserProvider extends BaseProvider {
     }
   }
 
+  // ============ Current Learning Progress ============
+
+  /// Fetch current learning progress
+  Future<void> fetchCurrentLearningProgress(String uid) async {
+    if (uid.isEmpty) return;
+
+    try {
+      _currentLearningProgress = await _userRepository.getCurrentLearningProgress(uid);
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+    }
+  }
+
+  /// Save current learning progress (khi bắt đầu học)
+  Future<bool> saveCurrentLearningProgress({
+    required String uid,
+    required String lessonId,
+    required String lessonTitle,
+    required LearningMode mode,
+    required int currentIndex,
+    required int totalCards,
+    String? classId,
+  }) async {
+    if (uid.isEmpty) return false;
+
+    bool success = false;
+    await executeWithLoadingState<void>(
+      () => _userRepository.saveCurrentLearningProgress(
+        uid: uid,
+        lessonId: lessonId,
+        lessonTitle: lessonTitle,
+        mode: mode,
+        currentIndex: currentIndex,
+        totalCards: totalCards,
+        classId: classId,
+      ),
+      onStart: () {},
+      onComplete: () {},
+      onSuccess: (_) {
+        _currentLearningProgress = CurrentLearningProgressModel(
+          lessonId: lessonId,
+          lessonTitle: lessonTitle,
+          mode: mode,
+          currentIndex: currentIndex,
+          totalCards: totalCards,
+          classId: classId,
+          startedAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+        _errorMessage = null;
+        success = true;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+
+    return success;
+  }
+
+  /// Update current learning progress index (khi đang học)
+  Future<bool> updateCurrentLearningProgressIndex(
+    String uid,
+    int currentIndex,
+  ) async {
+    if (uid.isEmpty || _currentLearningProgress == null) return false;
+
+    try {
+      await _userRepository.updateCurrentLearningProgressIndex(uid, currentIndex);
+      _currentLearningProgress = _currentLearningProgress!.copyWith(
+        currentIndex: currentIndex,
+        updatedAt: DateTime.now(),
+      );
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Clear current learning progress (khi hoàn thành)
+  Future<bool> clearCurrentLearningProgress(String uid) async {
+    if (uid.isEmpty) return false;
+
+    try {
+      await _userRepository.clearCurrentLearningProgress(uid);
+      _currentLearningProgress = null;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
+  // ============ Lesson Completion ============
+
+  /// Save lesson completion (khi hoàn thành một mode học)
+  Future<bool> saveLessonCompletion({
+    required String uid,
+    required String lessonId,
+    required String lessonTitle,
+    required LearningMode mode,
+    required int score,
+    String? classId,
+  }) async {
+    if (uid.isEmpty) return false;
+
+    bool success = false;
+    await executeWithLoadingState<void>(
+      () => _userRepository.saveLessonCompletion(
+        uid: uid,
+        lessonId: lessonId,
+        lessonTitle: lessonTitle,
+        mode: mode,
+        score: score,
+        classId: classId,
+      ),
+      onStart: () {},
+      onComplete: () {},
+      onSuccess: (_) {
+        // Cập nhật cache
+        _lessonCompletionStatus[lessonId] = _isCompletionValid(mode, score);
+        _errorMessage = null;
+        success = true;
+      },
+      onError: (error) => _errorMessage = error,
+    );
+
+    return success;
+  }
+
+  /// Kiểm tra completion có hợp lệ không
+  bool _isCompletionValid(LearningMode mode, int score) {
+    switch (mode) {
+      case LearningMode.flashcard:
+        return score >= 100;
+      case LearningMode.learn:
+        return score >= 100; // Quiz phải 100%
+      default:
+        return score >= 100;
+    }
+  }
+
+  /// Fetch all lesson completions
+  Future<void> fetchAllLessonCompletions(String uid) async {
+    if (uid.isEmpty) return;
+
+    try {
+      _lessonCompletions = await _userRepository.getAllLessonCompletions(uid);
+      // Cập nhật cache
+      _lessonCompletionStatus.clear();
+      for (final completion in _lessonCompletions) {
+        _lessonCompletionStatus[completion.lessonId] = completion.isCompleted;
+      }
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+    }
+  }
+
+  /// Fetch lesson completions by classId
+  Future<List<LessonCompletionModel>> fetchLessonCompletionsByClass(
+    String uid,
+    String classId,
+  ) async {
+    if (uid.isEmpty) return [];
+
+    try {
+      final completions = await _userRepository.getLessonCompletionsByClass(uid, classId);
+      // Cập nhật cache
+      for (final completion in completions) {
+        _lessonCompletionStatus[completion.lessonId] = completion.isCompleted;
+      }
+      notifyListeners();
+      return completions;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return [];
+    }
+  }
+
+  /// Check if lesson is completed (from cache or fetch)
+  Future<bool> isLessonCompleted(String uid, String lessonId) async {
+    // Check cache first
+    if (_lessonCompletionStatus.containsKey(lessonId)) {
+      return _lessonCompletionStatus[lessonId]!;
+    }
+
+    // Fetch from repository
+    try {
+      final isCompleted = await _userRepository.isLessonCompleted(uid, lessonId);
+      _lessonCompletionStatus[lessonId] = isCompleted;
+      return isCompleted;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  /// Get completion status for a lesson (sync, from cache only)
+  bool? getLessonCompletionStatus(String lessonId) {
+    return _lessonCompletionStatus[lessonId];
+  }
+
   @override
   void clearState() {
+    stopListening(); // Stop realtime listeners
     _user = null;
     _userProgress = {};
     _achievements = {};
     _allUsers = [];
     _weeklyStreakData = List.filled(7, false);
     _streakDates = [];
+    _currentLearningProgress = null;
+    _lessonCompletions = [];
+    _lessonCompletionStatus = {};
     _isLoading = false;
     _errorMessage = null;
     notifyListeners();

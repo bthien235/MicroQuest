@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:microquest/screens/home/home_screen.dart';
 import 'package:microquest/screens/leaderboard/leaderboard_screen.dart';
 import 'package:microquest/screens/library/library_screen.dart';
 import 'package:microquest/screens/profile/profile_screen.dart';
 import 'package:microquest/widgets/custom_bottom_nav.dart';
+import 'package:microquest/providers/auth_provider.dart';
+import 'package:microquest/providers/user_provider.dart';
 
 class MainScreen extends StatefulWidget {
   final int initialTabIndex;
@@ -21,6 +24,35 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     _selectedIndex = widget.initialTabIndex;
+    _startRealtimeListeners();
+  }
+
+  /// Bắt đầu lắng nghe realtime changes cho user data (streak, xp, lessonCompletions)
+  void _startRealtimeListeners() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tryStartListening();
+    });
+  }
+
+  /// Thử bắt đầu listening, retry nếu user chưa có
+  void _tryStartListening() {
+    final authProvider = context.read<AuthProvider>();
+    final userProvider = context.read<UserProvider>();
+    final uid = authProvider.user?.uid;
+    
+    if (uid != null && uid.isNotEmpty) {
+      userProvider.startListeningToUserChanges(uid);
+    } else {
+      // Retry sau 500ms nếu user chưa load xong
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) {
+          final retryUid = context.read<AuthProvider>().user?.uid;
+          if (retryUid != null && retryUid.isNotEmpty) {
+            context.read<UserProvider>().startListeningToUserChanges(retryUid);
+          }
+        }
+      });
+    }
   }
 
   static const List<Widget> _widgetOptions = <Widget>[
