@@ -3,6 +3,7 @@ import 'package:microquest/api/level_api.dart';
 import 'package:microquest/api/mission_api.dart';
 import 'package:microquest/api/mission_progress_api.dart';
 import 'package:microquest/api/user_api.dart';
+import 'package:microquest/api/learning_activity_api.dart';
 import 'package:microquest/core/helpers/level_calculator.dart';
 import 'package:microquest/core/helpers/streak_calculator.dart';
 import 'package:microquest/models/level_config_model.dart';
@@ -16,16 +17,18 @@ class MissionService {
   final MissionProgressApi missionProgressApi;
   final UserApi userApi;
   final LevelApi levelApi;
+  final LearningActivityApi learningActivityApi;
 
   MissionService({
     required this.missionApi,
     required this.missionProgressApi,
     required this.userApi,
     required this.levelApi,
-  });
+    LearningActivityApi? learningActivityApi,
+  }) : learningActivityApi = learningActivityApi ?? LearningActivityApi();
 
   /// Load danh sách missions cho user (kèm progress)
-  /// 
+  ///
   /// Logic:
   /// 1. Lấy global missions (scope=global, isActive=true)
   /// 2. Lấy class missions (scope=class, classIds arrayContainsAny userClassIds, isActive=true)
@@ -45,7 +48,8 @@ class MissionService {
       final classMissionDtos = await missionApi.getClassMissions(userClassIds);
 
       // 3. (Optional) Lấy lesson missions
-      final lessonMissionDtos = userLessonIds != null && userLessonIds.isNotEmpty
+      final lessonMissionDtos =
+          userLessonIds != null && userLessonIds.isNotEmpty
           ? await missionApi.getLessonMissions(userLessonIds)
           : <dynamic>[];
 
@@ -69,10 +73,9 @@ class MissionService {
         final mission = MissionMapper.toModel(dto);
         final progress = await missionProgressApi.getProgress(uid, mission.id);
 
-        result.add(MissionWithProgressModel(
-          mission: mission,
-          progress: progress,
-        ));
+        result.add(
+          MissionWithProgressModel(mission: mission, progress: progress),
+        );
       }
 
       return result;
@@ -82,7 +85,7 @@ class MissionService {
   }
 
   /// Hoàn thành mission
-  /// 
+  ///
   /// Logic:
   /// 1. Lấy progress → kiểm tra one_time đã hoàn thành chưa
   /// 2. Lấy user
@@ -100,7 +103,8 @@ class MissionService {
       final progress = await missionProgressApi.getProgress(uid, mission.id);
 
       // Kiểm tra one_time đã hoàn thành
-      if (mission.type == MissionType.oneTime && progress?.status == 'completed') {
+      if (mission.type == MissionType.oneTime &&
+          progress?.status == 'completed') {
         // Không cộng XP nữa
         return;
       }
@@ -108,7 +112,7 @@ class MissionService {
       // 2. Lấy user
       final userDto = await userApi.getUserById(uid);
       final userData = userDto.rawData;
-      
+
       final currentXp = userData['xp'] as int? ?? 0;
       final currentStreak = userData['streak'] as int? ?? 0;
       final longestStreak = userData['longestStreak'] as int? ?? 0;
@@ -122,30 +126,44 @@ class MissionService {
       // 4. Lấy levels và tính newLevel
       final levelDtos = await levelApi.getAllLevelConfigs();
       final levels = levelDtos
-          .map((dto) => LevelConfigModel(
-                id: '', // ID không cần thiết cho việc tính toán
-                level: dto.level,
-                xpRequired: dto.xpRequired,
-              ))
+          .map(
+            (dto) => LevelConfigModel(
+              id: '', // ID không cần thiết cho việc tính toán
+              level: dto.level,
+              xpRequired: dto.xpRequired,
+            ),
+          )
           .toList();
 
       final newLevel = LevelCalculator.calculateLevelFromXp(newXp, levels);
 
-      // 5. Cập nhật streak (nếu mission cho phép)
+      // 5. Cập nhật streak (nếu mission cho phép và chưa tăng hôm nay)
       int newStreak = currentStreak;
       int newLongest = longestStreak;
       DateTime? newLastActive = lastActiveDate;
+      bool shouldUpdateStreak = false;
 
       if (mission.streakEligible) {
-        final streakResult = StreakCalculator.updateStreak(
-          lastActiveDate: lastActiveDate,
-          currentStreak: currentStreak,
-          longestStreak: longestStreak,
+        // Kiểm tra đã tăng streak hôm nay chưa
+        final hasUpdatedToday = await learningActivityApi.hasUpdatedStreakToday(
+          uid,
         );
 
-        newStreak = streakResult.newStreak;
-        newLongest = streakResult.newLongest;
-        newLastActive = streakResult.newLastActive;
+        if (!hasUpdatedToday) {
+          final streakResult = StreakCalculator.updateStreak(
+            lastActiveDate: lastActiveDate,
+            currentStreak: currentStreak,
+            longestStreak: longestStreak,
+          );
+
+          newStreak = streakResult.newStreak;
+          newLongest = streakResult.newLongest;
+          newLastActive = streakResult.newLastActive;
+          shouldUpdateStreak = true;
+
+          // Đánh dấu đã tăng streak hôm nay
+          await learningActivityApi.markStreakUpdatedToday(uid);
+        }
       }
 
       // 6. Update user
@@ -155,7 +173,7 @@ class MissionService {
         'updatedAt': FieldValue.serverTimestamp(),
       };
 
-      if (mission.streakEligible && newLastActive != null) {
+      if (shouldUpdateStreak && newLastActive != null) {
         updateData['streak'] = newStreak;
         updateData['longestStreak'] = newLongest;
         updateData['lastActiveDate'] = Timestamp.fromDate(newLastActive);

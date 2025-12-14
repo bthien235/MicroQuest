@@ -4,17 +4,21 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../models/test_room_model.dart';
+import '../../models/enums/learning_mode.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/class_provider.dart';
+import '../../providers/mission_provider.dart';
 import '../../providers/test_room_provider.dart';
 import '../../widgets/common/app_scaffold.dart';
 import '../../routes/navigation_service.dart';
 
 /// Màn hình kết quả kiểm tra
-class TestResultScreen extends StatelessWidget {
+class TestResultScreen extends StatefulWidget {
   final int correctCount;
   final int totalCount;
   final int score;
   final bool isMultiplayer;
+  final String? lessonId;
 
   const TestResultScreen({
     super.key,
@@ -22,11 +26,66 @@ class TestResultScreen extends StatelessWidget {
     required this.totalCount,
     required this.score,
     this.isMultiplayer = false,
+    this.lessonId,
   });
 
   @override
+  State<TestResultScreen> createState() => _TestResultScreenState();
+}
+
+class _TestResultScreenState extends State<TestResultScreen> {
+  bool _hasTracked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _trackLearningCompletion();
+    });
+  }
+
+  Future<void> _trackLearningCompletion() async {
+    if (_hasTracked) return;
+    _hasTracked = true;
+
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final classProvider = Provider.of<ClassProvider>(context, listen: false);
+      final missionProvider = Provider.of<MissionProvider>(
+        context,
+        listen: false,
+      );
+
+      final uid = authProvider.user?.uid;
+      if (uid == null) return;
+
+      final userClassIds = classProvider.classes.map((c) => c.id).toList();
+
+      final result = await missionProvider.recordLearningCompletion(
+        uid: uid,
+        mode: LearningMode.test,
+        userClassIds: userClassIds,
+        lessonId: widget.lessonId,
+      );
+
+      if (result != null && result.hasCompletedMissions && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Hoàn thành ${result.completedMissions.length} nhiệm vụ! +${result.totalXpEarned} XP',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      // Ignore tracking errors
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final percentage = (correctCount / totalCount * 100).round();
+    final percentage = (widget.correctCount / widget.totalCount * 100).round();
     final isPassed = percentage >= 60;
 
     return AppScaffold(
@@ -48,7 +107,7 @@ class TestResultScreen extends StatelessWidget {
               _buildScoreCard(percentage),
               const SizedBox(height: AppDimensions.spaceLarge),
               _buildStatsRow(),
-              if (isMultiplayer) ...[
+              if (widget.isMultiplayer) ...[
                 const SizedBox(height: AppDimensions.spaceLarge),
                 _buildLeaderboard(context),
               ],
@@ -68,8 +127,9 @@ class TestResultScreen extends StatelessWidget {
       height: 120,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: (isPassed ? AppColors.success : AppColors.warning)
-            .withValues(alpha: 0.2),
+        color: (isPassed ? AppColors.success : AppColors.warning).withValues(
+          alpha: 0.2,
+        ),
       ),
       child: Icon(
         isPassed ? Icons.emoji_events : Icons.sentiment_neutral,
@@ -97,7 +157,7 @@ class TestResultScreen extends StatelessWidget {
           ),
           const SizedBox(height: AppDimensions.spaceSmall),
           Text(
-            'Điểm số: $score',
+            'Điểm số: ${widget.score}',
             style: AppTextStyles.heading3.copyWith(color: AppColors.primary),
           ),
         ],
@@ -111,19 +171,19 @@ class TestResultScreen extends StatelessWidget {
       children: [
         _buildStatItem(
           icon: Icons.check_circle,
-          value: '$correctCount',
+          value: '${widget.correctCount}',
           label: 'Đúng',
           color: AppColors.success,
         ),
         _buildStatItem(
           icon: Icons.cancel,
-          value: '${totalCount - correctCount}',
+          value: '${widget.totalCount - widget.correctCount}',
           label: 'Sai',
           color: AppColors.error,
         ),
         _buildStatItem(
           icon: Icons.quiz,
-          value: '$totalCount',
+          value: '${widget.totalCount}',
           label: 'Tổng',
           color: AppColors.primary,
         ),
@@ -262,7 +322,7 @@ class TestResultScreen extends StatelessWidget {
           width: double.infinity,
           child: ElevatedButton(
             onPressed: () {
-              if (isMultiplayer) {
+              if (widget.isMultiplayer) {
                 context.read<TestRoomProvider>().clearState();
               }
               NavigationService.pop();

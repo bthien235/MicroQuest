@@ -46,7 +46,9 @@ class AppRouter {
 
       // ============ Main ============
       case RouteNames.home:
-        return _buildRoute(const MainScreen());
+        final args = settings.arguments as Map<String, dynamic>?;
+        final initialTabIndex = args?['initialTabIndex'] as int? ?? 0;
+        return _buildRoute(MainScreen(initialTabIndex: initialTabIndex));
 
       // ============ Mission ============
       case RouteNames.mission:
@@ -63,7 +65,9 @@ class AppRouter {
         if (args != null && args['lesson'] is LessonModel) {
           final lesson = args['lesson'] as LessonModel;
           final fromClass = args['fromClass'] as bool? ?? false;
-          return _buildRoute(LearningModesScreen(lesson: lesson, fromClass: fromClass));
+          return _buildRoute(
+            LearningModesScreen(lesson: lesson, fromClass: fromClass),
+          );
         }
         return _errorRoute('Invalid lesson data');
 
@@ -83,9 +87,7 @@ class AppRouter {
         if (RouteGuards.validateFlashcardArgs(args)) {
           final lesson = args!['lesson'] as LessonModel;
           final cards = args['cards'] as List<CardModel>;
-          return _buildRoute(
-            QuizLearningScreen(lesson: lesson, cards: cards),
-          );
+          return _buildRoute(QuizLearningScreen(lesson: lesson, cards: cards));
         }
         return _errorRoute('Invalid quiz learning data');
 

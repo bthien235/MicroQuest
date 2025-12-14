@@ -1,10 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:microquest/models/lesson_model.dart';
 import 'package:microquest/models/card_model.dart';
+import 'package:microquest/models/enums/learning_mode.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
+import 'package:microquest/providers/auth_provider.dart';
+import 'package:microquest/providers/class_provider.dart';
+import 'package:microquest/providers/mission_provider.dart';
 import 'package:microquest/widgets/common/app_scaffold.dart';
 import 'package:microquest/widgets/common/empty_state_view.dart';
 import 'package:microquest/widgets/learning/flashcard_progress_bar.dart';
@@ -74,7 +79,9 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
     _ttsService.initialize();
 
     // Listen to TTS state changes
-    _ttsSpeakingSubscription = _ttsService.isSpeakingStream.listen((isSpeaking) {
+    _ttsSpeakingSubscription = _ttsService.isSpeakingStream.listen((
+      isSpeaking,
+    ) {
       if (mounted) {
         setState(() {
           _isSpeaking = isSpeaking;
@@ -82,7 +89,9 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
       }
     });
 
-    _ttsAvailableSubscription = _ttsService.isAvailableStream.listen((isAvailable) {
+    _ttsAvailableSubscription = _ttsService.isAvailableStream.listen((
+      isAvailable,
+    ) {
       // TTS availability is handled via exception when speaking
     });
   }
@@ -105,10 +114,7 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
     _swipeAnimation = Tween<Offset>(
       begin: Offset.zero,
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _swipeController,
-      curve: Curves.easeOut,
-    ));
+    ).animate(CurvedAnimation(parent: _swipeController, curve: Curves.easeOut));
   }
 
   @override
@@ -173,6 +179,9 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
 
   /// Hiển thị dialog hoàn thành
   void _showCompletionDialog() {
+    // Track learning completion
+    _trackLearningCompletion();
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -198,22 +207,60 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
               Navigator.of(context).pop();
               _restartLearning();
             },
-            child:
-                const Text('Học lại', style: TextStyle(color: AppColors.primary)),
+            child: const Text(
+              'Học lại',
+              style: TextStyle(color: AppColors.primary),
+            ),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
               NavigationService.pop();
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.success,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.success),
             child: const Text('Hoàn tất'),
           ),
         ],
       ),
     );
+  }
+
+  /// Track learning completion cho missions
+  Future<void> _trackLearningCompletion() async {
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final classProvider = Provider.of<ClassProvider>(context, listen: false);
+      final missionProvider = Provider.of<MissionProvider>(
+        context,
+        listen: false,
+      );
+
+      final uid = authProvider.user?.uid;
+      if (uid == null) return;
+
+      final userClassIds = classProvider.classes.map((c) => c.id).toList();
+
+      final result = await missionProvider.recordLearningCompletion(
+        uid: uid,
+        mode: LearningMode.flashcard,
+        userClassIds: userClassIds,
+        lessonId: widget.lesson.id,
+      );
+
+      // Hiển thị thông báo nếu có mission được hoàn thành
+      if (result != null && result.hasCompletedMissions && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Hoàn thành ${result.completedMissions.length} nhiệm vụ! +${result.totalXpEarned} XP',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      // Ignore tracking errors
+    }
   }
 
   /// Học lại từ đầu
@@ -274,10 +321,7 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
     _swipeAnimation = Tween<Offset>(
       begin: Offset(_dragOffset, 0),
       end: endOffset,
-    ).animate(CurvedAnimation(
-      parent: _swipeController,
-      curve: Curves.easeOut,
-    ));
+    ).animate(CurvedAnimation(parent: _swipeController, curve: Curves.easeOut));
 
     _swipeController.forward().then((_) {
       if (isRight) {
@@ -294,10 +338,7 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
     _swipeAnimation = Tween<Offset>(
       begin: Offset(_dragOffset, 0),
       end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _swipeController,
-      curve: Curves.easeOut,
-    ));
+    ).animate(CurvedAnimation(parent: _swipeController, curve: Curves.easeOut));
 
     _swipeController.forward().then((_) {
       setState(() {
@@ -366,9 +407,7 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
             Icon(Icons.volume_off, color: Colors.white),
             SizedBox(width: 8),
             Expanded(
-              child: Text(
-                'TTS chưa khả dụng. Vui lòng cài Google TTS.',
-              ),
+              child: Text('TTS chưa khả dụng. Vui lòng cài Google TTS.'),
             ),
           ],
         ),
@@ -389,10 +428,7 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
       return const AppScaffold(
         title: 'Thẻ ghi nhớ',
         showBackButton: true,
-        body: EmptyStateView(
-          icon: Icons.style,
-          message: 'Không có thẻ nào',
-        ),
+        body: EmptyStateView(icon: Icons.style, message: 'Không có thẻ nào'),
       );
     }
 
@@ -459,8 +495,9 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
 
     return Expanded(
       child: Padding(
-        padding:
-            const EdgeInsets.symmetric(horizontal: AppDimensions.spaceLarge),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.spaceLarge,
+        ),
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -473,8 +510,7 @@ class _FlashcardLearningScreenState extends State<FlashcardLearningScreen>
               onHorizontalDragUpdate: _onDragUpdate,
               onHorizontalDragEnd: _onDragEnd,
               child: AnimatedBuilder(
-                animation:
-                    Listenable.merge([_swipeController, _flipAnimation]),
+                animation: Listenable.merge([_swipeController, _flipAnimation]),
                 builder: (context, child) {
                   // Tính toán offset
                   final offset = _swipeController.isAnimating

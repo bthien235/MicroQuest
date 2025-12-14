@@ -1,10 +1,15 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:microquest/models/lesson_model.dart';
 import 'package:microquest/models/card_model.dart';
+import 'package:microquest/models/enums/learning_mode.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
+import 'package:microquest/providers/auth_provider.dart';
+import 'package:microquest/providers/class_provider.dart';
+import 'package:microquest/providers/mission_provider.dart';
 import 'package:microquest/widgets/common/app_scaffold.dart';
 import 'package:microquest/widgets/common/empty_state_view.dart';
 import 'package:microquest/widgets/learning/quiz_question_widget.dart';
@@ -30,12 +35,12 @@ class QuizLearningScreen extends StatefulWidget {
 
 class _QuizLearningScreenState extends State<QuizLearningScreen> {
   final Random _random = Random();
-  
+
   late List<CardModel> _shuffledCards;
   late List<String> _currentAnswers;
   late String _correctAnswer;
   late bool _showFrontAsQuestion;
-  
+
   int _currentIndex = 0;
   int _correctCount = 0;
   int? _selectedAnswerIndex;
@@ -63,27 +68,28 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
     if (_currentIndex >= _shuffledCards.length) return;
 
     final currentCard = _shuffledCards[_currentIndex];
-    
+
     // Random hướng câu hỏi (front→back hoặc back→front)
     _showFrontAsQuestion = _random.nextBool();
-    
+
     // Đáp án đúng
-    _correctAnswer = _showFrontAsQuestion ? currentCard.back : currentCard.front;
-    
+    _correctAnswer = _showFrontAsQuestion
+        ? currentCard.back
+        : currentCard.front;
+
     // Tạo danh sách đáp án (1 đúng + 3 sai)
     final wrongAnswers = _generateWrongAnswers(currentCard);
     _currentAnswers = [_correctAnswer, ...wrongAnswers]..shuffle(_random);
-    
+
     _selectedAnswerIndex = null;
     _showResult = false;
   }
 
   /// Tạo 3 đáp án sai từ các card khác
   List<String> _generateWrongAnswers(CardModel currentCard) {
-    final otherCards = widget.cards
-        .where((card) => card.id != currentCard.id)
-        .toList()
-      ..shuffle(_random);
+    final otherCards =
+        widget.cards.where((card) => card.id != currentCard.id).toList()
+          ..shuffle(_random);
 
     final wrongAnswers = <String>[];
     for (final card in otherCards) {
@@ -110,7 +116,7 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
       _selectedAnswerIndex = index;
       _isCorrect = _currentAnswers[index] == _correctAnswer;
       _showResult = true;
-      
+
       if (_isCorrect) {
         _correctCount++;
       }
@@ -139,6 +145,9 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
 
   /// Hiển thị dialog kết quả
   void _showCompletionDialog() {
+    // Track learning completion
+    _trackLearningCompletion();
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -159,6 +168,44 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
     );
   }
 
+  /// Track learning completion cho missions
+  Future<void> _trackLearningCompletion() async {
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final classProvider = Provider.of<ClassProvider>(context, listen: false);
+      final missionProvider = Provider.of<MissionProvider>(
+        context,
+        listen: false,
+      );
+
+      final uid = authProvider.user?.uid;
+      if (uid == null) return;
+
+      final userClassIds = classProvider.classes.map((c) => c.id).toList();
+
+      final result = await missionProvider.recordLearningCompletion(
+        uid: uid,
+        mode: LearningMode.learn,
+        userClassIds: userClassIds,
+        lessonId: widget.lesson.id,
+      );
+
+      // Hiển thị thông báo nếu có mission được hoàn thành
+      if (result != null && result.hasCompletedMissions && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Hoàn thành ${result.completedMissions.length} nhiệm vụ! +${result.totalXpEarned} XP',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      // Ignore tracking errors
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Kiểm tra số lượng card tối thiểu
@@ -176,7 +223,9 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
     }
 
     final currentCard = _shuffledCards[_currentIndex];
-    final questionText = _showFrontAsQuestion ? currentCard.front : currentCard.back;
+    final questionText = _showFrontAsQuestion
+        ? currentCard.front
+        : currentCard.back;
     final questionLabel = _showFrontAsQuestion ? 'Từ vựng' : 'Nghĩa';
 
     return AppScaffold(
@@ -194,7 +243,7 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
                 totalCount: _shuffledCards.length,
                 correctCount: _correctCount,
               ),
-              
+
               const SizedBox(height: AppDimensions.spaceLarge),
 
               // Câu hỏi

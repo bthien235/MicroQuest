@@ -1,9 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:microquest/models/lesson_model.dart';
 import 'package:microquest/models/card_model.dart';
 import 'package:microquest/models/laser_game_model.dart';
+import 'package:microquest/models/enums/learning_mode.dart';
+import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/helpers/laser_game_helper.dart';
+import 'package:microquest/providers/auth_provider.dart';
+import 'package:microquest/providers/class_provider.dart';
+import 'package:microquest/providers/mission_provider.dart';
 import 'package:microquest/widgets/learning/laser_game/laser_game_background.dart';
 import 'package:microquest/widgets/learning/laser_game/laser_game_danger_line.dart';
 import 'package:microquest/widgets/learning/laser_game/laser_game_header.dart';
@@ -17,11 +23,7 @@ class LaserGameScreen extends StatefulWidget {
   final LessonModel lesson;
   final List<CardModel> cards;
 
-  const LaserGameScreen({
-    super.key,
-    required this.lesson,
-    required this.cards,
-  });
+  const LaserGameScreen({super.key, required this.lesson, required this.cards});
 
   @override
   State<LaserGameScreen> createState() => _LaserGameScreenState();
@@ -87,7 +89,7 @@ class _LaserGameScreenState extends State<LaserGameScreen>
     _gameTimer?.cancel();
     _spawnTimer?.cancel();
     _countdownTimer?.cancel();
-    
+
     setState(() {
       _score = 0;
       _lives = 3;
@@ -194,8 +196,11 @@ class _LaserGameScreenState extends State<LaserGameScreen>
 
     for (var bullet in _bullets) {
       if (bullet.reachedTarget) {
-        final targetPlane = _helper.findPlaneById(_planes, bullet.targetPlaneId);
-        
+        final targetPlane = _helper.findPlaneById(
+          _planes,
+          bullet.targetPlaneId,
+        );
+
         if (targetPlane != null) {
           if (_helper.isBulletHitPlane(bullet, targetPlane)) {
             _score += 10;
@@ -230,7 +235,7 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   void _checkDangerZone() {
     final dangerLineY = _helper.getDangerLineY(_gameHeight);
     final planesToRemove = <PlaneModel>[];
-    
+
     for (var plane in _planes) {
       if (_helper.isPlaneInDangerZone(plane, dangerLineY)) {
         _lives--;
@@ -245,7 +250,7 @@ class _LaserGameScreenState extends State<LaserGameScreen>
     if (_score > 0 && _score % 50 == 0) {
       final difficulty = _helper.calculateDifficulty(_score);
       _planeSpeed = difficulty.speed;
-      
+
       if (difficulty.interval != _spawnInterval) {
         _spawnInterval = difficulty.interval;
         _startSpawning();
@@ -254,18 +259,21 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   }
 
   void _shootAtPlane(PlaneModel plane) {
-    if (_isGameOver || _isPaused || _isCountingDown || _ammoQueue.isEmpty) return;
-    
+    if (_isGameOver || _isPaused || _isCountingDown || _ammoQueue.isEmpty)
+      return;
+
     final gunX = _gameWidth / 2;
     final gunY = _gameHeight - LaserGameHelper.gunHeight;
-    
+
     setState(() {
-      _bullets.add(_helper.createBullet(
-        gunX: gunX,
-        gunY: gunY,
-        targetPlane: plane,
-        ammo: _currentAmmo,
-      ));
+      _bullets.add(
+        _helper.createBullet(
+          gunX: gunX,
+          gunY: gunY,
+          targetPlane: plane,
+          ammo: _currentAmmo,
+        ),
+      );
     });
   }
 
@@ -273,6 +281,45 @@ class _LaserGameScreenState extends State<LaserGameScreen>
     _isGameOver = true;
     _gameTimer?.cancel();
     _spawnTimer?.cancel();
+
+    // Track learning completion khi game over
+    _trackLearningCompletion();
+  }
+
+  Future<void> _trackLearningCompletion() async {
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final classProvider = Provider.of<ClassProvider>(context, listen: false);
+      final missionProvider = Provider.of<MissionProvider>(
+        context,
+        listen: false,
+      );
+
+      final uid = authProvider.user?.uid;
+      if (uid == null) return;
+
+      final userClassIds = classProvider.classes.map((c) => c.id).toList();
+
+      final result = await missionProvider.recordLearningCompletion(
+        uid: uid,
+        mode: LearningMode.game,
+        userClassIds: userClassIds,
+        lessonId: widget.lesson.id,
+      );
+
+      if (result != null && result.hasCompletedMissions && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Hoàn thành ${result.completedMissions.length} nhiệm vụ! +${result.totalXpEarned} XP',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      // Ignore tracking errors
+    }
   }
 
   void _togglePause() => setState(() => _isPaused = !_isPaused);
@@ -300,15 +347,11 @@ class _LaserGameScreenState extends State<LaserGameScreen>
               LaserGameDangerLine(
                 dangerLineY: _helper.getDangerLineY(_gameHeight),
               ),
-              ..._planes.map((p) => LaserGamePlane(
-                plane: p,
-                onTap: () => _shootAtPlane(p),
-              )),
-              ..._bullets.map((b) => LaserGameBullet(bullet: b)),
-              LaserGameGun(
-                gameWidth: _gameWidth,
-                ammoQueue: _ammoQueue,
+              ..._planes.map(
+                (p) => LaserGamePlane(plane: p, onTap: () => _shootAtPlane(p)),
               ),
+              ..._bullets.map((b) => LaserGameBullet(bullet: b)),
+              LaserGameGun(gameWidth: _gameWidth, ammoQueue: _ammoQueue),
               LaserGameHeader(
                 lives: _lives,
                 score: _score,
@@ -319,8 +362,7 @@ class _LaserGameScreenState extends State<LaserGameScreen>
                 onTogglePause: _togglePause,
               ),
 
-              if (_showIntro)
-                LaserGameStartOverlay(onStart: _startGame),
+              if (_showIntro) LaserGameStartOverlay(onStart: _startGame),
               if (_isPaused && !_isCountingDown)
                 LaserGamePauseOverlay(
                   onResume: _togglePause,

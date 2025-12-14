@@ -4,17 +4,22 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../models/match_room_model.dart';
+import '../../models/enums/learning_mode.dart';
 import '../../providers/match_room_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/class_provider.dart';
+import '../../providers/mission_provider.dart';
 import '../../widgets/common/app_scaffold.dart';
 import '../../routes/navigation_service.dart';
 
 /// Màn hình kết quả game ghép thẻ
-class MatchResultScreen extends StatelessWidget {
+class MatchResultScreen extends StatefulWidget {
   final int score;
   final int matchedPairs;
   final int totalPairs;
   final int timeUsed;
   final bool isMultiplayer;
+  final String? lessonId;
 
   const MatchResultScreen({
     super.key,
@@ -23,11 +28,66 @@ class MatchResultScreen extends StatelessWidget {
     required this.totalPairs,
     required this.timeUsed,
     this.isMultiplayer = false,
+    this.lessonId,
   });
 
   @override
+  State<MatchResultScreen> createState() => _MatchResultScreenState();
+}
+
+class _MatchResultScreenState extends State<MatchResultScreen> {
+  bool _hasTracked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _trackLearningCompletion();
+    });
+  }
+
+  Future<void> _trackLearningCompletion() async {
+    if (_hasTracked) return;
+    _hasTracked = true;
+
+    try {
+      final authProvider = Provider.of<AuthProvider>(context, listen: false);
+      final classProvider = Provider.of<ClassProvider>(context, listen: false);
+      final missionProvider = Provider.of<MissionProvider>(
+        context,
+        listen: false,
+      );
+
+      final uid = authProvider.user?.uid;
+      if (uid == null) return;
+
+      final userClassIds = classProvider.classes.map((c) => c.id).toList();
+
+      final result = await missionProvider.recordLearningCompletion(
+        uid: uid,
+        mode: LearningMode.match,
+        userClassIds: userClassIds,
+        lessonId: widget.lessonId,
+      );
+
+      if (result != null && result.hasCompletedMissions && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Hoàn thành ${result.completedMissions.length} nhiệm vụ! +${result.totalXpEarned} XP',
+            ),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      // Ignore tracking errors
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final percentage = (matchedPairs / totalPairs * 100).round();
+    final percentage = (widget.matchedPairs / widget.totalPairs * 100).round();
 
     return AppScaffold(
       title: 'Kết quả',
@@ -44,7 +104,7 @@ class MatchResultScreen extends StatelessWidget {
             _buildScoreCard(),
             const SizedBox(height: AppDimensions.spaceDefault),
             _buildStatsCard(),
-            if (isMultiplayer) ...[
+            if (widget.isMultiplayer) ...[
               const SizedBox(height: AppDimensions.spaceDefault),
               _buildLeaderboard(context),
             ],
@@ -126,7 +186,7 @@ class MatchResultScreen extends StatelessWidget {
           const Text('Điểm số', style: AppTextStyles.body2),
           const SizedBox(height: AppDimensions.spaceSmall),
           Text(
-            '$score',
+            '${widget.score}',
             style: AppTextStyles.heading1.copyWith(
               fontSize: 48,
               color: AppColors.info,
@@ -149,18 +209,14 @@ class MatchResultScreen extends StatelessWidget {
         children: [
           _buildStatItem(
             icon: Icons.check_circle,
-            value: '$matchedPairs/$totalPairs',
+            value: '${widget.matchedPairs}/${widget.totalPairs}',
             label: 'Cặp ghép đúng',
             color: AppColors.success,
           ),
-          Container(
-            width: 1,
-            height: 50,
-            color: AppColors.borderLight,
-          ),
+          Container(width: 1, height: 50, color: AppColors.borderLight),
           _buildStatItem(
             icon: Icons.timer,
-            value: _formatTime(timeUsed),
+            value: _formatTime(widget.timeUsed),
             label: 'Thời gian',
             color: AppColors.warning,
           ),
@@ -179,10 +235,7 @@ class MatchResultScreen extends StatelessWidget {
       children: [
         Icon(icon, color: color, size: AppDimensions.iconLarge),
         const SizedBox(height: AppDimensions.spaceSmall),
-        Text(
-          value,
-          style: AppTextStyles.heading3.copyWith(color: color),
-        ),
+        Text(value, style: AppTextStyles.heading3.copyWith(color: color)),
         Text(label, style: AppTextStyles.caption),
       ],
     );
@@ -319,7 +372,7 @@ class MatchResultScreen extends StatelessWidget {
   }
 
   void _onComplete(BuildContext context) {
-    if (isMultiplayer) {
+    if (widget.isMultiplayer) {
       // Multiplayer: quay lại MatchRoomScreen
       context.read<MatchRoomProvider>().clearState();
     }
