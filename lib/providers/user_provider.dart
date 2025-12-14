@@ -1,4 +1,5 @@
 import '../repositories/user_repository.dart';
+import '../api/learning_activity_api.dart';
 import '../models/user_model.dart';
 import '../models/user_progress_model.dart';
 import '../models/enums/user_role.dart';
@@ -8,11 +9,14 @@ import 'base/base_provider.dart';
 /// Extends BaseProvider for consistent state handling
 class UserProvider extends BaseProvider {
   final UserRepository _userRepository;
+  final LearningActivityApi _learningActivityApi;
 
   UserModel? _user;
   Map<String, LessonProgress> _userProgress = {};
   Map<String, DateTime> _achievements = {};
   List<UserModel> _allUsers = []; // Danh sách tất cả users (cho admin)
+  List<bool> _weeklyStreakData = List.filled(7, false); // Streak data cho tuần hiện tại
+  List<DateTime> _streakDates = []; // Các ngày có streak trong tháng
 
   bool _isLoading = false;
   String? _errorMessage;
@@ -22,11 +26,14 @@ class UserProvider extends BaseProvider {
   Map<String, LessonProgress> get userProgress => _userProgress;
   Map<String, DateTime> get achievements => _achievements;
   List<UserModel> get allUsers => _allUsers;
+  List<bool> get weeklyStreakData => _weeklyStreakData;
+  List<DateTime> get streakDates => _streakDates;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
   // Constructor
-  UserProvider(this._userRepository);
+  UserProvider(this._userRepository, {LearningActivityApi? learningActivityApi})
+      : _learningActivityApi = learningActivityApi ?? LearningActivityApi();
 
   /// Fetch current user
   Future<void> fetchCurrentUser() async {
@@ -277,12 +284,40 @@ class UserProvider extends BaseProvider {
     notifyListeners();
   }
 
+  /// Fetch weekly streak data for a user by uid
+  Future<void> fetchWeeklyStreakData(String uid) async {
+    if (uid.isEmpty) return;
+
+    try {
+      _weeklyStreakData = await _learningActivityApi.getWeeklyStreakData(uid);
+      _streakDates = await _learningActivityApi.getMonthlyStreakDates(uid);
+      notifyListeners();
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+    }
+  }
+
+  /// Fetch streak dates for a specific month/year
+  Future<List<DateTime>> fetchStreakDatesForMonth(String uid, int year, int month) async {
+    if (uid.isEmpty) return [];
+
+    try {
+      return await _learningActivityApi.getMonthlyStreakDates(uid, year: year, month: month);
+    } catch (e) {
+      _errorMessage = e.toString();
+      return [];
+    }
+  }
+
   @override
   void clearState() {
     _user = null;
     _userProgress = {};
     _achievements = {};
     _allUsers = [];
+    _weeklyStreakData = List.filled(7, false);
+    _streakDates = [];
     _isLoading = false;
     _errorMessage = null;
     notifyListeners();

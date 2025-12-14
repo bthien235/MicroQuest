@@ -156,4 +156,102 @@ class LearningActivityApi {
 
     return total;
   }
+
+  /// Lấy dữ liệu streak trong tuần hiện tại (Thứ 2 -> Chủ nhật)
+  /// Trả về List<bool> với 7 phần tử tương ứng T2-CN
+  Future<List<bool>> getWeeklyStreakData(String uid) async {
+    final now = DateTime.now();
+    
+    // Tính ngày đầu tuần (Thứ 2)
+    // weekday: 1 = Monday, 7 = Sunday
+    final daysFromMonday = now.weekday - 1;
+    final monday = DateTime(now.year, now.month, now.day - daysFromMonday);
+    
+    // Tạo list cho 7 ngày trong tuần (mặc định false)
+    final List<bool> weeklyData = List.filled(7, false);
+    
+    // Query activities trong tuần
+    final mondayId = LearningActivityModel.createDateId(monday);
+    final sunday = monday.add(const Duration(days: 6));
+    final sundayId = LearningActivityModel.createDateId(sunday);
+    
+    try {
+      final snapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('learningActivity')
+          .where(FieldPath.documentId, isGreaterThanOrEqualTo: mondayId)
+          .where(FieldPath.documentId, isLessThanOrEqualTo: sundayId)
+          .get();
+      
+      for (final doc in snapshot.docs) {
+        final activity = LearningActivityModel.fromFirestore(doc);
+        // Chỉ thắp lửa khi streakUpdatedToday = true
+        if (activity.streakUpdatedToday) {
+          // Parse dateId để tính index (0 = T2, 6 = CN)
+          final parts = activity.odateId.split('-');
+          if (parts.length == 3) {
+            final date = DateTime(
+              int.parse(parts[0]),
+              int.parse(parts[1]),
+              int.parse(parts[2]),
+            );
+            final dayIndex = date.weekday - 1; // 0-6
+            if (dayIndex >= 0 && dayIndex < 7) {
+              weeklyData[dayIndex] = true;
+            }
+          }
+        }
+      }
+    } catch (e) {
+      rethrow;
+    }
+    
+    return weeklyData;
+  }
+
+  /// Lấy danh sách các ngày có streak trong tháng hiện tại
+  /// Trả về List<DateTime> các ngày đã thắp chuỗi
+  Future<List<DateTime>> getMonthlyStreakDates(String uid, {int? year, int? month}) async {
+    final now = DateTime.now();
+    final targetYear = year ?? now.year;
+    final targetMonth = month ?? now.month;
+    
+    final firstDayOfMonth = DateTime(targetYear, targetMonth, 1);
+    final lastDayOfMonth = DateTime(targetYear, targetMonth + 1, 0);
+    
+    final firstDateId = LearningActivityModel.createDateId(firstDayOfMonth);
+    final lastDateId = LearningActivityModel.createDateId(lastDayOfMonth);
+    
+    final List<DateTime> streakDates = [];
+    
+    try {
+      final snapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('learningActivity')
+          .where(FieldPath.documentId, isGreaterThanOrEqualTo: firstDateId)
+          .where(FieldPath.documentId, isLessThanOrEqualTo: lastDateId)
+          .get();
+      
+      for (final doc in snapshot.docs) {
+        final activity = LearningActivityModel.fromFirestore(doc);
+        if (activity.streakUpdatedToday) {
+          final parts = activity.odateId.split('-');
+          if (parts.length == 3) {
+            final date = DateTime(
+              int.parse(parts[0]),
+              int.parse(parts[1]),
+              int.parse(parts[2]),
+            );
+            streakDates.add(date);
+          }
+        }
+      }
+    } catch (e) {
+      rethrow;
+    }
+    
+    return streakDates;
+  }
 }
