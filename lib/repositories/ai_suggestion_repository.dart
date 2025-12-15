@@ -16,9 +16,7 @@ import '../models/suggested_lesson_model.dart';
 import '../repositories/mappers/lesson_mapper.dart';
 import '../repositories/validators/suggestion_validator.dart';
 
-/// Repository for AI suggestion operations
-/// Contains business logic for document parsing, AI generation, and lesson matching
-/// Requirements: 2.1, 2.2, 3.1, 3.2, 3.3, 5.1, 5.2, 5.3
+
 class AISuggestionRepository {
   final GeminiApi _geminiApi;
   final LessonApi _lessonApi;
