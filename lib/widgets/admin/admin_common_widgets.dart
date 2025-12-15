@@ -354,3 +354,147 @@ class AdminEmptyState extends StatelessWidget {
   }
 }
 
+/// Widget phân trang cho admin tables
+class AdminPagination extends StatelessWidget {
+  final int currentPage;
+  final int totalPages;
+  final int totalItems;
+  final int itemsPerPage;
+  final ValueChanged<int> onPageChanged;
+
+  const AdminPagination({
+    super.key,
+    required this.currentPage,
+    required this.totalPages,
+    required this.totalItems,
+    required this.itemsPerPage,
+    required this.onPageChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final startItem = totalItems == 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+    final endItem = (currentPage * itemsPerPage).clamp(0, totalItems);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.paddingLarge,
+        vertical: AppDimensions.paddingMedium,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.cardBackground,
+        border: Border(
+          top: BorderSide(color: AppColors.borderLight, width: 1),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'Hiển thị $startItem - $endItem / $totalItems',
+            style: AppTextStyles.body2.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          Row(
+            children: [
+              // First page
+              IconButton(
+                onPressed: currentPage > 1 ? () => onPageChanged(1) : null,
+                icon: const Icon(Icons.first_page, size: 20),
+                color: AppColors.primary,
+                disabledColor: AppColors.textHint,
+                tooltip: 'Trang đầu',
+                padding: const EdgeInsets.all(4),
+                constraints: const BoxConstraints(),
+              ),
+              const SizedBox(width: 4),
+              // Previous page
+              IconButton(
+                onPressed: currentPage > 1 ? () => onPageChanged(currentPage - 1) : null,
+                icon: const Icon(Icons.chevron_left, size: 20),
+                color: AppColors.primary,
+                disabledColor: AppColors.textHint,
+                tooltip: 'Trang trước',
+                padding: const EdgeInsets.all(4),
+                constraints: const BoxConstraints(),
+              ),
+              const SizedBox(width: AppDimensions.marginSmall),
+              // Page numbers
+              ..._buildPageNumbers(),
+              const SizedBox(width: AppDimensions.marginSmall),
+              // Next page
+              IconButton(
+                onPressed: currentPage < totalPages ? () => onPageChanged(currentPage + 1) : null,
+                icon: const Icon(Icons.chevron_right, size: 20),
+                color: AppColors.primary,
+                disabledColor: AppColors.textHint,
+                tooltip: 'Trang sau',
+                padding: const EdgeInsets.all(4),
+                constraints: const BoxConstraints(),
+              ),
+              const SizedBox(width: 4),
+              // Last page
+              IconButton(
+                onPressed: currentPage < totalPages ? () => onPageChanged(totalPages) : null,
+                icon: const Icon(Icons.last_page, size: 20),
+                color: AppColors.primary,
+                disabledColor: AppColors.textHint,
+                tooltip: 'Trang cuối',
+                padding: const EdgeInsets.all(4),
+                constraints: const BoxConstraints(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _buildPageNumbers() {
+    final List<Widget> pages = [];
+    const maxVisiblePages = 5;
+    
+    int startPage = (currentPage - maxVisiblePages ~/ 2).clamp(1, totalPages);
+    int endPage = (startPage + maxVisiblePages - 1).clamp(1, totalPages);
+    
+    if (endPage - startPage < maxVisiblePages - 1) {
+      startPage = (endPage - maxVisiblePages + 1).clamp(1, totalPages);
+    }
+
+    for (int i = startPage; i <= endPage; i++) {
+      pages.add(_buildPageButton(i));
+    }
+
+    return pages;
+  }
+
+  Widget _buildPageButton(int page) {
+    final isSelected = page == currentPage;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: InkWell(
+        onTap: isSelected ? null : () => onPageChanged(page),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+        child: Container(
+          width: 32,
+          height: 32,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+            border: isSelected ? null : Border.all(color: AppColors.borderLight),
+          ),
+          child: Text(
+            page.toString(),
+            style: AppTextStyles.body2.copyWith(
+              color: isSelected ? Colors.white : AppColors.textPrimary,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+

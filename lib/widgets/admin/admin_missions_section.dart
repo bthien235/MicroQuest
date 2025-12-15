@@ -20,28 +20,35 @@ class AdminMissionsSection extends StatefulWidget {
   State<AdminMissionsSection> createState() => _AdminMissionsSectionState();
 }
 
-class _AdminMissionsSectionState extends State<AdminMissionsSection> {
+class _AdminMissionsSectionState extends State<AdminMissionsSection>
+    with AutomaticKeepAliveClientMixin {
   String _searchQuery = '';
   MissionType? _filterType;
   MissionScope? _filterScope;
   bool? _filterActive;
+  int _currentPage = 1;
+  static const int _itemsPerPage = 10;
+  bool _isInitialized = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
-    // Load missions, classes, và lessons on init
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<MissionProvider>().getAllMissions();
-      // Load classes và lessons để hiển thị tên trong chi tiết
-      context.read<ClassProvider>().fetchAllClasses();
-      context.read<LessonProvider>().fetchLessons();
+      if (!_isInitialized) {
+        context.read<MissionProvider>().getAllMissions();
+        context.read<ClassProvider>().fetchAllClasses();
+        context.read<LessonProvider>().fetchLessons();
+        _isInitialized = true;
+      }
     });
   }
 
   List<MissionModel> _getFilteredMissions(List<MissionModel> missions) {
     var filtered = missions;
 
-    // Filter by search query
     if (_searchQuery.isNotEmpty) {
       filtered = filtered.where((mission) {
         return mission.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
@@ -49,17 +56,14 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
       }).toList();
     }
 
-    // Filter by type
     if (_filterType != null) {
       filtered = filtered.where((mission) => mission.type == _filterType).toList();
     }
 
-    // Filter by scope
     if (_filterScope != null) {
       filtered = filtered.where((mission) => mission.scope == _filterScope).toList();
     }
 
-    // Filter by active status
     if (_filterActive != null) {
       filtered = filtered.where((mission) => mission.isActive == _filterActive).toList();
     }
@@ -67,225 +71,147 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
     return filtered;
   }
 
+  List<MissionModel> _getPaginatedMissions(List<MissionModel> missions) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    final endIndex = (startIndex + _itemsPerPage).clamp(0, missions.length);
+    return missions.sublist(startIndex, endIndex);
+  }
+
+  int _getTotalPages(int totalItems) {
+    return (totalItems / _itemsPerPage).ceil().clamp(1, double.infinity).toInt();
+  }
+
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    
     final missionProvider = context.watch<MissionProvider>();
     final filteredMissions = _getFilteredMissions(missionProvider.missions);
+    final totalPages = _getTotalPages(filteredMissions.length);
+    final paginatedMissions = _getPaginatedMissions(filteredMissions);
+
+    // Reset page if out of bounds
+    if (_currentPage > totalPages && totalPages > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() => _currentPage = totalPages);
+      });
+    }
 
     return Column(
       children: [
         // Header
-        Container(
-          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackground,
-            border: Border(
-              bottom: BorderSide(color: AppColors.borderLight, width: 1),
+        AdminSectionHeader(
+          icon: Icons.flag,
+          iconColor: AppColors.primary,
+          title: 'Quản lý nhiệm vụ',
+          subtitle: 'Tạo và quản lý các nhiệm vụ cho người dùng',
+          stats: [
+            AdminStatChip(
+              icon: Icons.flag,
+              label: 'Tổng',
+              value: missionProvider.missions.length.toString(),
+              color: AppColors.primary,
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.flag,
-                    color: AppColors.primary,
-                    size: 32,
-                  ),
-                  const SizedBox(width: AppDimensions.marginMedium),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Quản lý nhiệm vụ',
-                          style: AppTextStyles.heading1,
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Tạo và quản lý các nhiệm vụ cho người dùng',
-                          style: AppTextStyles.body2,
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Stats
-                  Wrap(
-                    spacing: AppDimensions.marginSmall,
-                    runSpacing: AppDimensions.marginSmall,
-                    children: [
-                      AdminStatChip(
-                        icon: Icons.flag,
-                        label: 'Tổng',
-                        value: missionProvider.missions.length.toString(),
-                        color: AppColors.primary,
-                      ),
-                      AdminStatChip(
-                        icon: Icons.check_circle,
-                        label: 'Đang hoạt động',
-                        value: missionProvider.missions
-                            .where((m) => m.isActive)
-                            .length
-                            .toString(),
-                        color: AppColors.success,
-                      ),
-                      AdminStatChip(
-                        icon: Icons.cancel,
-                        label: 'Tạm dừng',
-                        value: missionProvider.missions
-                            .where((m) => !m.isActive)
-                            .length
-                            .toString(),
-                        color: AppColors.textSecondary,
-                      ),
-                    ],
-                  ),
-                ],
+            AdminStatChip(
+              icon: Icons.check_circle,
+              label: 'Đang hoạt động',
+              value: missionProvider.missions.where((m) => m.isActive).length.toString(),
+              color: AppColors.success,
+            ),
+            AdminStatChip(
+              icon: Icons.cancel,
+              label: 'Tạm dừng',
+              value: missionProvider.missions.where((m) => !m.isActive).length.toString(),
+              color: AppColors.textSecondary,
+            ),
+          ],
+          actions: [
+            AdminSearchBar(
+              hintText: 'Tìm kiếm nhiệm vụ...',
+              onChanged: (value) => setState(() {
+                _searchQuery = value;
+                _currentPage = 1;
+              }),
+            ),
+            _buildFilterDropdown<MissionType>(
+              value: _filterType,
+              hint: 'Loại',
+              items: MissionType.values,
+              itemBuilder: (type) => Text(type.displayName),
+              onChanged: (value) => setState(() {
+                _filterType = value;
+                _currentPage = 1;
+              }),
+            ),
+            _buildFilterDropdown<MissionScope>(
+              value: _filterScope,
+              hint: 'Phạm vi',
+              items: MissionScope.values,
+              itemBuilder: (scope) => Text(scope.displayName),
+              onChanged: (value) => setState(() {
+                _filterScope = value;
+                _currentPage = 1;
+              }),
+            ),
+            _buildFilterDropdown<bool>(
+              value: _filterActive,
+              hint: 'Trạng thái',
+              items: const [true, false],
+              itemBuilder: (active) => Text(active ? 'Đang hoạt động' : 'Tạm dừng'),
+              onChanged: (value) => setState(() {
+                _filterActive = value;
+                _currentPage = 1;
+              }),
+            ),
+            IconButton(
+              onPressed: () => missionProvider.getAllMissions(),
+              icon: const Icon(Icons.refresh),
+              color: AppColors.primary,
+              tooltip: 'Tải lại',
+            ),
+            ElevatedButton.icon(
+              onPressed: () => _showMissionFormDialog(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Tạo nhiệm vụ'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.paddingLarge,
+                  vertical: AppDimensions.paddingMedium,
+                ),
               ),
-              const SizedBox(height: AppDimensions.marginMedium),
-              // Search and Filter
-              Wrap(
-                spacing: AppDimensions.marginMedium,
-                runSpacing: AppDimensions.marginSmall,
-                children: [
-                  SizedBox(
-                    width: 400,
-                    child: TextField(
-                      onChanged: (value) {
-                        setState(() {
-                          _searchQuery = value;
-                        });
-                      },
-                      style: AppTextStyles.body1,
-                      decoration: InputDecoration(
-                        hintText: 'Tìm kiếm nhiệm vụ...',
-                        hintStyle: AppTextStyles.body2.copyWith(
-                          color: AppColors.textHint,
-                        ),
-                        prefixIcon: const Icon(
-                          Icons.search,
-                          color: AppColors.textSecondary,
-                        ),
-                        filled: true,
-                        fillColor: AppColors.inputBackground,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            AppDimensions.radiusMedium,
-                          ),
-                          borderSide: BorderSide.none,
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: AppDimensions.paddingMedium,
-                          vertical: AppDimensions.paddingSmall,
-                        ),
-                      ),
-                    ),
-                  ),
-                  // Filter by type
-                  _buildFilterDropdown<MissionType>(
-                    value: _filterType,
-                    hint: 'Loại',
-                    items: MissionType.values,
-                    itemBuilder: (type) => Text(type.displayName),
-                    onChanged: (value) {
-                      setState(() {
-                        _filterType = value;
-                      });
-                    },
-                  ),
-                  // Filter by scope
-                  _buildFilterDropdown<MissionScope>(
-                    value: _filterScope,
-                    hint: 'Phạm vi',
-                    items: MissionScope.values,
-                    itemBuilder: (scope) => Text(scope.displayName),
-                    onChanged: (value) {
-                      setState(() {
-                        _filterScope = value;
-                      });
-                    },
-                  ),
-                  // Filter by active status
-                  _buildFilterDropdown<bool>(
-                    value: _filterActive,
-                    hint: 'Trạng thái',
-                    items: const [true, false],
-                    itemBuilder: (active) => Text(active ? 'Đang hoạt động' : 'Tạm dừng'),
-                    onChanged: (value) {
-                      setState(() {
-                        _filterActive = value;
-                      });
-                    },
-                  ),
-                  // Refresh button
-                  IconButton(
-                    onPressed: () => missionProvider.getAllMissions(),
-                    icon: const Icon(Icons.refresh),
-                    color: AppColors.primary,
-                    tooltip: 'Tải lại',
-                  ),
-                  // Create button
-                  ElevatedButton.icon(
-                    onPressed: () => _showMissionFormDialog(context),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tạo nhiệm vụ'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.paddingLarge,
-                        vertical: AppDimensions.paddingMedium,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
-
-        // Table
+        // Content
         Expanded(
           child: missionProvider.isLoading && missionProvider.missions.isEmpty
-              ? const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.primary,
-                  ),
-                )
+              ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
               : filteredMissions.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.flag_outlined,
-                            size: 64,
-                            color: AppColors.textSecondary,
-                          ),
-                          const SizedBox(height: AppDimensions.marginMedium),
-                          const Text(
-                            'Không tìm thấy nhiệm vụ',
-                            style: AppTextStyles.heading2,
-                          ),
-                          const SizedBox(height: AppDimensions.marginSmall),
-                          if (missionProvider.missions.isEmpty)
-                            TextButton.icon(
-                              onPressed: () => _showMissionFormDialog(context),
-                              icon: const Icon(Icons.add),
-                              label: const Text('Tạo nhiệm vụ đầu tiên'),
-                            ),
-                        ],
-                      ),
+                  ? AdminEmptyState(
+                      icon: Icons.flag_outlined,
+                      title: 'Không tìm thấy nhiệm vụ',
+                      actionLabel: missionProvider.missions.isEmpty ? 'Tạo nhiệm vụ đầu tiên' : null,
+                      onAction: missionProvider.missions.isEmpty ? () => _showMissionFormDialog(context) : null,
                     )
                   : SingleChildScrollView(
                       scrollDirection: Axis.vertical,
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
-                        child: _buildMissionTable(filteredMissions),
+                        child: _buildMissionTable(paginatedMissions),
                       ),
                     ),
         ),
+        // Pagination
+        if (filteredMissions.isNotEmpty)
+          AdminPagination(
+            currentPage: _currentPage,
+            totalPages: totalPages,
+            totalItems: filteredMissions.length,
+            itemsPerPage: _itemsPerPage,
+            onPageChanged: (page) => setState(() => _currentPage = page),
+          ),
       ],
     );
   }
@@ -298,9 +224,7 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
     required void Function(T?) onChanged,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppDimensions.paddingMedium,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingMedium),
       decoration: BoxDecoration(
         color: AppColors.inputBackground,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
@@ -312,14 +236,8 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
         underline: const SizedBox(),
         style: AppTextStyles.body1,
         items: [
-          DropdownMenuItem<T?>(
-            value: null,
-            child: Text('Tất cả $hint'),
-          ),
-          ...items.map((item) => DropdownMenuItem<T?>(
-                value: item,
-                child: itemBuilder(item),
-              )),
+          DropdownMenuItem<T?>(value: null, child: Text('Tất cả $hint')),
+          ...items.map((item) => DropdownMenuItem<T?>(value: item, child: itemBuilder(item))),
         ],
         onChanged: onChanged,
       ),
@@ -327,6 +245,8 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
   }
 
   Widget _buildMissionTable(List<MissionModel> missions) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    
     return Container(
       margin: const EdgeInsets.all(AppDimensions.paddingLarge),
       constraints: const BoxConstraints(minWidth: 1400),
@@ -337,30 +257,29 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
       ),
       child: Table(
         columnWidths: const {
-          0: FlexColumnWidth(0.5), // #
-          1: FlexColumnWidth(2), // Tiêu đề
-          2: FlexColumnWidth(1), // Loại
-          3: FlexColumnWidth(1), // Phạm vi
-          4: FlexColumnWidth(1.5), // Yêu cầu
-          5: FlexColumnWidth(0.8), // XP
-          6: FlexColumnWidth(1), // Trạng thái
-          7: FlexColumnWidth(1.2), // Ngày tạo
-          8: FlexColumnWidth(1.2), // Thao tác
+          0: FlexColumnWidth(0.5),
+          1: FlexColumnWidth(2),
+          2: FlexColumnWidth(1),
+          3: FlexColumnWidth(1),
+          4: FlexColumnWidth(1.5),
+          5: FlexColumnWidth(0.8),
+          6: FlexColumnWidth(1),
+          7: FlexColumnWidth(1.2),
+          8: FlexColumnWidth(1.2),
         },
-        border: TableBorder(
+        border: const TableBorder(
           horizontalInside: BorderSide(color: AppColors.borderLight, width: 1),
         ),
         children: [
-          // Header
-          TableRow(
+          const TableRow(
             decoration: BoxDecoration(
               color: AppColors.secondaryBackground,
-              borderRadius: const BorderRadius.only(
+              borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(AppDimensions.radiusMedium),
                 topRight: Radius.circular(AppDimensions.radiusMedium),
               ),
             ),
-            children: const [
+            children: [
               AdminTableHeader(text: '#'),
               AdminTableHeader(text: 'Tiêu đề'),
               AdminTableHeader(text: 'Loại'),
@@ -372,11 +291,8 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
               AdminTableHeader(text: 'Thao tác'),
             ],
           ),
-          // Rows
           ...missions.asMap().entries.map((entry) {
-            final index = entry.key;
-            final mission = entry.value;
-            return _buildTableRow(index + 1, mission);
+            return _buildTableRow(startIndex + entry.key + 1, entry.value);
           }),
         ],
       ),
@@ -402,39 +318,7 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
   Widget _buildStatusBadgeCell(bool isActive) {
     return Padding(
       padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingSmall,
-            vertical: 4,
-          ),
-          decoration: BoxDecoration(
-            color: isActive
-                ? AppColors.success.withValues(alpha: 0.1)
-                : AppColors.textSecondary.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                isActive ? Icons.check_circle : Icons.cancel,
-                size: 14,
-                color: isActive ? AppColors.success : AppColors.textSecondary,
-              ),
-              const SizedBox(width: 4),
-              Text(
-                isActive ? 'Hoạt động' : 'Tạm dừng',
-                style: AppTextStyles.body3.copyWith(
-                  color: isActive ? AppColors.success : AppColors.textSecondary,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      child: AdminStatusBadge(isActive: isActive),
     );
   }
 
@@ -485,37 +369,30 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
   }
 
   void _showMissionDetails(MissionModel mission) {
-    // Lấy tên classes/lessons từ provider
     final classProvider = context.read<ClassProvider>();
     final lessonProvider = context.read<LessonProvider>();
     
     List<String> classNames = [];
     List<String> lessonNames = [];
     
-    // Tìm tên classes nếu có classIds (array)
     if (mission.classIds.isNotEmpty) {
       for (final classId in mission.classIds) {
         try {
-          final classModel = classProvider.classes.firstWhere(
-            (c) => c.id == classId,
-          );
+          final classModel = classProvider.classes.firstWhere((c) => c.id == classId);
           classNames.add(classModel.name);
         } catch (e) {
-          classNames.add(classId); // Fallback to ID nếu không tìm thấy
+          classNames.add(classId);
         }
       }
     }
     
-    // Tìm tên lessons nếu có lessonIds (array)
     if (mission.lessonIds.isNotEmpty) {
       for (final lessonId in mission.lessonIds) {
         try {
-          final lessonModel = lessonProvider.lessons.firstWhere(
-            (l) => l.id == lessonId,
-          );
+          final lessonModel = lessonProvider.lessons.firstWhere((l) => l.id == lessonId);
           lessonNames.add(lessonModel.title);
         } catch (e) {
-          lessonNames.add(lessonId); // Fallback to ID nếu không tìm thấy
+          lessonNames.add(lessonId);
         }
       }
     }
@@ -524,10 +401,7 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.cardBackground,
-        title: Text(
-          mission.title,
-          style: AppTextStyles.heading2,
-        ),
+        title: Text(mission.title, style: AppTextStyles.heading2),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -537,37 +411,20 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
               AdminDetailRow(label: 'Loại', value: mission.type.displayName),
               AdminDetailRow(label: 'Phạm vi', value: mission.scope.displayName),
               if (classNames.isNotEmpty)
-                AdminDetailRow(
-                  label: 'Lớp học (${classNames.length})',
-                  value: classNames.join(', '),
-                ),
+                AdminDetailRow(label: 'Lớp học (${classNames.length})', value: classNames.join(', ')),
               if (lessonNames.isNotEmpty)
-                AdminDetailRow(
-                  label: 'Bài học (${lessonNames.length})',
-                  value: lessonNames.join(', '),
-                ),
+                AdminDetailRow(label: 'Bài học (${lessonNames.length})', value: lessonNames.join(', ')),
               AdminDetailRow(label: 'Loại yêu cầu', value: mission.requirementType),
               AdminDetailRow(label: 'Giá trị yêu cầu', value: mission.requirementValue.toString()),
               AdminDetailRow(label: 'XP thưởng', value: mission.xpReward.toString()),
               AdminDetailRow(label: 'Tính streak', value: mission.streakEligible ? 'Có' : 'Không'),
               AdminDetailRow(label: 'Trạng thái', value: mission.isActive ? 'Đang hoạt động' : 'Tạm dừng'),
-              AdminDetailRow(
-                label: 'Ngày tạo',
-                value: DateFormat('dd/MM/yyyy HH:mm').format(mission.createdAt),
-              ),
-              AdminDetailRow(
-                label: 'Cập nhật',
-                value: DateFormat('dd/MM/yyyy HH:mm').format(mission.updatedAt),
-              ),
+              AdminDetailRow(label: 'Ngày tạo', value: DateFormat('dd/MM/yyyy HH:mm').format(mission.createdAt)),
+              AdminDetailRow(label: 'Cập nhật', value: DateFormat('dd/MM/yyyy HH:mm').format(mission.updatedAt)),
             ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng'),
-          ),
-        ],
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng'))],
       ),
     );
   }
@@ -577,28 +434,16 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.cardBackground,
-        title: const Text(
-          'Xác nhận xóa',
-          style: AppTextStyles.heading2,
-        ),
-        content: Text(
-          'Bạn có chắc chắn muốn xóa nhiệm vụ "${mission.title}"?',
-          style: AppTextStyles.body1,
-        ),
+        title: const Text('Xác nhận xóa', style: AppTextStyles.heading2),
+        content: Text('Bạn có chắc chắn muốn xóa nhiệm vụ "${mission.title}"?', style: AppTextStyles.body1),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Hủy'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               _deleteMission(mission.id);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),
             child: const Text('Xóa'),
           ),
         ],
@@ -608,23 +453,14 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection> {
 
   void _deleteMission(String missionId) {
     final missionProvider = context.read<MissionProvider>();
-
     missionProvider.deleteMission(missionId).then((success) {
-      if (success) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Đã xóa nhiệm vụ thành công'),
-            backgroundColor: AppColors.success,
-          ),
-        );
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Lỗi: ${missionProvider.errorMessage}'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(success ? 'Đã xóa nhiệm vụ thành công' : 'Lỗi: ${missionProvider.errorMessage}'),
+          backgroundColor: success ? AppColors.success : AppColors.error,
+        ),
+      );
     });
   }
 }

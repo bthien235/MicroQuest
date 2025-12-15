@@ -19,15 +19,25 @@ class AdminLessonsSection extends StatefulWidget {
   State<AdminLessonsSection> createState() => _AdminLessonsSectionState();
 }
 
-class _AdminLessonsSectionState extends State<AdminLessonsSection> {
+class _AdminLessonsSectionState extends State<AdminLessonsSection>
+    with AutomaticKeepAliveClientMixin {
   String _searchQuery = '';
+  int _currentPage = 1;
+  static const int _itemsPerPage = 10;
+  bool _isInitialized = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<LessonProvider>().fetchLessons();
-      context.read<UserProvider>().getAllUsers();
+      if (!_isInitialized) {
+        context.read<LessonProvider>().fetchLessons();
+        context.read<UserProvider>().getAllUsers();
+        _isInitialized = true;
+      }
     });
   }
 
@@ -44,6 +54,16 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
     return filtered;
   }
 
+  List<LessonModel> _getPaginatedLessons(List<LessonModel> lessons) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    final endIndex = (startIndex + _itemsPerPage).clamp(0, lessons.length);
+    return lessons.sublist(startIndex, endIndex);
+  }
+
+  int _getTotalPages(int totalItems) {
+    return (totalItems / _itemsPerPage).ceil().clamp(1, double.infinity).toInt();
+  }
+
   String _getCreatorName(String creatorId) {
     final userProvider = context.read<UserProvider>();
     try {
@@ -56,130 +76,100 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    
     final lessonProvider = context.watch<LessonProvider>();
     final filteredLessons = _getFilteredLessons(lessonProvider.lessons);
+    final totalPages = _getTotalPages(filteredLessons.length);
+    final paginatedLessons = _getPaginatedLessons(filteredLessons);
+
+    // Reset page if out of bounds
+    if (_currentPage > totalPages && totalPages > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() => _currentPage = totalPages);
+      });
+    }
 
     return Column(
       children: [
         // Header
-        Container(
-          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-          decoration: const BoxDecoration(
-            color: AppColors.cardBackground,
-            border: Border(
-              bottom: BorderSide(color: AppColors.borderLight, width: 1),
+        AdminSectionHeader(
+          icon: Icons.library_books,
+          iconColor: AppColors.primary,
+          title: 'Quản lý bộ thẻ',
+          subtitle: 'Quản lý tất cả bộ thẻ trong hệ thống',
+          stats: [
+            AdminStatChip(
+              icon: Icons.library_books,
+              label: 'Tổng',
+              value: lessonProvider.lessons.length.toString(),
+              color: AppColors.primary,
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.library_books, color: AppColors.primary, size: 32),
-                  const SizedBox(width: AppDimensions.marginMedium),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Quản lý bộ thẻ', style: AppTextStyles.heading1),
-                        SizedBox(height: 4),
-                        Text('Quản lý tất cả bộ thẻ trong hệ thống', style: AppTextStyles.body2),
-                      ],
-                    ),
-                  ),
-                  AdminStatChip(
-                    icon: Icons.library_books,
-                    label: 'Tổng',
-                    value: lessonProvider.lessons.length.toString(),
-                    color: AppColors.primary,
-                  ),
-                ],
+          ],
+          actions: [
+            AdminSearchBar(
+              hintText: 'Tìm kiếm bộ thẻ...',
+              onChanged: (value) => setState(() {
+                _searchQuery = value;
+                _currentPage = 1;
+              }),
+            ),
+            IconButton(
+              onPressed: () => lessonProvider.fetchLessons(),
+              icon: const Icon(Icons.refresh),
+              color: AppColors.primary,
+              tooltip: 'Tải lại',
+            ),
+            ElevatedButton.icon(
+              onPressed: () => _showLessonFormDialog(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Tạo bộ thẻ'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.paddingLarge,
+                  vertical: AppDimensions.paddingMedium,
+                ),
               ),
-              const SizedBox(height: AppDimensions.marginMedium),
-              Wrap(
-                spacing: AppDimensions.marginMedium,
-                runSpacing: AppDimensions.marginSmall,
-                children: [
-                  SizedBox(
-                    width: 400,
-                    child: TextField(
-                      onChanged: (value) => setState(() => _searchQuery = value),
-                      style: AppTextStyles.body1,
-                      decoration: InputDecoration(
-                        hintText: 'Tìm kiếm bộ thẻ...',
-                        hintStyle: AppTextStyles.body2.copyWith(color: AppColors.textHint),
-                        prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
-                        filled: true,
-                        fillColor: AppColors.inputBackground,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  IconButton(
-                    onPressed: () => lessonProvider.fetchLessons(),
-                    icon: const Icon(Icons.refresh),
-                    color: AppColors.primary,
-                    tooltip: 'Tải lại',
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: () => _showLessonFormDialog(context),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tạo bộ thẻ'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.paddingLarge,
-                        vertical: AppDimensions.paddingMedium,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
+        // Content
         Expanded(
           child: lessonProvider.isLoading && lessonProvider.lessons.isEmpty
               ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
               : filteredLessons.isEmpty
-                  ? _buildEmptyState()
+                  ? AdminEmptyState(
+                      icon: Icons.library_books_outlined,
+                      title: 'Không tìm thấy bộ thẻ',
+                      actionLabel: 'Tạo bộ thẻ đầu tiên',
+                      onAction: () => _showLessonFormDialog(context),
+                    )
                   : SingleChildScrollView(
                       scrollDirection: Axis.vertical,
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
-                        child: _buildLessonTable(filteredLessons),
+                        child: _buildLessonTable(paginatedLessons),
                       ),
                     ),
         ),
+        // Pagination
+        if (filteredLessons.isNotEmpty)
+          AdminPagination(
+            currentPage: _currentPage,
+            totalPages: totalPages,
+            totalItems: filteredLessons.length,
+            itemsPerPage: _itemsPerPage,
+            onPageChanged: (page) => setState(() => _currentPage = page),
+          ),
       ],
     );
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.library_books_outlined, size: 64, color: AppColors.textSecondary),
-          const SizedBox(height: AppDimensions.marginMedium),
-          const Text('Không tìm thấy bộ thẻ', style: AppTextStyles.heading2),
-          const SizedBox(height: AppDimensions.marginSmall),
-          TextButton.icon(
-            onPressed: () => _showLessonFormDialog(context),
-            icon: const Icon(Icons.add),
-            label: const Text('Tạo bộ thẻ đầu tiên'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildLessonTable(List<LessonModel> lessons) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    
     return Container(
       margin: const EdgeInsets.all(AppDimensions.paddingLarge),
       constraints: const BoxConstraints(minWidth: 1200),
@@ -221,7 +211,7 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
             ],
           ),
           ...lessons.asMap().entries.map((entry) {
-            return _buildTableRow(entry.key + 1, entry.value);
+            return _buildTableRow(startIndex + entry.key + 1, entry.value);
           }),
         ],
       ),
@@ -298,7 +288,6 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
               AdminDetailRow(label: 'ID', value: lesson.id),
               AdminDetailRow(label: 'Mô tả', value: lesson.description),
               AdminDetailRow(label: 'Người tạo', value: _getCreatorName(lesson.creatorId)),
-
               AdminDetailRow(label: 'Số thẻ', value: lesson.totalCards.toString()),
               AdminDetailRow(label: 'Lượt học', value: lesson.studyCount.toString()),
               AdminDetailRow(label: 'Tags', value: lesson.tags.join(', ')),

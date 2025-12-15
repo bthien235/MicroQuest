@@ -19,15 +19,25 @@ class AdminClassesSection extends StatefulWidget {
   State<AdminClassesSection> createState() => _AdminClassesSectionState();
 }
 
-class _AdminClassesSectionState extends State<AdminClassesSection> {
+class _AdminClassesSectionState extends State<AdminClassesSection>
+    with AutomaticKeepAliveClientMixin {
   String _searchQuery = '';
+  int _currentPage = 1;
+  static const int _itemsPerPage = 10;
+  bool _isInitialized = false;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ClassProvider>().fetchAllClasses();
-      context.read<UserProvider>().getAllUsers();
+      if (!_isInitialized) {
+        context.read<ClassProvider>().fetchAllClasses();
+        context.read<UserProvider>().getAllUsers();
+        _isInitialized = true;
+      }
     });
   }
 
@@ -44,6 +54,16 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
     return filtered;
   }
 
+  List<ClassModel> _getPaginatedClasses(List<ClassModel> classes) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    final endIndex = (startIndex + _itemsPerPage).clamp(0, classes.length);
+    return classes.sublist(startIndex, endIndex);
+  }
+
+  int _getTotalPages(int totalItems) {
+    return (totalItems / _itemsPerPage).ceil().clamp(1, double.infinity).toInt();
+  }
+
   String _getTeacherName(String teacherId) {
     final userProvider = context.read<UserProvider>();
     try {
@@ -56,127 +76,100 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    
     final classProvider = context.watch<ClassProvider>();
     final filteredClasses = _getFilteredClasses(classProvider.classes);
+    final totalPages = _getTotalPages(filteredClasses.length);
+    final paginatedClasses = _getPaginatedClasses(filteredClasses);
+
+    // Reset page if out of bounds
+    if (_currentPage > totalPages && totalPages > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() => _currentPage = totalPages);
+      });
+    }
 
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-          decoration: const BoxDecoration(
-            color: AppColors.cardBackground,
-            border: Border(bottom: BorderSide(color: AppColors.borderLight, width: 1)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(Icons.class_, color: AppColors.primary, size: 32),
-                  const SizedBox(width: AppDimensions.marginMedium),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Quản lý lớp học', style: AppTextStyles.heading1),
-                        SizedBox(height: 4),
-                        Text('Quản lý tất cả lớp học trong hệ thống', style: AppTextStyles.body2),
-                      ],
-                    ),
-                  ),
-                  AdminStatChip(
-                    icon: Icons.class_,
-                    label: 'Tổng',
-                    value: classProvider.classes.length.toString(),
-                    color: AppColors.primary,
-                  ),
-                ],
+        // Header
+        AdminSectionHeader(
+          icon: Icons.class_,
+          iconColor: AppColors.primary,
+          title: 'Quản lý lớp học',
+          subtitle: 'Quản lý tất cả lớp học trong hệ thống',
+          stats: [
+            AdminStatChip(
+              icon: Icons.class_,
+              label: 'Tổng',
+              value: classProvider.classes.length.toString(),
+              color: AppColors.primary,
+            ),
+          ],
+          actions: [
+            AdminSearchBar(
+              hintText: 'Tìm kiếm lớp học...',
+              onChanged: (value) => setState(() {
+                _searchQuery = value;
+                _currentPage = 1;
+              }),
+            ),
+            IconButton(
+              onPressed: () => classProvider.fetchAllClasses(),
+              icon: const Icon(Icons.refresh),
+              color: AppColors.primary,
+              tooltip: 'Tải lại',
+            ),
+            ElevatedButton.icon(
+              onPressed: () => _showClassFormDialog(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Tạo lớp học'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.paddingLarge,
+                  vertical: AppDimensions.paddingMedium,
+                ),
               ),
-              const SizedBox(height: AppDimensions.marginMedium),
-              Wrap(
-                spacing: AppDimensions.marginMedium,
-                runSpacing: AppDimensions.marginSmall,
-                children: [
-                  SizedBox(
-                    width: 400,
-                    child: TextField(
-                      onChanged: (value) => setState(() => _searchQuery = value),
-                      style: AppTextStyles.body1,
-                      decoration: InputDecoration(
-                        hintText: 'Tìm kiếm lớp học...',
-                        hintStyle: AppTextStyles.body2.copyWith(color: AppColors.textHint),
-                        prefixIcon: const Icon(Icons.search, color: AppColors.textSecondary),
-                        filled: true,
-                        fillColor: AppColors.inputBackground,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  IconButton(
-                    onPressed: () => classProvider.fetchAllClasses(),
-                    icon: const Icon(Icons.refresh),
-                    color: AppColors.primary,
-                    tooltip: 'Tải lại',
-                  ),
-                  ElevatedButton.icon(
-                    onPressed: () => _showClassFormDialog(context),
-                    icon: const Icon(Icons.add),
-                    label: const Text('Tạo lớp học'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.paddingLarge,
-                        vertical: AppDimensions.paddingMedium,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
+        // Content
         Expanded(
           child: classProvider.isLoading && classProvider.classes.isEmpty
               ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
               : filteredClasses.isEmpty
-                  ? _buildEmptyState()
+                  ? AdminEmptyState(
+                      icon: Icons.class_outlined,
+                      title: 'Không tìm thấy lớp học',
+                      actionLabel: 'Tạo lớp học đầu tiên',
+                      onAction: () => _showClassFormDialog(context),
+                    )
                   : SingleChildScrollView(
                       scrollDirection: Axis.vertical,
                       child: SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
-                        child: _buildClassTable(filteredClasses),
+                        child: _buildClassTable(paginatedClasses),
                       ),
                     ),
         ),
+        // Pagination
+        if (filteredClasses.isNotEmpty)
+          AdminPagination(
+            currentPage: _currentPage,
+            totalPages: totalPages,
+            totalItems: filteredClasses.length,
+            itemsPerPage: _itemsPerPage,
+            onPageChanged: (page) => setState(() => _currentPage = page),
+          ),
       ],
     );
   }
 
-  Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.class_outlined, size: 64, color: AppColors.textSecondary),
-          const SizedBox(height: AppDimensions.marginMedium),
-          const Text('Không tìm thấy lớp học', style: AppTextStyles.heading2),
-          const SizedBox(height: AppDimensions.marginSmall),
-          TextButton.icon(
-            onPressed: () => _showClassFormDialog(context),
-            icon: const Icon(Icons.add),
-            label: const Text('Tạo lớp học đầu tiên'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildClassTable(List<ClassModel> classes) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    
     return Container(
       margin: const EdgeInsets.all(AppDimensions.paddingLarge),
       constraints: const BoxConstraints(minWidth: 1200),
@@ -218,7 +211,7 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
             ],
           ),
           ...classes.asMap().entries.map((entry) {
-            return _buildTableRow(entry.key + 1, entry.value);
+            return _buildTableRow(startIndex + entry.key + 1, entry.value);
           }),
         ],
       ),
@@ -304,7 +297,6 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
               AdminDetailRow(label: 'ID', value: classModel.id),
               AdminDetailRow(label: 'Mô tả', value: classModel.description),
               AdminDetailRow(label: 'Giáo viên', value: _getTeacherName(classModel.teacherId)),
-
               AdminDetailRow(label: 'Số thành viên', value: classModel.memberCount.toString()),
               AdminDetailRow(label: 'Số bộ thẻ', value: classModel.lessonCount.toString()),
               AdminDetailRow(label: 'Thành viên', value: memberNames.join(', ')),

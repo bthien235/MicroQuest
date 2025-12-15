@@ -16,13 +16,34 @@ class AdminLevelsSection extends StatefulWidget {
   State<AdminLevelsSection> createState() => _AdminLevelsSectionState();
 }
 
-class _AdminLevelsSectionState extends State<AdminLevelsSection> {
+class _AdminLevelsSectionState extends State<AdminLevelsSection>
+    with AutomaticKeepAliveClientMixin {
+  int _currentPage = 1;
+  static const int _itemsPerPage = 10;
+  bool _isInitialized = false;
+
+  @override
+  bool get wantKeepAlive => true;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<LevelProvider>().fetchAllLevels();
+      if (!_isInitialized) {
+        context.read<LevelProvider>().fetchAllLevels();
+        _isInitialized = true;
+      }
     });
+  }
+
+  List<dynamic> _getPaginatedLevels(List<dynamic> levels) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    final endIndex = (startIndex + _itemsPerPage).clamp(0, levels.length);
+    return levels.sublist(startIndex, endIndex);
+  }
+
+  int _getTotalPages(int totalItems) {
+    return (totalItems / _itemsPerPage).ceil().clamp(1, double.infinity).toInt();
   }
 
   void _showAddLevelDialog() {
@@ -109,104 +130,70 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    
     final provider = context.watch<LevelProvider>();
+    final totalPages = _getTotalPages(provider.levels.length);
+    final paginatedLevels = _getPaginatedLevels(provider.levels);
+
+    // Reset page if out of bounds
+    if (_currentPage > totalPages && totalPages > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() => _currentPage = totalPages);
+      });
+    }
 
     return Column(
       children: [
         // Header
-        Container(
-          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-          decoration: const BoxDecoration(
-            color: AppColors.cardBackground,
-            border: Border(
-              bottom: BorderSide(color: AppColors.borderLight, width: 1),
+        AdminSectionHeader(
+          icon: Icons.military_tech,
+          iconColor: AppColors.warning,
+          title: 'Quản lý Level',
+          subtitle: 'Cấu hình XP yêu cầu cho từng level',
+          stats: [
+            AdminStatChip(
+              icon: Icons.military_tech,
+              label: 'Tổng Level',
+              value: provider.levels.length.toString(),
+              color: AppColors.warning,
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.military_tech,
-                    color: AppColors.warning,
-                    size: 32,
-                  ),
-                  const SizedBox(width: AppDimensions.marginMedium),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Quản lý Level',
-                          style: AppTextStyles.heading1,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Cấu hình XP yêu cầu cho từng level',
-                          style: AppTextStyles.body2.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Stats
-                  AdminStatChip(
-                    icon: Icons.military_tech,
-                    label: 'Tổng Level',
-                    value: provider.levels.length.toString(),
-                    color: AppColors.warning,
-                  ),
-                ],
+          ],
+          actions: [
+            IconButton(
+              onPressed: () => provider.fetchAllLevels(),
+              icon: const Icon(Icons.refresh),
+              color: AppColors.primary,
+              tooltip: 'Tải lại',
+            ),
+            OutlinedButton.icon(
+              onPressed: _showBulkCreateDialog,
+              icon: const Icon(Icons.playlist_add),
+              label: const Text('Tạo nhiều level'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.paddingLarge,
+                  vertical: AppDimensions.paddingMedium,
+                ),
               ),
-              const SizedBox(height: AppDimensions.marginMedium),
-              // Actions
-              Wrap(
-                spacing: AppDimensions.marginMedium,
-                runSpacing: AppDimensions.marginSmall,
-                children: [
-                  // Refresh button
-                  IconButton(
-                    onPressed: () => provider.fetchAllLevels(),
-                    icon: const Icon(Icons.refresh),
-                    color: AppColors.primary,
-                    tooltip: 'Tải lại',
-                  ),
-                  // Bulk create button
-                  OutlinedButton.icon(
-                    onPressed: _showBulkCreateDialog,
-                    icon: const Icon(Icons.playlist_add),
-                    label: const Text('Tạo nhiều level'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.paddingLarge,
-                        vertical: AppDimensions.paddingMedium,
-                      ),
-                    ),
-                  ),
-                  // Add single level button
-                  ElevatedButton.icon(
-                    onPressed: _showAddLevelDialog,
-                    icon: const Icon(Icons.add),
-                    label: const Text('Thêm Level'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.paddingLarge,
-                        vertical: AppDimensions.paddingMedium,
-                      ),
-                    ),
-                  ),
-                ],
+            ),
+            ElevatedButton.icon(
+              onPressed: _showAddLevelDialog,
+              icon: const Icon(Icons.add),
+              label: const Text('Thêm Level'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.paddingLarge,
+                  vertical: AppDimensions.paddingMedium,
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-
         // Content
         Expanded(
           child: provider.levelsState.isLoading && provider.levels.isEmpty
@@ -234,42 +221,36 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection> {
                       ),
                     )
                   : provider.levels.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.military_tech_outlined,
-                                size: 64,
-                                color: AppColors.textSecondary,
-                              ),
-                              const SizedBox(height: AppDimensions.marginMedium),
-                              const Text(
-                                'Chưa có level nào',
-                                style: AppTextStyles.heading2,
-                              ),
-                              const SizedBox(height: AppDimensions.marginSmall),
-                              TextButton.icon(
-                                onPressed: _showBulkCreateDialog,
-                                icon: const Icon(Icons.playlist_add),
-                                label: const Text('Tạo nhiều level ngay'),
-                              ),
-                            ],
-                          ),
+                      ? AdminEmptyState(
+                          icon: Icons.military_tech_outlined,
+                          title: 'Chưa có level nào',
+                          actionLabel: 'Tạo nhiều level ngay',
+                          onAction: _showBulkCreateDialog,
                         )
                       : SingleChildScrollView(
                           scrollDirection: Axis.vertical,
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
-                            child: _buildLevelsTable(provider),
+                            child: _buildLevelsTable(provider, paginatedLevels),
                           ),
                         ),
         ),
+        // Pagination
+        if (provider.levels.isNotEmpty)
+          AdminPagination(
+            currentPage: _currentPage,
+            totalPages: totalPages,
+            totalItems: provider.levels.length,
+            itemsPerPage: _itemsPerPage,
+            onPageChanged: (page) => setState(() => _currentPage = page),
+          ),
       ],
     );
   }
 
-  Widget _buildLevelsTable(LevelProvider provider) {
+  Widget _buildLevelsTable(LevelProvider provider, List<dynamic> paginatedLevels) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    
     return Container(
       margin: const EdgeInsets.all(AppDimensions.paddingLarge),
       constraints: const BoxConstraints(minWidth: 800),
@@ -280,26 +261,25 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection> {
       ),
       child: Table(
         columnWidths: const {
-          0: FlexColumnWidth(0.5), // #
-          1: FlexColumnWidth(1), // Level
-          2: FlexColumnWidth(1.5), // XP Yêu cầu
-          3: FlexColumnWidth(1.5), // XP để lên level tiếp
-          4: FlexColumnWidth(1), // Thao tác
+          0: FlexColumnWidth(0.5),
+          1: FlexColumnWidth(1),
+          2: FlexColumnWidth(1.5),
+          3: FlexColumnWidth(1.5),
+          4: FlexColumnWidth(1),
         },
         border: const TableBorder(
           horizontalInside: BorderSide(color: AppColors.borderLight, width: 1),
         ),
         children: [
-          // Header
-          TableRow(
+          const TableRow(
             decoration: BoxDecoration(
               color: AppColors.secondaryBackground,
-              borderRadius: const BorderRadius.only(
+              borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(AppDimensions.radiusMedium),
                 topRight: Radius.circular(AppDimensions.radiusMedium),
               ),
             ),
-            children: const [
+            children: [
               AdminTableHeader(text: '#'),
               AdminTableHeader(text: 'Level'),
               AdminTableHeader(text: 'XP Yêu Cầu'),
@@ -307,18 +287,18 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection> {
               AdminTableHeader(text: 'Thao Tác'),
             ],
           ),
-          // Rows
-          ...provider.levels.asMap().entries.map((entry) {
+          ...paginatedLevels.asMap().entries.map((entry) {
             final index = entry.key;
             final level = entry.value;
-            final nextLevel = index < provider.levels.length - 1
-                ? provider.levels[index + 1]
+            final globalIndex = startIndex + index;
+            final nextLevel = globalIndex < provider.levels.length - 1
+                ? provider.levels[globalIndex + 1]
                 : null;
-            final xpToNextLevel = nextLevel != null
-                ? nextLevel.xpRequired - level.xpRequired
+            final int? xpToNextLevel = nextLevel != null
+                ? (nextLevel.xpRequired - level.xpRequired) as int
                 : null;
 
-            return _buildTableRow(index + 1, level, xpToNextLevel);
+            return _buildTableRow(startIndex + index + 1, level, xpToNextLevel);
           }),
         ],
       ),
