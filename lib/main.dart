@@ -22,6 +22,10 @@ import 'package:microquest/api/user_api.dart';
 import 'package:microquest/repositories/user_repository.dart';
 import 'package:microquest/api/class_api.dart';
 import 'package:microquest/repositories/class_repository.dart';
+import 'package:microquest/api/gemini_api.dart';
+import 'package:microquest/repositories/ai_suggestion_repository.dart';
+import 'package:microquest/providers/ai_suggestion_provider.dart';
+import 'package:microquest/core/config/app_config.dart';
 
 
 void main() async {
@@ -32,6 +36,13 @@ void main() async {
   // if (kIsWeb) {
   //   usePathUrlStrategy();
   // }
+
+  // Initialize app configuration (load .env)
+  try {
+    await AppConfig.initialize();
+  } catch (e) {
+    debugPrint('AppConfig initialization error: $e');
+  }
 
   try {
     await Firebase.initializeApp(
@@ -103,6 +114,16 @@ class MyApp extends StatelessWidget {
         // Match Room Provider
         ChangeNotifierProvider(
           create: (_) => MatchRoomProvider(),
+        ),
+
+        // AI Suggestion Provider
+        ChangeNotifierProvider(
+          create: (_) => AISuggestionProvider(
+            AISuggestionRepository(
+              geminiApi: GeminiApi(apiKey: AppConfig.geminiApiKey),
+              lessonApi: LessonApi(),
+            ),
+          ),
         ),
       ],
       child: MaterialApp(

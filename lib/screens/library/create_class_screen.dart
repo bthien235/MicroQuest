@@ -3,14 +3,20 @@ import 'package:provider/provider.dart';
 import 'package:microquest/providers/class_provider.dart';
 import 'package:microquest/providers/lesson_provider.dart';
 import 'package:microquest/providers/auth_provider.dart';
+import 'package:microquest/providers/ai_suggestion_provider.dart';
 import 'package:microquest/routes/route_names.dart';
 import 'package:microquest/models/class_model.dart';
 import 'package:microquest/models/lesson_model.dart';
+import 'package:microquest/models/ai_suggestion_result_model.dart';
+import 'package:microquest/models/suggested_lesson_model.dart';
+import 'package:microquest/models/card_model.dart';
 import 'package:microquest/widgets/common/app_scaffold.dart';
 import 'package:microquest/widgets/common/loading_indicator.dart';
 import 'package:microquest/widgets/common/empty_state_view.dart';
 import 'package:microquest/widgets/forms/app_text_field.dart';
 import 'package:microquest/widgets/buttons/primary_button.dart';
+import 'package:microquest/widgets/ai_suggestion/ai_suggestion_dialog.dart';
+import 'package:microquest/core/config/app_config.dart';
 
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
@@ -37,6 +43,9 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
   List<LessonModel> _availableLessons = [];
   bool _isLoadingLessons = false;
   bool _isInitLoading = false;
+
+  // New lessons to be created from AI suggestion
+  final List<SuggestedLesson> _newLessonsToCreate = [];
 
   @override
   void initState() {
@@ -329,82 +338,7 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
                           const SizedBox(height: 20),
 
                           // Upload and AI Buttons
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Tính năng tải tài liệu đang phát triển',
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                  icon: const Icon(
-                                    Icons.upload_file,
-                                    color: AppColors.textPrimary,
-                                    size: 20,
-                                  ),
-                                  label: const Text(
-                                    'Tải tài liệu',
-                                    style: AppTextStyles.body1,
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: AppDimensions.paddingMedium,
-                                    ),
-                                    side: BorderSide(
-                                      color: AppColors.borderTransparent,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Tính năng AI đang phát triển',
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                  icon: const Icon(
-                                    Icons.auto_awesome,
-                                    color: AppColors.primaryLight,
-                                    size: 20,
-                                  ),
-                                  label: const Text(
-                                    'Gợi ý AI',
-                                    style: AppTextStyles.body1,
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: AppDimensions.paddingMedium,
-                                    ),
-                                    side: BorderSide(
-                                      color: AppColors.primaryLight.withValues(
-                                        alpha: 0.5,
-                                      ),
-                                    ),
-                                    backgroundColor: AppColors.primary.withValues(
-                                      alpha: 0.1,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                          _buildAIButtons(),
                         ],
                       ),
                     ),
@@ -459,7 +393,7 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
                     ),
                     const SizedBox(height: 12),
 
-                    if (_selectedLessons.isEmpty)
+                    if (_selectedLessons.isEmpty && _newLessonsToCreate.isEmpty)
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(32),
@@ -476,62 +410,160 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
                         ),
                       )
                     else
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: _selectedLessons.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final lesson = _selectedLessons[index];
-                          final authProvider = Provider.of<AuthProvider>(
-                            context,
-                            listen: false,
-                          );
-                          return Container(
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1A1F3A),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.borderTransparent),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Existing lessons
+                          if (_selectedLessons.isNotEmpty) ...[
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: _selectedLessons.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final lesson = _selectedLessons[index];
+                                final authProvider = Provider.of<AuthProvider>(
+                                  context,
+                                  listen: false,
+                                );
+                                return Container(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF1A1F3A),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: AppColors.borderTransparent),
+                                  ),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.all(AppDimensions.paddingMedium),
+                                    leading: Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary.withValues(alpha: 0.2),
+                                        borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                                      ),
+                                      child: const Icon(
+                                        Icons.style,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                    title: Text(
+                                      lesson.title,
+                                      style: AppTextStyles.body1.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    subtitle: Text(
+                                      '${lesson.totalCards} thẻ • ${lesson.creatorId == authProvider.user?.uid ? "Bạn tạo" : "Được chia sẻ"}',
+                                      style: AppTextStyles.caption,
+                                    ),
+                                    trailing: IconButton(
+                                      icon: const Icon(
+                                        Icons.remove_circle_outline,
+                                        color: AppColors.error,
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          _selectedLessons.removeAt(index);
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.all(AppDimensions.paddingMedium),
-                              leading: Container(
-                                width: 48,
-                                height: 48,
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(alpha: 0.2),
-                                  borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-                                ),
-                                child: const Icon(
-                                  Icons.style,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              title: Text(
-                                lesson.title,
-                                style: AppTextStyles.body1.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              subtitle: Text(
-                                '${lesson.totalCards} thẻ • ${lesson.creatorId == authProvider.user?.uid ? "Bạn tạo" : "Được chia sẻ"}',
-                                style: AppTextStyles.caption,
-                              ),
-                              trailing: IconButton(
-                                icon: const Icon(
-                                  Icons.remove_circle_outline,
-                                  color: AppColors.error,
-                                ),
-                                onPressed: () {
-                                  setState(() {
-                                    _selectedLessons.removeAt(index);
-                                  });
-                                },
+                          ],
+                          // New lessons from AI suggestion
+                          if (_newLessonsToCreate.isNotEmpty) ...[
+                            if (_selectedLessons.isNotEmpty)
+                              const SizedBox(height: 16),
+                            Text(
+                              'Học phần mới từ AI (${_newLessonsToCreate.length})',
+                              style: AppTextStyles.label.copyWith(
+                                color: AppColors.primary,
                               ),
                             ),
-                          );
-                        },
+                            const SizedBox(height: 8),
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: _newLessonsToCreate.length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final newLesson = _newLessonsToCreate[index];
+                                return Container(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF1A1F3A),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: AppColors.primary.withValues(alpha: 0.3),
+                                    ),
+                                  ),
+                                  child: ListTile(
+                                    contentPadding: const EdgeInsets.all(AppDimensions.paddingMedium),
+                                    leading: Container(
+                                      width: 48,
+                                      height: 48,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.primary.withValues(alpha: 0.2),
+                                        borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                                      ),
+                                      child: const Icon(
+                                        Icons.auto_awesome,
+                                        color: AppColors.primary,
+                                      ),
+                                    ),
+                                    title: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            newLesson.title,
+                                            style: AppTextStyles.body1.copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primary.withValues(alpha: 0.2),
+                                            borderRadius: BorderRadius.circular(4),
+                                          ),
+                                          child: Text(
+                                            'Mới',
+                                            style: AppTextStyles.caption.copyWith(
+                                              color: AppColors.primary,
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    subtitle: Text(
+                                      '${newLesson.cardCount} thẻ • Sẽ được tạo khi lưu',
+                                      style: AppTextStyles.caption,
+                                    ),
+                                    trailing: IconButton(
+                                      icon: const Icon(
+                                        Icons.remove_circle_outline,
+                                        color: AppColors.error,
+                                      ),
+                                      onPressed: () {
+                                        setState(() {
+                                          _newLessonsToCreate.removeAt(index);
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        ],
                       ),
                   ],
                 ),
@@ -623,10 +655,52 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
                 curr.createdAt.isAfter(next.createdAt) ? curr : next,
           );
 
-          // Add selected lessons to the class
+          // Add selected existing lessons to the class
           if (_selectedLessons.isNotEmpty) {
             for (var lesson in _selectedLessons) {
               await classProvider.addLessonToClass(newClass.id, lesson.id);
+            }
+          }
+
+          // Create new lessons from AI suggestion and add to class
+          if (_newLessonsToCreate.isNotEmpty) {
+            final lessonProvider = Provider.of<LessonProvider>(
+              context,
+              listen: false,
+            );
+            
+            for (var suggestedLesson in _newLessonsToCreate) {
+              // Convert SuggestedCard to CardModel
+              final cards = suggestedLesson.cards.asMap().entries.map((entry) => CardModel(
+                id: '', // Will be generated by Firebase
+                front: entry.value.front,
+                back: entry.value.back,
+                order: entry.key,
+                difficulty: 'easy',
+              )).toList();
+
+              // Create the lesson with cards
+              final success = await lessonProvider.createLessonWithCards(
+                title: suggestedLesson.title,
+                description: suggestedLesson.description,
+                creatorId: authProvider.user!.uid,
+                isPublic: false,
+                tags: [],
+                cards: cards,
+              );
+
+              // Find the newly created lesson and add to class
+              if (success) {
+                // Get the latest lesson with matching title
+                final createdLesson = lessonProvider.userLessons.firstWhere(
+                  (l) => l.title == suggestedLesson.title,
+                  orElse: () => lessonProvider.userLessons.reduce(
+                    (curr, next) =>
+                        curr.createdAt.isAfter(next.createdAt) ? curr : next,
+                  ),
+                );
+                await classProvider.addLessonToClass(newClass.id, createdLesson.id);
+              }
             }
           }
 
@@ -671,15 +745,363 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
         _selectedLessons.add(result);
       });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Đã thêm bộ thẻ "${result.title}" vào lớp'),
-          backgroundColor: AppColors.success,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Đã thêm bộ thẻ "${result.title}" vào lớp'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
 
       // Also refresh available lessons list
       _loadAvailableLessons();
     }
+  }
+
+  /// Build AI buttons section (Upload document + AI suggestion)
+  Widget _buildAIButtons() {
+    return Consumer<AISuggestionProvider>(
+      builder: (context, aiProvider, child) {
+        final isProcessing = aiProvider.suggestionState.isLoading;
+        final hasUploadedFile = aiProvider.hasUploadedFile;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                // Upload document button
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: isProcessing ? null : _handleUploadDocument,
+                    icon: Icon(
+                      hasUploadedFile ? Icons.check_circle : Icons.upload_file,
+                      color: hasUploadedFile
+                          ? AppColors.success
+                          : AppColors.textPrimary,
+                      size: 20,
+                    ),
+                    label: Text(
+                      hasUploadedFile ? 'Đã tải file' : 'Tải tài liệu',
+                      style: AppTextStyles.body1.copyWith(
+                        color: hasUploadedFile
+                            ? AppColors.success
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppDimensions.paddingMedium,
+                      ),
+                      side: BorderSide(
+                        color: hasUploadedFile
+                            ? AppColors.success
+                            : AppColors.borderTransparent,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppDimensions.radiusSmall),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // AI suggestion button
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: isProcessing ? null : _handleAISuggestion,
+                    icon: isProcessing
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primaryLight,
+                            ),
+                          )
+                        : const Icon(
+                            Icons.auto_awesome,
+                            color: AppColors.primaryLight,
+                            size: 20,
+                          ),
+                    label: Text(
+                      isProcessing ? 'Đang xử lý...' : 'Gợi ý AI',
+                      style: AppTextStyles.body1,
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppDimensions.paddingMedium,
+                      ),
+                      side: BorderSide(
+                        color: AppColors.primaryLight.withValues(alpha: 0.5),
+                      ),
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppDimensions.radiusSmall),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            // Show uploaded file info
+            if (hasUploadedFile && aiProvider.uploadedFile != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.description,
+                      size: 16,
+                      color: AppColors.textSecondary,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        aiProvider.uploadedFile!.name,
+                        style: AppTextStyles.caption.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        size: 16,
+                        color: AppColors.textSecondary,
+                      ),
+                      onPressed: () {
+                        aiProvider.clearUploadedFile();
+                      },
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ),
+              ),
+            // Show progress message
+            if (isProcessing && aiProvider.progressMessage != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  aiProvider.progressMessage!,
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            // Show error message
+            if (aiProvider.suggestionState.isError)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  aiProvider.suggestionState.errorMessage ?? 'Có lỗi xảy ra',
+                  style: AppTextStyles.caption.copyWith(
+                    color: AppColors.error,
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// Handle upload document button press
+  Future<void> _handleUploadDocument() async {
+    // Check if Gemini API is configured
+    if (!AppConfig.isGeminiConfigured) {
+      _showApiKeyNotConfiguredDialog();
+      return;
+    }
+
+    final aiProvider = Provider.of<AISuggestionProvider>(
+      context,
+      listen: false,
+    );
+
+    final success = await aiProvider.pickAndParseDocument();
+
+    if (success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Đã tải tài liệu thành công'),
+          backgroundColor: AppColors.success,
+        ),
+      );
+    } else if (!success && mounted && aiProvider.suggestionState.isError) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            aiProvider.suggestionState.errorMessage ?? 'Không thể đọc tài liệu',
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  /// Handle AI suggestion button press
+  Future<void> _handleAISuggestion() async {
+    // Check if Gemini API is configured
+    if (!AppConfig.isGeminiConfigured) {
+      _showApiKeyNotConfiguredDialog();
+      return;
+    }
+
+    final aiProvider = Provider.of<AISuggestionProvider>(
+      context,
+      listen: false,
+    );
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+    if (authProvider.user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Vui lòng đăng nhập để sử dụng tính năng này'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    // Determine content to analyze
+    String? contentToAnalyze;
+
+    // Priority: uploaded file content > form content
+    if (aiProvider.hasExtractedContent) {
+      contentToAnalyze = aiProvider.extractedContent;
+    } else {
+      // Use form content if available
+      final className = _classNameController.text.trim();
+      final description = _descriptionController.text.trim();
+
+      if (className.isNotEmpty || description.isNotEmpty) {
+        contentToAnalyze = '''
+Tên lớp học: $className
+Mô tả: $description
+''';
+      }
+    }
+
+    if (contentToAnalyze == null || contentToAnalyze.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Vui lòng tải tài liệu hoặc nhập thông tin lớp học trước',
+          ),
+          backgroundColor: AppColors.warning,
+        ),
+      );
+      return;
+    }
+
+    // Generate suggestion
+    final success = await aiProvider.generateSuggestion(
+      userId: authProvider.user!.uid,
+      additionalContent: contentToAnalyze,
+    );
+
+    if (success && mounted && aiProvider.hasSuggestion) {
+      // Show suggestion dialog
+      final result = await AISuggestionDialog.show(
+        context,
+        suggestion: aiProvider.suggestion!,
+      );
+
+      if (result != null && mounted) {
+        _applySuggestion(result);
+      }
+    } else if (!success && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            aiProvider.suggestionState.errorMessage ?? 'Không thể tạo gợi ý',
+          ),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
+  }
+
+  /// Apply AI suggestion to form
+  void _applySuggestion(AISuggestionResult suggestion) {
+    setState(() {
+      // Apply class name and description
+      _classNameController.text = suggestion.suggestedClassName;
+      _descriptionController.text = suggestion.suggestedDescription;
+
+      // Clear previous new lessons to create
+      _newLessonsToCreate.clear();
+
+      // Process suggested lessons
+      for (final suggestedLesson in suggestion.suggestedLessons) {
+        if (suggestedLesson.isExisting && suggestedLesson.existingLessonId != null) {
+          // Find existing lesson and add to selected
+          final existingLesson = _availableLessons.firstWhere(
+            (l) => l.id == suggestedLesson.existingLessonId,
+            orElse: () => LessonModel(
+              id: suggestedLesson.existingLessonId!,
+              title: suggestedLesson.title,
+              description: suggestedLesson.description,
+              creatorId: '',
+              isPublic: false,
+              tags: [],
+              totalCards: suggestedLesson.cardCount,
+              studyCount: 0,
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+          );
+
+          // Avoid duplicates (Requirement 5.5)
+          if (!_selectedLessons.any((l) => l.id == existingLesson.id)) {
+            _selectedLessons.add(existingLesson);
+          }
+        } else {
+          // New lesson to be created
+          _newLessonsToCreate.add(suggestedLesson);
+        }
+      }
+    });
+
+    // Clear AI provider state
+    Provider.of<AISuggestionProvider>(context, listen: false).clearSuggestion();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Đã áp dụng gợi ý: ${suggestion.existingLessonCount} lesson có sẵn, ${suggestion.newLessonCount} lesson mới',
+        ),
+        backgroundColor: AppColors.success,
+      ),
+    );
+  }
+
+  /// Show dialog when API key is not configured
+  void _showApiKeyNotConfiguredDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBackground,
+        title: const Text(
+          'Chưa cấu hình API',
+          style: AppTextStyles.heading3,
+        ),
+        content: const Text(
+          'Tính năng AI cần cấu hình Gemini API key. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
+          style: AppTextStyles.body2,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Đóng'),
+          ),
+        ],
+      ),
+    );
   }
 }

@@ -33,3 +33,27 @@ class NetworkException extends AppException {
 class DataException extends AppException {
   DataException(super.message);
 }
+
+/// Exception for file format errors
+/// Used when unsupported file format is selected
+class FileFormatException extends AppException {
+  FileFormatException(super.message);
+}
+
+/// Exception for file size errors
+/// Used when file exceeds size limit
+class FileSizeException extends AppException {
+  FileSizeException(super.message);
+}
+
+/// Exception for file parsing errors
+/// Used when file content extraction fails
+class ParseException extends AppException {
+  ParseException(super.message);
+}
+
+/// Exception for API errors
+/// Used when external API calls fail
+class ApiException extends AppException {
+  ApiException(super.message);
+}

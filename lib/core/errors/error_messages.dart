@@ -58,4 +58,45 @@ class ErrorMessages {
   // ============ Generic Errors ============
   static const String unknownError = 'Đã xảy ra lỗi không xác định';
   static const String operationFailed = 'Thao tác thất bại';
+
+  // ============ Document Parser Errors ============
+  static const String unsupportedFileFormat =
+      'Định dạng file không được hỗ trợ. Vui lòng chọn file Word, Excel, TXT hoặc PDF.';
+  static const String fileTooLarge =
+      'File quá lớn. Vui lòng chọn file nhỏ hơn 10MB.';
+  static const String fileParseError =
+      'Không thể đọc nội dung file. Vui lòng kiểm tra file và thử lại.';
+  static const String emptyFileContent =
+      'File không có nội dung. Vui lòng chọn file khác.';
+  static const String noFileSelected = 'Chưa chọn file nào.';
+
+  // ============ AI Suggestion Errors ============
+  static const String aiConnectionError =
+      'Không thể kết nối đến AI. Vui lòng thử lại sau.';
+  static const String aiResponseInvalid =
+      'Phản hồi AI không hợp lệ. Vui lòng thử lại.';
+  static const String noContentToAnalyze =
+      'Vui lòng tải tài liệu hoặc nhập thông tin lớp học trước.';
+
+  // ============ Suggestion Validation Errors ============
+  static const String suggestionClassNameTooShort =
+      'Tên lớp học phải có ít nhất 5 ký tự.';
+  static const String suggestionClassNameTooLong =
+      'Tên lớp học không được vượt quá 100 ký tự.';
+  static const String suggestionDescriptionTooShort =
+      'Mô tả phải có ít nhất 10 ký tự.';
+  static const String suggestionDescriptionTooLong =
+      'Mô tả không được vượt quá 500 ký tự.';
+  static const String suggestionFlashcardFrontTooShort =
+      'Mặt trước flashcard phải có ít nhất 2 ký tự.';
+  static const String suggestionFlashcardBackTooShort =
+      'Mặt sau flashcard phải có ít nhất 2 ký tự.';
+  static const String suggestionDuplicateLessonTitle =
+      'Tiêu đề bài học bị trùng lặp trong gợi ý.';
+  static const String suggestionEmptyClassName =
+      'Tên lớp học không được để trống.';
+  static const String suggestionEmptyDescription =
+      'Mô tả không được để trống.';
+  static const String suggestionEmptyLessonTitle =
+      'Tiêu đề bài học không được để trống.';
 }
