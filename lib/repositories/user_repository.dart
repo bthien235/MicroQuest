@@ -88,13 +88,31 @@ class UserRepository {
     }
   }
 
-  /// Update user XP and level
+  /// Update user XP and automatically recalculate level
   Future<void> updateUserXP(String uid, int xpToAdd) async {
     try {
       UserValidator.validateUserId(uid);
       UserValidator.validateXP(xpToAdd);
 
-      await _userApi.updateUserXP(uid, xpToAdd);
+      // Lấy thông tin user hiện tại
+      final user = await getUserById(uid);
+      if (user == null) {
+        throw Exception('User không tồn tại');
+      }
+
+      // Tính XP mới
+      int newXp = user.xp + xpToAdd;
+      if (newXp < 0) newXp = 0;
+
+      // Lấy danh sách level configs và tính level mới
+      final levels = await _levelRepository.getAllLevels();
+      int newLevel = user.level;
+      if (levels.isNotEmpty) {
+        newLevel = _levelRepository.calculateLevelFromXp(newXp, levels);
+      }
+
+      // Cập nhật cả XP và level
+      await _userApi.updateUserXPAndLevel(uid, newXp, newLevel);
     } catch (e) {
       throw Exception(ErrorHandler.handleFirestoreError(e));
     }
@@ -404,6 +422,39 @@ class UserRepository {
     try {
       final levels = await _levelRepository.getAllLevels();
       return _levelRepository.getXpToNextLevel(currentXp, currentLevel, levels);
+    } catch (e) {
+      throw Exception(ErrorHandler.handleFirestoreError(e));
+    }
+  }
+
+  /// Sync user level based on current XP
+  /// Gọi khi cần đồng bộ level với XP thực tế (ví dụ: khi login, khi vào profile)
+  Future<bool> syncUserLevel(String uid) async {
+    try {
+      UserValidator.validateUserId(uid);
+
+      // Lấy thông tin user hiện tại
+      final user = await getUserById(uid);
+      if (user == null) {
+        return false;
+      }
+
+      // Lấy danh sách level configs
+      final levels = await _levelRepository.getAllLevels();
+      if (levels.isEmpty) {
+        return false;
+      }
+
+      // Tính level đúng dựa trên XP
+      final correctLevel = _levelRepository.calculateLevelFromXp(user.xp, levels);
+
+      // Nếu level khác với level hiện tại, cập nhật
+      if (correctLevel != user.level) {
+        await _userApi.updateUserLevel(uid, correctLevel);
+        return true;
+      }
+
+      return false;
     } catch (e) {
       throw Exception(ErrorHandler.handleFirestoreError(e));
     }

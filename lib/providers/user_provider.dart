@@ -71,13 +71,16 @@ class UserProvider extends BaseProvider {
 
     // Listen to user document changes (streak, xp, level, currentLearningProgress)
     _userStreamSubscription = _userRepository.getUserStreamWithProgress(uid).listen(
-      (result) {
+      (result) async {
         final userModel = result['user'] as UserModel?;
         final progress = result['currentLearningProgress'] as CurrentLearningProgressModel?;
         
         if (userModel != null) {
           // Kiểm tra streak có thay đổi không để refresh weekly data
           final streakChanged = _user != null && _user!.streak != userModel.streak;
+          
+          // Kiểm tra XP có thay đổi không để sync level
+          final xpChanged = _user != null && _user!.xp != userModel.xp;
           
           _user = userModel;
           _currentLearningProgress = progress;
@@ -86,6 +89,11 @@ class UserProvider extends BaseProvider {
           // Nếu streak thay đổi, refresh weekly streak data
           if (streakChanged) {
             fetchWeeklyStreakData(uid);
+          }
+          
+          // Nếu XP thay đổi, sync level để đảm bảo realtime
+          if (xpChanged) {
+            await syncUserLevel();
           }
         }
       },
@@ -232,6 +240,24 @@ class UserProvider extends BaseProvider {
       await fetchCurrentUser();
     }
     return success;
+  }
+
+  /// Sync user level based on current XP
+  /// Gọi khi cần đồng bộ level với XP thực tế
+  Future<bool> syncUserLevel() async {
+    if (_user == null) return false;
+
+    try {
+      final updated = await _userRepository.syncUserLevel(_user!.uid);
+      if (updated) {
+        await fetchCurrentUser();
+      }
+      return updated;
+    } catch (e) {
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
   }
 
   /// Update user progress for a lesson

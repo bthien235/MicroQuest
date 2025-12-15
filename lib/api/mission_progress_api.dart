@@ -39,6 +39,24 @@ class MissionProgressApi {
     }
   }
 
+  /// Lấy tất cả mission progress với status = completed
+  Future<List<MissionProgressModel>> getCompletedProgress(String uid) async {
+    try {
+      final snapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('missionProgress')
+          .where('status', isEqualTo: 'completed')
+          .get();
+
+      return snapshot.docs
+          .map((doc) => MissionProgressModel.fromFirestore(doc))
+          .toList();
+    } catch (e) {
+      rethrow;
+    }
+  }
+
   /// Đánh dấu mission đã hoàn thành
   Future<void> markCompleted(String uid, MissionModel mission) async {
     try {

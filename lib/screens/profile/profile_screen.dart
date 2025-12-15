@@ -3,13 +3,16 @@ import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/providers/user_provider.dart';
+import 'package:microquest/providers/level_provider.dart';
 import 'package:microquest/routes/route_names.dart';
 import 'package:microquest/routes/navigation_service.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
 import 'package:microquest/widgets/common/confirmation_dialog.dart';
-import 'package:microquest/widgets/cards/stat_card.dart';
+import 'package:microquest/widgets/dialogs/level_progress_dialog.dart';
+import 'package:microquest/widgets/dialogs/longest_streak_calendar_dialog.dart';
+import 'package:microquest/widgets/dialogs/xp_history_dialog.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -23,11 +26,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     // Load user data khi màn hình được khởi tạo
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final userProvider = context.read<UserProvider>();
+      final levelProvider = context.read<LevelProvider>();
       // Luôn fetch để có data mới nhất
-      userProvider.fetchCurrentUser();
+      await userProvider.fetchCurrentUser();
+      // Sync level với XP thực tế
+      await userProvider.syncUserLevel();
+      // Load level configs nếu chưa có
+      if (levelProvider.levels.isEmpty) {
+        await levelProvider.fetchAllLevels();
+      }
     });
+  }
+
+  void _showLevelProgressDialog() {
+    LevelProgressDialog.show(context);
+  }
+
+  void _showLongestStreakDialog() {
+    final userProvider = context.read<UserProvider>();
+    final user = userProvider.user;
+    if (user != null) {
+      LongestStreakCalendarDialog.show(
+        context,
+        userProvider,
+        user.longestStreak,
+      );
+    }
+  }
+
+  void _showXpHistoryDialog() {
+    XpHistoryDialog.show(context);
   }
 
   Future<void> _handleLogout() async {
@@ -351,7 +381,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        'Thành viên từ ${user.createdAt.year} • Cấp ${user.level}',
+                                        'Thành viên từ ${user.createdAt.year}',
                                         style: TextStyle(
                                           color: Colors.grey.shade400,
                                           fontSize: 13,
@@ -367,113 +397,65 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                         const SizedBox(height: 12),
 
-                        // Stats Cards
+                        // Achievements Section
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Expanded(
-                                child: StatCard(
-                                  icon: Icons.local_fire_department,
-                                  value: '${user.streak}',
-                                  label: 'Chuỗi ngày',
+                              const Text(
+                                'Thành tựu',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: StatCard(
-                                  icon: Icons.star,
-                                  value: '${user.xp}',
-                                  label: 'XP tổng',
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.cardBackground,
+                                  borderRadius: BorderRadius.circular(
+                                    AppDimensions.radiusMedium,
+                                  ),
+                                  border: Border.all(
+                                    color: AppColors.borderLight,
+                                    width: 1,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: StatCard(
-                                  icon: Icons.emoji_events,
-                                  value: '${user.longestStreak}',
-                                  label: 'Kỷ lục',
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    _buildAchievementItem(
+                                      icon: Icons.military_tech,
+                                      value: '${user.level}',
+                                      label: 'Cấp',
+                                      color: AppColors.warning,
+                                      onTap: _showLevelProgressDialog,
+                                    ),
+                                    _buildAchievementDivider(),
+                                    _buildAchievementItem(
+                                      icon: Icons.local_fire_department,
+                                      value: '${user.longestStreak}',
+                                      label: 'Chuỗi dài nhất',
+                                      color: Colors.orange,
+                                      onTap: _showLongestStreakDialog,
+                                    ),
+                                    _buildAchievementDivider(),
+                                    _buildAchievementItem(
+                                      icon: Icons.star,
+                                      value: '${user.xp}',
+                                      label: 'XP',
+                                      color: Colors.amber,
+                                      onTap: _showXpHistoryDialog,
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
                         ),
-
-            const SizedBox(height: 12),
-
-            // Badges Section
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Huy hiệu',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.cardBackground,
-                      borderRadius: BorderRadius.circular(
-                        AppDimensions.radiusMedium,
-                      ),
-                      border: Border.all(
-                        color: AppColors.borderLight,
-                        width: 1,
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            _buildBadgeItem(
-                              icon: Icons.emoji_events,
-                              label: 'Tân thủ',
-                              color: Colors.amber,
-                              isUnlocked: true,
-                            ),
-                            _buildBadgeItem(
-                              icon: Icons.local_fire_department,
-                              label: 'Nhiệm vụ',
-                              color: Colors.orange,
-                              isUnlocked: true,
-                            ),
-                            _buildBadgeItem(
-                              icon: Icons.track_changes,
-                              label: 'Mục tiêu',
-                              color: Colors.blue,
-                              isUnlocked: false,
-                            ),
-                            _buildBadgeItem(
-                              icon: Icons.star,
-                              label: 'Xuất sắc',
-                              color: Colors.purple,
-                              isUnlocked: false,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          'Thu thập huy hiệu bằng cách hoàn thành bài học',
-                          style: TextStyle(
-                            color: Colors.grey.shade500,
-                            fontSize: 12,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
 
                         const SizedBox(height: 12),
 
@@ -605,57 +587,60 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildBadgeItem({
+  Widget _buildAchievementItem({
     required IconData icon,
+    required String value,
     required String label,
     required Color color,
-    required bool isUnlocked,
+    VoidCallback? onTap,
   }) {
-    return Column(
-      children: [
-        Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            color: isUnlocked
-                ? color.withValues(alpha: 0.15)
-                : Colors.grey.shade900.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: isUnlocked
-                  ? color.withValues(alpha: 0.6)
-                  : AppColors.borderLight,
-              width: 2,
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Column(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                color: color,
+                size: 24,
+              ),
             ),
-            boxShadow: isUnlocked
-                ? [
-                    BoxShadow(
-                      color: color.withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      spreadRadius: 0,
-                    ),
-                  ]
-                : null,
-          ),
-          child: Icon(
-            icon,
-            color: isUnlocked ? color : Colors.grey.shade700,
-            size: 24,
-          ),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              style: TextStyle(
+                color: Colors.grey.shade400,
+                fontSize: 12,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            color: isUnlocked ? Colors.white : Colors.grey.shade600,
-            fontSize: 10,
-            fontWeight: isUnlocked ? FontWeight.w600 : FontWeight.normal,
-          ),
-          textAlign: TextAlign.center,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
+      ),
+    );
+  }
+
+  Widget _buildAchievementDivider() {
+    return Container(
+      width: 1,
+      height: 60,
+      color: AppColors.borderLight,
     );
   }
 

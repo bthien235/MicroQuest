@@ -35,20 +35,24 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   /// Thử bắt đầu listening, retry nếu user chưa có
-  void _tryStartListening() {
+  void _tryStartListening() async {
     final authProvider = context.read<AuthProvider>();
     final userProvider = context.read<UserProvider>();
     final uid = authProvider.user?.uid;
     
     if (uid != null && uid.isNotEmpty) {
       userProvider.startListeningToUserChanges(uid);
+      // Sync level với XP thực tế khi vào app
+      await userProvider.syncUserLevel();
     } else {
       // Retry sau 500ms nếu user chưa load xong
-      Future.delayed(const Duration(milliseconds: 500), () {
+      Future.delayed(const Duration(milliseconds: 500), () async {
         if (mounted) {
           final retryUid = context.read<AuthProvider>().user?.uid;
           if (retryUid != null && retryUid.isNotEmpty) {
             context.read<UserProvider>().startListeningToUserChanges(retryUid);
+            // Sync level với XP thực tế
+            await context.read<UserProvider>().syncUserLevel();
           }
         }
       });

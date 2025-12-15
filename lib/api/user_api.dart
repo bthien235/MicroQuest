@@ -55,6 +55,23 @@ class UserApi {
     });
   }
 
+  /// Update user XP and level together
+  Future<void> updateUserXPAndLevel(String uid, int newXP, int newLevel) async {
+    await _firestore.collection('users').doc(uid).update({
+      'xp': newXP,
+      'level': newLevel,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Update only user level (for syncing)
+  Future<void> updateUserLevel(String uid, int newLevel) async {
+    await _firestore.collection('users').doc(uid).update({
+      'level': newLevel,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+  }
+
   /// Update user streak (schema mới dùng field streak thay vì currentStreak)
   Future<void> updateUserStreak(String uid) async {
     final userDoc = await _firestore.collection('users').doc(uid).get();
