@@ -1,37 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:microquest/providers/ai_suggestion_provider.dart';
-import 'package:microquest/core/constants/app_colors.dart';
-import 'package:microquest/core/constants/app_text_styles.dart';
-import 'package:microquest/core/constants/app_dimensions.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_dimensions.dart';
+import '../../core/constants/app_text_styles.dart';
+import '../../providers/ai_suggestion_provider.dart';
 
-/// Section chứa các nút AI (Upload document + AI suggestion)
-class AIButtonsSection extends StatelessWidget {
+/// Unified AI buttons widget for both class and studyset creation
+/// Supports two modes: class suggestion and lesson suggestion
+class AIButtonsWidget extends StatelessWidget {
   final VoidCallback onUploadDocument;
   final VoidCallback onAISuggestion;
+  
+  /// If true, uses lessonSuggestionState; otherwise uses suggestionState
+  final bool isLessonMode;
+  
+  /// Optional padding around the widget
+  final EdgeInsetsGeometry? padding;
 
-  const AIButtonsSection({
+  const AIButtonsWidget({
     super.key,
     required this.onUploadDocument,
     required this.onAISuggestion,
+    this.isLessonMode = false,
+    this.padding,
   });
 
   @override
   Widget build(BuildContext context) {
     return Consumer<AISuggestionProvider>(
       builder: (context, aiProvider, child) {
-        final isProcessing = aiProvider.suggestionState.isLoading;
+        final isProcessing = isLessonMode
+            ? aiProvider.lessonSuggestionState.isLoading
+            : aiProvider.suggestionState.isLoading;
         final hasUploadedFile = aiProvider.hasUploadedFile;
+        final errorMessage = isLessonMode
+            ? aiProvider.lessonSuggestionState.errorMessage
+            : aiProvider.suggestionState.errorMessage;
+        final hasError = isLessonMode
+            ? aiProvider.lessonSuggestionState.isError
+            : aiProvider.suggestionState.isError;
 
-        return Column(
+        Widget content = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildButtonRow(isProcessing, hasUploadedFile),
             _buildUploadedFileInfo(aiProvider, hasUploadedFile),
             _buildProgressMessage(aiProvider, isProcessing),
-            _buildErrorMessage(aiProvider),
+            if (hasError) _buildErrorMessage(errorMessage),
           ],
         );
+
+        if (padding != null) {
+          return Padding(padding: padding!, child: content);
+        }
+        return content;
       },
     );
   }
@@ -57,7 +79,10 @@ class AIButtonsSection extends StatelessWidget {
     );
   }
 
-  Widget _buildUploadedFileInfo(AISuggestionProvider aiProvider, bool hasUploadedFile) {
+  Widget _buildUploadedFileInfo(
+    AISuggestionProvider aiProvider,
+    bool hasUploadedFile,
+  ) {
     if (!hasUploadedFile || aiProvider.uploadedFile == null) {
       return const SizedBox.shrink();
     }
@@ -96,7 +121,10 @@ class AIButtonsSection extends StatelessWidget {
     );
   }
 
-  Widget _buildProgressMessage(AISuggestionProvider aiProvider, bool isProcessing) {
+  Widget _buildProgressMessage(
+    AISuggestionProvider aiProvider,
+    bool isProcessing,
+  ) {
     if (!isProcessing || aiProvider.progressMessage == null) {
       return const SizedBox.shrink();
     }
@@ -105,31 +133,23 @@ class AIButtonsSection extends StatelessWidget {
       padding: const EdgeInsets.only(top: 8),
       child: Text(
         aiProvider.progressMessage!,
-        style: AppTextStyles.caption.copyWith(
-          color: AppColors.primary,
-        ),
+        style: AppTextStyles.caption.copyWith(color: AppColors.primary),
       ),
     );
   }
 
-  Widget _buildErrorMessage(AISuggestionProvider aiProvider) {
-    if (!aiProvider.suggestionState.isError) {
-      return const SizedBox.shrink();
-    }
-
+  Widget _buildErrorMessage(String? message) {
     return Padding(
       padding: const EdgeInsets.only(top: 8),
       child: Text(
-        aiProvider.suggestionState.errorMessage ?? 'Có lỗi xảy ra',
-        style: AppTextStyles.caption.copyWith(
-          color: AppColors.error,
-        ),
+        message ?? 'Có lỗi xảy ra',
+        style: AppTextStyles.caption.copyWith(color: AppColors.error),
       ),
     );
   }
 }
 
-/// Nút upload tài liệu
+/// Upload document button
 class _UploadButton extends StatelessWidget {
   final bool isProcessing;
   final bool hasUploadedFile;
@@ -161,7 +181,9 @@ class _UploadButton extends StatelessWidget {
           vertical: AppDimensions.paddingMedium,
         ),
         side: BorderSide(
-          color: hasUploadedFile ? AppColors.success : AppColors.borderTransparent,
+          color: hasUploadedFile
+              ? AppColors.success
+              : AppColors.borderTransparent,
         ),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
@@ -171,7 +193,7 @@ class _UploadButton extends StatelessWidget {
   }
 }
 
-/// Nút gợi ý AI
+/// AI suggestion button
 class _AISuggestionButton extends StatelessWidget {
   final bool isProcessing;
   final VoidCallback onPressed;

@@ -12,15 +12,15 @@ import 'package:microquest/models/suggested_lesson_model.dart';
 import 'package:microquest/models/card_model.dart';
 import 'package:microquest/widgets/common/app_scaffold.dart';
 import 'package:microquest/widgets/common/loading_indicator.dart';
+import 'package:microquest/widgets/common/ai_buttons_widget.dart';
+import 'package:microquest/widgets/common/content_info_section.dart';
 import 'package:microquest/widgets/buttons/primary_button.dart';
 import 'package:microquest/widgets/ai_suggestion/ai_suggestion_dialog.dart';
-import 'package:microquest/widgets/library/create_class/class_info_section.dart';
 import 'package:microquest/widgets/library/create_class/lesson_selection_section.dart';
-import 'package:microquest/widgets/library/create_class/ai_buttons_section.dart';
 import 'package:microquest/widgets/library/create_class/add_lesson_modal.dart';
+import 'package:microquest/widgets/dialogs/api_key_not_configured_dialog.dart';
 import 'package:microquest/core/config/app_config.dart';
 import 'package:microquest/core/constants/app_colors.dart';
-import 'package:microquest/core/constants/app_text_styles.dart';
 
 class CreateClassScreen extends StatefulWidget {
   final ClassModel? classToEdit;
@@ -92,12 +92,13 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClassInfoSection(
+            ContentInfoSection.forClass(
               classNameController: _classNameController,
               descriptionController: _descriptionController,
-              aiButtonsWidget: AIButtonsSection(
+              aiButtonsWidget: AIButtonsWidget(
                 onUploadDocument: _handleUploadDocument,
                 onAISuggestion: _handleAISuggestion,
+                isLessonMode: false,
               ),
             ),
             const SizedBox(height: 24),
@@ -201,7 +202,7 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
 
   Future<void> _handleUploadDocument() async {
     if (!AppConfig.isGeminiConfigured) {
-      _showApiKeyNotConfiguredDialog();
+      ApiKeyNotConfiguredDialog.show(context);
       return;
     }
 
@@ -222,7 +223,7 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
 
   Future<void> _handleAISuggestion() async {
     if (!AppConfig.isGeminiConfigured) {
-      _showApiKeyNotConfiguredDialog();
+      ApiKeyNotConfiguredDialog.show(context);
       return;
     }
 
@@ -504,23 +505,4 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
     );
   }
 
-  void _showApiKeyNotConfiguredDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        title: const Text('Chưa cấu hình API', style: AppTextStyles.heading3),
-        content: const Text(
-          'Tính năng AI cần cấu hình Gemini API key. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
-          style: AppTextStyles.body2,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Đóng'),
-          ),
-        ],
-      ),
-    );
-  }
 }

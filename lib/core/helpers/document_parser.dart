@@ -105,7 +105,7 @@ class DocumentParser {
       if (e is FileFormatException || e is FileSizeException) {
         rethrow;
       }
-      throw ParseException(ErrorMessages.fileParseError);
+      throw ParseException('${ErrorMessages.fileParseError} Chi tiết: $e');
     }
 
     if (content.trim().isEmpty) {
@@ -159,7 +159,10 @@ class DocumentParser {
       if (e is FileFormatException || e is FileSizeException) {
         rethrow;
       }
-      throw ParseException(ErrorMessages.fileParseError);
+      if (e is ParseException) {
+        rethrow;
+      }
+      throw ParseException('${ErrorMessages.fileParseError} Chi tiết: $e');
     }
 
     if (content.trim().isEmpty) {
@@ -266,31 +269,86 @@ class DocumentParser {
 
   /// Parses XLSX from bytes
   static String _parseXlsxFromBytes(Uint8List bytes) {
-    final excel = Excel.decodeBytes(bytes);
-    final StringBuffer textBuffer = StringBuffer();
+    try {
+      final excel = Excel.decodeBytes(bytes);
+      final StringBuffer textBuffer = StringBuffer();
 
-    // Iterate through all sheets
-    for (final sheetName in excel.tables.keys) {
-      final sheet = excel.tables[sheetName];
-      if (sheet == null) continue;
+      final tables = excel.tables;
+      if (tables.isEmpty) {
+        throw ParseException('File Excel không có sheet nào.');
+      }
 
-      textBuffer.writeln('--- $sheetName ---');
+      // Iterate through all sheets
+      for (final sheetName in tables.keys) {
+        final sheet = tables[sheetName];
+        if (sheet == null) continue;
 
-      // Iterate through all rows
-      for (final row in sheet.rows) {
-        final rowTexts = <String>[];
-        for (final cell in row) {
-          if (cell != null && cell.value != null) {
-            rowTexts.add(cell.value.toString());
+        textBuffer.writeln('--- $sheetName ---');
+
+        // Get rows safely
+        final rows = sheet.rows;
+        if (rows.isEmpty) continue;
+
+        // Iterate through all rows
+        for (final row in rows) {
+          final rowTexts = <String>[];
+          for (final cell in row) {
+            // Safely extract cell value
+            final cellValue = _extractCellValue(cell);
+            if (cellValue.isNotEmpty) {
+              rowTexts.add(cellValue);
+            }
+          }
+          if (rowTexts.isNotEmpty) {
+            textBuffer.writeln(rowTexts.join('\t'));
           }
         }
-        if (rowTexts.isNotEmpty) {
-          textBuffer.writeln(rowTexts.join('\t'));
-        }
+        textBuffer.writeln();
       }
-      textBuffer.writeln();
-    }
 
-    return textBuffer.toString();
+      return textBuffer.toString();
+    } catch (e) {
+      if (e is ParseException) {
+        rethrow;
+      }
+      throw ParseException('Không thể đọc file Excel. Lỗi: $e');
+    }
+  }
+
+  /// Safely extract value from Excel cell
+  static String _extractCellValue(Data? cell) {
+    if (cell == null) return '';
+
+    try {
+      final value = cell.value;
+      if (value == null) return '';
+
+      // Handle different CellValue types safely
+      if (value is TextCellValue) {
+        // TextCellValue.value returns TextSpan
+        final textSpan = value.value;
+        return textSpan.text ?? '';
+      } else if (value is IntCellValue) {
+        return value.value.toString();
+      } else if (value is DoubleCellValue) {
+        return value.value.toString();
+      } else if (value is BoolCellValue) {
+        return value.value.toString();
+      } else if (value is DateCellValue) {
+        return '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+      } else if (value is TimeCellValue) {
+        return '${value.hour}:${value.minute.toString().padLeft(2, '0')}';
+      } else if (value is DateTimeCellValue) {
+        return '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')} ${value.hour}:${value.minute.toString().padLeft(2, '0')}';
+      } else if (value is FormulaCellValue) {
+        return value.formula;
+      }
+
+      // Fallback: try toString()
+      return value.toString();
+    } catch (e) {
+      // If any error occurs, return empty string
+      return '';
+    }
   }
 }
