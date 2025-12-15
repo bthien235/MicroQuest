@@ -4,6 +4,7 @@ import 'package:microquest/core/constants/app_text_styles.dart';
 import 'package:microquest/models/lesson_model.dart';
 import 'package:microquest/models/class_model.dart';
 import 'package:microquest/models/enums/library_filter.dart';
+import 'package:microquest/models/enums/library_content_filter.dart';
 import 'package:microquest/widgets/cards/study_set_card.dart';
 import 'package:microquest/widgets/cards/class_card.dart';
 import 'package:microquest/widgets/common/empty_state_view.dart';
@@ -14,6 +15,7 @@ class LibraryContent extends StatelessWidget {
   final List<LessonModel> lessons;
   final List<ClassModel> classes;
   final LibraryFilter selectedFilter;
+  final Set<LibraryContentFilter> selectedContentFilters;
   final VoidCallback onRefresh;
   final VoidCallback onShowJoinDialog;
 
@@ -22,13 +24,31 @@ class LibraryContent extends StatelessWidget {
     required this.lessons,
     required this.classes,
     required this.selectedFilter,
+    required this.selectedContentFilters,
     required this.onRefresh,
     required this.onShowJoinDialog,
   });
 
+  /// Check if study sets should be shown based on content filters
+  bool get _showStudySets {
+    // If no content filter selected, show all
+    if (selectedContentFilters.isEmpty) return true;
+    return selectedContentFilters.contains(LibraryContentFilter.studySets);
+  }
+
+  /// Check if classes should be shown based on content filters
+  bool get _showClasses {
+    // If no content filter selected, show all
+    if (selectedContentFilters.isEmpty) return true;
+    return selectedContentFilters.contains(LibraryContentFilter.classes);
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (lessons.isEmpty && classes.isEmpty) {
+    final filteredLessons = _showStudySets ? lessons : <LessonModel>[];
+    final filteredClasses = _showClasses ? classes : <ClassModel>[];
+
+    if (filteredLessons.isEmpty && filteredClasses.isEmpty) {
       return _buildEmptyState();
     }
 
@@ -37,7 +57,7 @@ class LibraryContent extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Study sets section
-          if (lessons.isNotEmpty) ...[
+          if (filteredLessons.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimensions.paddingMedium,
@@ -50,7 +70,7 @@ class LibraryContent extends StatelessWidget {
                     style: AppTextStyles.heading3,
                   ),
                   Text(
-                    '${lessons.length} bộ thẻ',
+                    '${filteredLessons.length} bộ thẻ',
                     style: AppTextStyles.body2,
                   ),
                 ],
@@ -68,13 +88,17 @@ class LibraryContent extends StatelessWidget {
                 crossAxisSpacing: AppDimensions.spaceSmall,
                 mainAxisSpacing: AppDimensions.spaceSmall,
                 childAspectRatio: 0.9,
-                children: lessons.map((lesson) {
+                children: filteredLessons.map((lesson) {
                   return StudySetCard(
                     icon: Icons.style,
                     title: lesson.title,
+                    description: lesson.description.isNotEmpty 
+                        ? lesson.description 
+                        : null,
                     subtitle: '${lesson.totalCards} thẻ',
                     progress: 0.0,
                     cardCount: lesson.totalCards,
+                    studyCount: lesson.studyCount,
                     onTap: () async {
                       final result = await NavigationService.toLearningModes(lesson);
                       // Refresh if lesson was deleted
@@ -90,7 +114,7 @@ class LibraryContent extends StatelessWidget {
           ],
 
           // Classes section
-          if (classes.isNotEmpty) ...[
+          if (filteredClasses.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimensions.paddingLarge,
@@ -103,7 +127,7 @@ class LibraryContent extends StatelessWidget {
                     style: AppTextStyles.heading3,
                   ),
                   Text(
-                    '${classes.length} lớp học',
+                    '${filteredClasses.length} lớp học',
                     style: AppTextStyles.body2,
                   ),
                 ],
@@ -111,7 +135,7 @@ class LibraryContent extends StatelessWidget {
             ),
             const SizedBox(height: AppDimensions.spaceSmall),
             Column(
-              children: classes.map((classModel) {
+              children: filteredClasses.map((classModel) {
                 return ClassCard(
                   classModel: classModel,
                   onTap: () async {

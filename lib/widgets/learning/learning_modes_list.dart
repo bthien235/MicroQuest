@@ -16,9 +16,8 @@ import 'package:microquest/screens/learning/match_room_screen.dart';
 import 'package:microquest/screens/learning/match_game_screen.dart';
 import 'package:microquest/screens/learning/laser_game_screen.dart';
 import 'package:microquest/widgets/learning/test_config_dialog.dart';
-import 'package:microquest/widgets/learning/join_test_room_dialog.dart';
 import 'package:microquest/widgets/learning/match_config_dialog.dart';
-import 'package:microquest/widgets/learning/join_match_room_dialog.dart';
+import 'package:microquest/widgets/learning/join_room_dialog.dart';
 
 /// Widget danh sách chế độ học
 class LearningModesList extends StatelessWidget {
@@ -392,34 +391,36 @@ class _TestOptionsSheet extends StatelessWidget {
     );
   }
 
-  void _joinRoom(BuildContext context) {
-    // Lưu references trước khi đóng bottom sheet
+  Future<void> _joinRoom(BuildContext context) async {
     final navigator = Navigator.of(context);
     final authProvider = context.read<AuthProvider>();
     final testRoomProvider = context.read<TestRoomProvider>();
     navigator.pop();
-    
-    showDialog(
+
+    final result = await showDialog<JoinRoomResult>(
       context: context,
-      builder: (dialogContext) => JoinTestRoomDialog(
-        onJoin: (code) {
-          final user = authProvider.user;
-          if (user == null) return;
+      builder: (dialogContext) => const JoinRoomDialog(),
+    );
 
-          testRoomProvider.joinRoom(
-            roomCode: code,
-            user: user,
-          );
+    if (result == null) return;
 
-          navigator.push(
-            MaterialPageRoute(
-              builder: (_) => TestRoomScreen(
-                cards: cards,
-                isHost: false,
-              ),
-            ),
-          );
-        },
+    // Chỉ xử lý nếu chọn phòng kiểm tra
+    if (result.roomType != RoomType.testRoom) return;
+
+    final user = authProvider.user;
+    if (user == null) return;
+
+    await testRoomProvider.joinRoom(
+      roomCode: result.roomCode,
+      user: user,
+    );
+
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => TestRoomScreen(
+          cards: cards,
+          isHost: false,
+        ),
       ),
     );
   }
@@ -621,33 +622,36 @@ class _MatchOptionsSheet extends StatelessWidget {
     );
   }
 
-  void _joinMatchRoom(BuildContext context) {
+  Future<void> _joinMatchRoom(BuildContext context) async {
     final navigator = Navigator.of(context);
     final authProvider = context.read<AuthProvider>();
     final matchRoomProvider = context.read<MatchRoomProvider>();
     navigator.pop();
-    
-    showDialog(
+
+    final result = await showDialog<JoinRoomResult>(
       context: context,
-      builder: (dialogContext) => JoinMatchRoomDialog(
-        onJoin: (code) {
-          final user = authProvider.user;
-          if (user == null) return;
+      builder: (dialogContext) => const JoinRoomDialog(),
+    );
 
-          matchRoomProvider.joinRoom(
-            roomCode: code,
-            user: user,
-          );
+    if (result == null) return;
 
-          navigator.push(
-            MaterialPageRoute(
-              builder: (_) => MatchRoomScreen(
-                cards: cards,
-                isHost: false,
-              ),
-            ),
-          );
-        },
+    // Chỉ xử lý nếu chọn phòng ghép thẻ
+    if (result.roomType != RoomType.matchRoom) return;
+
+    final user = authProvider.user;
+    if (user == null) return;
+
+    await matchRoomProvider.joinRoom(
+      roomCode: result.roomCode,
+      user: user,
+    );
+
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => MatchRoomScreen(
+          cards: cards,
+          isHost: false,
+        ),
       ),
     );
   }

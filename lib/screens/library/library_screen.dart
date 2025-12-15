@@ -9,12 +9,15 @@ import 'package:microquest/widgets/common/loading_indicator.dart';
 import 'package:microquest/widgets/common/error_view.dart';
 import 'package:microquest/widgets/buttons/fab_menu.dart';
 import 'package:microquest/widgets/dialogs/join_by_code_dialog.dart';
-import 'package:microquest/widgets/learning/join_test_room_dialog.dart';
+import 'package:microquest/widgets/learning/join_room_dialog.dart';
+import 'package:microquest/providers/match_room_provider.dart';
+import 'package:microquest/screens/learning/match_room_screen.dart';
 import 'package:microquest/widgets/library/library_header.dart';
 import 'package:microquest/widgets/library/library_filter_tabs.dart';
 import 'package:microquest/widgets/library/library_content.dart';
 import 'package:microquest/models/enums/library_filter.dart';
 import 'package:microquest/models/enums/library_sort.dart';
+import 'package:microquest/models/enums/library_content_filter.dart';
 import 'package:microquest/screens/learning/test_room_screen.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
@@ -30,6 +33,7 @@ class LibraryScreen extends StatefulWidget {
 class _LibraryScreenState extends State<LibraryScreen> {
   LibraryFilter _selectedFilter = LibraryFilter.all;
   LibrarySort? _selectedSort;
+  final Set<LibraryContentFilter> _selectedContentFilters = {};
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
 
@@ -228,6 +232,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   _selectedFilter = filter;
                 });
               },
+              selectedContentFilters: _selectedContentFilters,
+              onContentFilterToggle: (contentFilter) {
+                setState(() {
+                  if (_selectedContentFilters.contains(contentFilter)) {
+                    _selectedContentFilters.remove(contentFilter);
+                  } else {
+                    _selectedContentFilters.add(contentFilter);
+                  }
+                });
+              },
             ),
 
             const SizedBox(height: AppDimensions.spaceDefault),
@@ -316,13 +330,31 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
 
 
-  Future<void> _showJoinTestRoomDialog() async {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => JoinTestRoomDialog(
-        onJoin: (code) => _handleJoinTestRoom(code),
+  void _showSnackBar(String message, Color backgroundColor) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: backgroundColor,
       ),
     );
+  }
+
+  Future<void> _showJoinRoomDialog() async {
+    final result = await showDialog<JoinRoomResult>(
+      context: context,
+      builder: (context) => const JoinRoomDialog(),
+    );
+
+    if (result == null || !mounted) return;
+
+    switch (result.roomType) {
+      case RoomType.testRoom:
+        await _handleJoinTestRoom(result.roomCode);
+        break;
+      case RoomType.matchRoom:
+        await _handleJoinMatchRoom(result.roomCode);
+        break;
+    }
   }
 
   Future<void> _handleJoinTestRoom(String roomCode) async {
@@ -336,16 +368,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
       return;
     }
 
-    // Show loading
     _showSnackBar('Đang tham gia phòng...', AppColors.primary);
 
     try {
-      // Join room
       await testRoomProvider.joinRoom(roomCode: roomCode, user: user);
 
       if (!mounted) return;
 
-      // Check if join was successful
       final roomState = testRoomProvider.roomState;
       if (roomState.isError) {
         _showSnackBar(roomState.errorMessage ?? 'Không thể tham gia phòng', AppColors.error);
@@ -358,7 +387,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
         return;
       }
 
-      // Fetch cards from lesson
       final cards = await lessonProvider.getCards(room.lessonId);
       if (!mounted) return;
 
@@ -368,7 +396,6 @@ class _LibraryScreenState extends State<LibraryScreen> {
         return;
       }
 
-      // Navigate to test room
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (_) => TestRoomScreen(
@@ -384,22 +411,73 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  void _showSnackBar(String message, Color backgroundColor) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: backgroundColor,
-      ),
-    );
+  Future<void> _handleJoinMatchRoom(String roomCode) async {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    final matchRoomProvider = Provider.of<MatchRoomProvider>(context, listen: false);
+    final lessonProvider = Provider.of<LessonProvider>(context, listen: false);
+    final user = authProvider.user;
+
+    if (user == null) {
+      _showSnackBar('Vui lòng đăng nhập để tham gia', AppColors.error);
+      return;
+    }
+
+    _showSnackBar('Đang tham gia phòng...', AppColors.info);
+
+    try {
+      await matchRoomProvider.joinRoom(
+        roomCode: roomCode,
+        user: user,
+      );
+
+      if (!mounted) return;
+
+      final roomState = matchRoomProvider.roomState;
+      if (roomState.isError) {
+        _showSnackBar(
+          roomState.errorMessage ?? 'Không thể tham gia phòng',
+          AppColors.error,
+        );
+        return;
+      }
+
+      final room = roomState.data;
+      if (room == null) {
+        _showSnackBar('Không tìm thấy phòng', AppColors.error);
+        return;
+      }
+
+      final cards = await lessonProvider.getCards(room.lessonId);
+      if (!mounted) return;
+
+      if (cards.isEmpty) {
+        _showSnackBar('Không thể tải dữ liệu bài học', AppColors.error);
+        matchRoomProvider.leaveRoom();
+        return;
+      }
+
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => MatchRoomScreen(
+            cards: cards,
+            isHost: false,
+          ),
+        ),
+      );
+    } catch (e) {
+      if (mounted) {
+        _showSnackBar('Có lỗi xảy ra: ${e.toString()}', AppColors.error);
+      }
+    }
   }
 
   Widget _buildFabMenu() {
     return FabMenu(
       menuItems: [
         FabMenuItem(
-          icon: Icons.quiz,
-          label: 'Vào phòng thi',
-          onPressed: _showJoinTestRoomDialog,
+          icon: Icons.meeting_room,
+          label: 'Vào phòng',
+          onPressed: _showJoinRoomDialog,
         ),
         FabMenuItem(
           icon: Icons.group_add,
@@ -452,6 +530,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           lessons: lessons,
           classes: classes,
           selectedFilter: _selectedFilter,
+          selectedContentFilters: _selectedContentFilters,
           onRefresh: _fetchData,
           onShowJoinDialog: _showJoinDialog,
         );

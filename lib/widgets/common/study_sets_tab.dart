@@ -101,6 +101,7 @@ class StudySetsTab extends StatelessWidget {
                   subtitle: '${lesson.totalCards} thẻ',
                   progress: 0.0,
                   cardCount: lesson.totalCards,
+                  compact: true,
                   onTap: () async {
                     final result = await Navigator.pushNamed(
                       context,
