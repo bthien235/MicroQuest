@@ -101,7 +101,12 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
         children: [
           // Study Set Title Input
           Container(
-            margin: const EdgeInsets.all(AppDimensions.marginMedium),
+            margin: const EdgeInsets.fromLTRB(
+              AppDimensions.marginMedium,
+              AppDimensions.marginMedium,
+              AppDimensions.marginMedium,
+              AppDimensions.marginSmall,
+            ),
             padding: const EdgeInsets.symmetric(
               horizontal: AppDimensions.paddingMedium,
               vertical: AppDimensions.paddingSmall,
@@ -115,6 +120,36 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
               style: AppTextStyles.body1.copyWith(fontWeight: FontWeight.bold),
               decoration: const InputDecoration(
                 hintText: 'Nhập tiêu đề bộ thẻ',
+                hintStyle: AppTextStyles.hint,
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+
+          // Study Set Description Input
+          Container(
+            margin: const EdgeInsets.fromLTRB(
+              AppDimensions.marginMedium,
+              0,
+              AppDimensions.marginMedium,
+              AppDimensions.marginSmall,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.secondaryBackground,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+            ),
+            child: TextField(
+              controller: _descriptionController,
+              style: AppTextStyles.body2,
+              maxLines: 3,
+              minLines: 1,
+              decoration: const InputDecoration(
+                hintText: 'Nhập mô tả nội dung (không bắt buộc)',
                 hintStyle: AppTextStyles.hint,
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.zero,
