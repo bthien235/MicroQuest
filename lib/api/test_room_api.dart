@@ -105,7 +105,14 @@ class TestRoomApi {
   }
 
   /// Tạo mã phòng unique
-  Future<String> generateRoomCode() async {
+  /// Nếu có uniqueCode từ CodeGeneratorApi, sử dụng luôn
+  /// Nếu không, fallback về logic cũ (chỉ check trong testRooms)
+  Future<String> generateRoomCode({String? uniqueCode}) async {
+    if (uniqueCode != null) {
+      return uniqueCode;
+    }
+    
+    // Fallback: logic cũ
     const maxAttempts = 10;
     
     for (int i = 0; i < maxAttempts; i++) {
@@ -122,7 +129,6 @@ class TestRoomApi {
         return code;
       }
       
-      // Delay để tạo random khác
       await Future.delayed(const Duration(milliseconds: 10));
     }
     throw Exception('Không thể tạo mã phòng');

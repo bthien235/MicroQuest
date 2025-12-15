@@ -1,4 +1,5 @@
 import '../api/test_room_api.dart';
+import '../api/code_generator_api.dart';
 import '../api/dtos/test_room_dto.dart';
 import '../models/test_room_model.dart';
 import '../models/user_model.dart';
@@ -10,8 +11,11 @@ import 'validators/test_room_validator.dart';
 /// Repository cho phòng test - xử lý business logic
 class TestRoomRepository {
   final TestRoomApi _api;
+  final CodeGeneratorApi _codeGeneratorApi;
 
-  TestRoomRepository({TestRoomApi? api}) : _api = api ?? TestRoomApi();
+  TestRoomRepository({TestRoomApi? api, CodeGeneratorApi? codeGeneratorApi})
+      : _api = api ?? TestRoomApi(),
+        _codeGeneratorApi = codeGeneratorApi ?? CodeGeneratorApi();
 
   /// Tạo phòng test mới
   Future<TestRoomModel> createRoom({
@@ -30,8 +34,9 @@ class TestRoomRepository {
         totalCards: totalCards,
       );
 
-      // Generate room code
-      final roomCode = await _api.generateRoomCode();
+      // Generate room code - sử dụng CodeGeneratorApi để đảm bảo unique
+      final uniqueCode = await _codeGeneratorApi.generateUniqueCode();
+      final roomCode = await _api.generateRoomCode(uniqueCode: uniqueCode);
 
       // Create room data
       final roomData = {

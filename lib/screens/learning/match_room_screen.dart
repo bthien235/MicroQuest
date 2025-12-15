@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
 import '../../core/constants/app_text_styles.dart';
@@ -10,6 +11,7 @@ import '../../providers/match_room_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/common/app_scaffold.dart';
 import '../../widgets/common/loading_indicator.dart';
+import '../../widgets/dialogs/share_code_dialog.dart';
 import '../../routes/navigation_service.dart';
 import 'match_game_screen.dart';
 
@@ -113,36 +115,97 @@ class _MatchRoomScreenState extends State<MatchRoomScreen> {
         children: [
           Text(room.lessonTitle, style: AppTextStyles.heading2),
           const SizedBox(height: AppDimensions.spaceDefault),
+          // QR Code nhỏ với nút phóng to
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Text('Mã phòng: ', style: AppTextStyles.body1),
-              Text(
-                room.roomCode,
-                style: AppTextStyles.heading1.copyWith(
-                  color: AppColors.info,
-                  letterSpacing: 4,
+              // QR Code nhỏ
+              GestureDetector(
+                onTap: () => _showQRCodeDialog(room.roomCode),
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                  ),
+                  child: QrImageView(
+                    data: room.roomCode,
+                    version: QrVersions.auto,
+                    size: 80,
+                    backgroundColor: Colors.white,
+                    errorCorrectionLevel: QrErrorCorrectLevel.M,
+                  ),
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.copy, size: AppDimensions.iconMedium),
-                color: AppColors.textSecondary,
-                onPressed: () {
-                  Clipboard.setData(ClipboardData(text: room.roomCode));
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Đã sao chép mã phòng')),
-                  );
-                },
+              const SizedBox(width: AppDimensions.spaceDefault),
+              // Mã phòng và các nút
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Mã phòng', style: AppTextStyles.caption),
+                  Row(
+                    children: [
+                      Text(
+                        room.roomCode,
+                        style: AppTextStyles.heading1.copyWith(
+                          color: AppColors.info,
+                          letterSpacing: 4,
+                        ),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.copy, size: AppDimensions.iconSmall),
+                        color: AppColors.textSecondary,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: room.roomCode));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Đã sao chép mã phòng')),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  GestureDetector(
+                    onTap: () => _showQRCodeDialog(room.roomCode),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.qr_code,
+                          size: 14,
+                          color: AppColors.info,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Phóng to QR',
+                          style: AppTextStyles.caption.copyWith(
+                            color: AppColors.info,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: AppDimensions.spaceSmall),
+          const SizedBox(height: AppDimensions.spaceDefault),
           Text(
             '${room.cardCount} cặp thẻ • ${_formatDuration(room.gameDuration)}',
             style: AppTextStyles.body2,
           ),
         ],
       ),
+    );
+  }
+
+  void _showQRCodeDialog(String roomCode) {
+    ShareCodeDialog.show(
+      context: context,
+      code: roomCode,
+      title: 'Mã phòng ghép thẻ',
+      description: 'Quét mã QR hoặc nhập mã để tham gia phòng:',
     );
   }
 

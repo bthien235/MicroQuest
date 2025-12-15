@@ -1,4 +1,5 @@
 import '../api/class_api.dart';
+import '../api/code_generator_api.dart';
 import '../models/class_model.dart';
 import 'mappers/class_mapper.dart';
 import 'validators/class_validator.dart';
@@ -9,8 +10,10 @@ import '../core/errors/error_handler.dart';
 /// No Firebase imports - uses DTOs from API layer
 class ClassRepository {
   final ClassApi _classApi;
+  final CodeGeneratorApi _codeGeneratorApi;
 
-  ClassRepository(this._classApi);
+  ClassRepository(this._classApi, {CodeGeneratorApi? codeGeneratorApi})
+      : _codeGeneratorApi = codeGeneratorApi ?? CodeGeneratorApi();
 
   /// Get all classes
   Future<List<ClassModel>> getAllClasses() async {
@@ -221,10 +224,16 @@ class ClassRepository {
   }
 
   /// Generate share code for class
+  /// Sử dụng CodeGeneratorApi để đảm bảo mã unique trên toàn hệ thống
   Future<String> generateShareCode(String classId) async {
     try {
       ClassValidator.validateClassId(classId);
-      return await _classApi.generateShareCode(classId);
+      
+      // Sinh mã unique trên toàn hệ thống
+      final uniqueCode = await _codeGeneratorApi.generateUniqueCode();
+      
+      // Lưu mã vào class
+      return await _classApi.generateShareCode(classId, uniqueCode: uniqueCode);
     } catch (e) {
       throw Exception(ErrorHandler.handleFirestoreError(e));
     }

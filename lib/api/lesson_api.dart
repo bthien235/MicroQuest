@@ -288,34 +288,43 @@ class LessonApi {
   }
 
   /// Generate a unique 6-digit share code for a lesson
-  Future<String> generateShareCode(String lessonId) async {
-    String code;
-    bool isUnique = false;
+  /// Sử dụng CodeGeneratorApi để đảm bảo không trùng với các collection khác
+  Future<String> generateShareCode(String lessonId, {String? uniqueCode}) async {
+    // Nếu đã có code từ CodeGeneratorApi, sử dụng luôn
+    final String code;
+    
+    if (uniqueCode != null) {
+      code = uniqueCode;
+    } else {
+      // Fallback: tạo code và chỉ check trong lessons
+      code = await _generateFallbackCode();
+    }
 
-    // Keep generating until we find a unique code
-    while (!isUnique) {
-      // Generate random 6-digit code
+    // Update the lesson with the share code
+    await _firestore.collection('lessons').doc(lessonId).update({
+      'shareCode': code,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    return code;
+  }
+
+  /// Fallback method để sinh mã khi không có CodeGeneratorApi
+  Future<String> _generateFallbackCode() async {
+    while (true) {
       final random = DateTime.now().millisecondsSinceEpoch % 900000;
-      code = (100000 + random).toString();
+      final code = (100000 + random).toString();
 
-      // Check if code already exists
       final existing = await _firestore
           .collection('lessons')
           .where('shareCode', isEqualTo: code)
           .get();
 
       if (existing.docs.isEmpty) {
-        isUnique = true;
-        // Update the lesson with the share code
-        await _firestore.collection('lessons').doc(lessonId).update({
-          'shareCode': code,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
         return code;
       }
+      
+      await Future.delayed(const Duration(milliseconds: 10));
     }
-
-    throw Exception('Failed to generate unique code');
   }
 
   /// Get lesson ID by share code

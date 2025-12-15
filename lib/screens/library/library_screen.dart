@@ -4,21 +4,16 @@ import 'package:microquest/routes/navigation_service.dart';
 import 'package:microquest/providers/lesson_provider.dart';
 import 'package:microquest/providers/auth_provider.dart';
 import 'package:microquest/providers/class_provider.dart';
-import 'package:microquest/providers/test_room_provider.dart';
 import 'package:microquest/widgets/common/loading_indicator.dart';
 import 'package:microquest/widgets/common/error_view.dart';
 import 'package:microquest/widgets/buttons/fab_menu.dart';
-import 'package:microquest/widgets/dialogs/join_by_code_dialog.dart';
-import 'package:microquest/widgets/learning/join_room_dialog.dart';
-import 'package:microquest/providers/match_room_provider.dart';
-import 'package:microquest/screens/learning/match_room_screen.dart';
+import 'package:microquest/widgets/dialogs/unified_join_dialog.dart';
 import 'package:microquest/widgets/library/library_header.dart';
 import 'package:microquest/widgets/library/library_filter_tabs.dart';
 import 'package:microquest/widgets/library/library_content.dart';
 import 'package:microquest/models/enums/library_filter.dart';
 import 'package:microquest/models/enums/library_sort.dart';
 import 'package:microquest/models/enums/library_content_filter.dart';
-import 'package:microquest/screens/learning/test_room_screen.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
@@ -75,9 +70,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
 
   Future<void> _showJoinDialog() async {
-    final result = await showDialog<JoinResult>(
+    final result = await showDialog<UnifiedJoinResult>(
       context: context,
-      builder: (context) => const JoinByCodeDialog(),
+      builder: (context) => const UnifiedJoinDialog(),
     );
 
     if (result != null && mounted) {
@@ -85,17 +80,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  void _handleJoinResult(JoinResult result) {
+  void _handleJoinResult(UnifiedJoinResult result) {
     // Show snackbar
     Color backgroundColor;
     switch (result.type) {
-      case JoinResultType.success:
+      case UnifiedJoinResultType.success:
         backgroundColor = AppColors.success;
         break;
-      case JoinResultType.error:
+      case UnifiedJoinResultType.error:
         backgroundColor = AppColors.error;
         break;
-      case JoinResultType.warning:
+      case UnifiedJoinResultType.warning:
         backgroundColor = AppColors.warning;
         break;
     }
@@ -330,157 +325,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
 
 
-  void _showSnackBar(String message, Color backgroundColor) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: backgroundColor,
-      ),
-    );
-  }
-
-  Future<void> _showJoinRoomDialog() async {
-    final result = await showDialog<JoinRoomResult>(
-      context: context,
-      builder: (context) => const JoinRoomDialog(),
-    );
-
-    if (result == null || !mounted) return;
-
-    switch (result.roomType) {
-      case RoomType.testRoom:
-        await _handleJoinTestRoom(result.roomCode);
-        break;
-      case RoomType.matchRoom:
-        await _handleJoinMatchRoom(result.roomCode);
-        break;
-    }
-  }
-
-  Future<void> _handleJoinTestRoom(String roomCode) async {
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final testRoomProvider = Provider.of<TestRoomProvider>(context, listen: false);
-    final lessonProvider = Provider.of<LessonProvider>(context, listen: false);
-    final user = authProvider.user;
-
-    if (user == null) {
-      _showSnackBar('Vui lòng đăng nhập để tham gia', AppColors.error);
-      return;
-    }
-
-    _showSnackBar('Đang tham gia phòng...', AppColors.primary);
-
-    try {
-      await testRoomProvider.joinRoom(roomCode: roomCode, user: user);
-
-      if (!mounted) return;
-
-      final roomState = testRoomProvider.roomState;
-      if (roomState.isError) {
-        _showSnackBar(roomState.errorMessage ?? 'Không thể tham gia phòng', AppColors.error);
-        return;
-      }
-
-      final room = roomState.data;
-      if (room == null) {
-        _showSnackBar('Không tìm thấy phòng', AppColors.error);
-        return;
-      }
-
-      final cards = await lessonProvider.getCards(room.lessonId);
-      if (!mounted) return;
-
-      if (cards.isEmpty) {
-        _showSnackBar('Không thể tải dữ liệu bài học', AppColors.error);
-        testRoomProvider.leaveRoom();
-        return;
-      }
-
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => TestRoomScreen(
-            cards: cards,
-            isHost: false,
-          ),
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
-        _showSnackBar('Có lỗi xảy ra: ${e.toString()}', AppColors.error);
-      }
-    }
-  }
-
-  Future<void> _handleJoinMatchRoom(String roomCode) async {
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
-    final matchRoomProvider = Provider.of<MatchRoomProvider>(context, listen: false);
-    final lessonProvider = Provider.of<LessonProvider>(context, listen: false);
-    final user = authProvider.user;
-
-    if (user == null) {
-      _showSnackBar('Vui lòng đăng nhập để tham gia', AppColors.error);
-      return;
-    }
-
-    _showSnackBar('Đang tham gia phòng...', AppColors.info);
-
-    try {
-      await matchRoomProvider.joinRoom(
-        roomCode: roomCode,
-        user: user,
-      );
-
-      if (!mounted) return;
-
-      final roomState = matchRoomProvider.roomState;
-      if (roomState.isError) {
-        _showSnackBar(
-          roomState.errorMessage ?? 'Không thể tham gia phòng',
-          AppColors.error,
-        );
-        return;
-      }
-
-      final room = roomState.data;
-      if (room == null) {
-        _showSnackBar('Không tìm thấy phòng', AppColors.error);
-        return;
-      }
-
-      final cards = await lessonProvider.getCards(room.lessonId);
-      if (!mounted) return;
-
-      if (cards.isEmpty) {
-        _showSnackBar('Không thể tải dữ liệu bài học', AppColors.error);
-        matchRoomProvider.leaveRoom();
-        return;
-      }
-
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => MatchRoomScreen(
-            cards: cards,
-            isHost: false,
-          ),
-        ),
-      );
-    } catch (e) {
-      if (mounted) {
-        _showSnackBar('Có lỗi xảy ra: ${e.toString()}', AppColors.error);
-      }
-    }
-  }
-
   Widget _buildFabMenu() {
     return FabMenu(
       menuItems: [
         FabMenuItem(
-          icon: Icons.meeting_room,
-          label: 'Vào phòng',
-          onPressed: _showJoinRoomDialog,
-        ),
-        FabMenuItem(
-          icon: Icons.group_add,
+          icon: Icons.qr_code_scanner,
           label: 'Tham gia',
           onPressed: _showJoinDialog,
         ),

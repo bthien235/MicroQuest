@@ -1,4 +1,5 @@
 import '../api/match_room_api.dart';
+import '../api/code_generator_api.dart';
 import '../api/dtos/match_room_dto.dart';
 import '../models/match_room_model.dart';
 import '../models/user_model.dart';
@@ -10,8 +11,11 @@ import 'validators/match_room_validator.dart';
 /// Repository cho phòng match - xử lý business logic
 class MatchRoomRepository {
   final MatchRoomApi _api;
+  final CodeGeneratorApi _codeGeneratorApi;
 
-  MatchRoomRepository({MatchRoomApi? api}) : _api = api ?? MatchRoomApi();
+  MatchRoomRepository({MatchRoomApi? api, CodeGeneratorApi? codeGeneratorApi})
+      : _api = api ?? MatchRoomApi(),
+        _codeGeneratorApi = codeGeneratorApi ?? CodeGeneratorApi();
 
   /// Tạo phòng match mới
   Future<MatchRoomModel> createRoom({
@@ -30,8 +34,9 @@ class MatchRoomRepository {
         totalCards: totalCards,
       );
 
-      // Generate room code
-      final roomCode = await _api.generateRoomCode();
+      // Generate room code - sử dụng CodeGeneratorApi để đảm bảo unique
+      final uniqueCode = await _codeGeneratorApi.generateUniqueCode();
+      final roomCode = await _api.generateRoomCode(uniqueCode: uniqueCode);
 
       // Create room data
       final roomData = {

@@ -1,6 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 
 import '../api/lesson_api.dart';
+import '../api/code_generator_api.dart';
 import '../models/lesson_model.dart';
 import '../models/card_model.dart';
 import 'mappers/lesson_mapper.dart';
@@ -13,8 +14,10 @@ import '../core/errors/app_exception.dart';
 /// No Firebase imports - uses DTOs from API layer
 class LessonRepository {
   final LessonApi _lessonApi;
+  final CodeGeneratorApi _codeGeneratorApi;
 
-  LessonRepository(this._lessonApi);
+  LessonRepository(this._lessonApi, {CodeGeneratorApi? codeGeneratorApi})
+      : _codeGeneratorApi = codeGeneratorApi ?? CodeGeneratorApi();
 
   /// Get all lessons
   Future<List<LessonModel>> getAllLessons() async {
@@ -288,10 +291,16 @@ class LessonRepository {
   }
 
   /// Generate share code for a lesson
+  /// Sử dụng CodeGeneratorApi để đảm bảo mã unique trên toàn hệ thống
   Future<String> generateShareCode(String lessonId) async {
     try {
       LessonValidator.validateLessonId(lessonId);
-      return await _lessonApi.generateShareCode(lessonId);
+      
+      // Sinh mã unique trên toàn hệ thống
+      final uniqueCode = await _codeGeneratorApi.generateUniqueCode();
+      
+      // Lưu mã vào lesson
+      return await _lessonApi.generateShareCode(lessonId, uniqueCode: uniqueCode);
     } on FirebaseException catch (e) {
       throw DataException(ErrorHandler.handleFirestoreError(e));
     } catch (e) {

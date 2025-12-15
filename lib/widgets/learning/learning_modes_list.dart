@@ -17,7 +17,7 @@ import 'package:microquest/screens/learning/match_game_screen.dart';
 import 'package:microquest/screens/learning/laser_game_screen.dart';
 import 'package:microquest/widgets/learning/test_config_dialog.dart';
 import 'package:microquest/widgets/learning/match_config_dialog.dart';
-import 'package:microquest/widgets/learning/join_room_dialog.dart';
+import 'package:microquest/widgets/dialogs/room_code_input_dialog.dart';
 
 /// Widget danh sách chế độ học
 class LearningModesList extends StatelessWidget {
@@ -397,21 +397,21 @@ class _TestOptionsSheet extends StatelessWidget {
     final testRoomProvider = context.read<TestRoomProvider>();
     navigator.pop();
 
-    final result = await showDialog<JoinRoomResult>(
+    final roomCode = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => const JoinRoomDialog(),
+      builder: (dialogContext) => const RoomCodeInputDialog(
+        title: 'Nhập mã phòng kiểm tra',
+        accentColor: AppColors.primary,
+      ),
     );
 
-    if (result == null) return;
-
-    // Chỉ xử lý nếu chọn phòng kiểm tra
-    if (result.roomType != RoomType.testRoom) return;
+    if (roomCode == null) return;
 
     final user = authProvider.user;
     if (user == null) return;
 
     await testRoomProvider.joinRoom(
-      roomCode: result.roomCode,
+      roomCode: roomCode,
       user: user,
     );
 
@@ -628,21 +628,21 @@ class _MatchOptionsSheet extends StatelessWidget {
     final matchRoomProvider = context.read<MatchRoomProvider>();
     navigator.pop();
 
-    final result = await showDialog<JoinRoomResult>(
+    final roomCode = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => const JoinRoomDialog(),
+      builder: (dialogContext) => const RoomCodeInputDialog(
+        title: 'Nhập mã phòng ghép thẻ',
+        accentColor: AppColors.info,
+      ),
     );
 
-    if (result == null) return;
-
-    // Chỉ xử lý nếu chọn phòng ghép thẻ
-    if (result.roomType != RoomType.matchRoom) return;
+    if (roomCode == null) return;
 
     final user = authProvider.user;
     if (user == null) return;
 
     await matchRoomProvider.joinRoom(
-      roomCode: result.roomCode,
+      roomCode: roomCode,
       user: user,
     );
 

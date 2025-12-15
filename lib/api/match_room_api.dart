@@ -105,7 +105,14 @@ class MatchRoomApi {
   }
 
   /// Tạo mã phòng unique
-  Future<String> generateRoomCode() async {
+  /// Nếu có uniqueCode từ CodeGeneratorApi, sử dụng luôn
+  /// Nếu không, fallback về logic cũ (chỉ check trong matchRooms)
+  Future<String> generateRoomCode({String? uniqueCode}) async {
+    if (uniqueCode != null) {
+      return uniqueCode;
+    }
+    
+    // Fallback: logic cũ
     const maxAttempts = 10;
     
     for (int i = 0; i < maxAttempts; i++) {
