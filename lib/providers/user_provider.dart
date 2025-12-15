@@ -31,7 +31,9 @@ class UserProvider extends BaseProvider {
   // Realtime stream subscriptions
   StreamSubscription<Map<String, dynamic>>? _userStreamSubscription;
   StreamSubscription<List<LessonCompletionModel>>? _lessonCompletionsStreamSubscription;
+  StreamSubscription<dynamic>? _todayActivityStreamSubscription;
   String? _currentListeningUid; // Track uid đang listen để tránh duplicate
+  bool _streakUpdatedToday = false; // Trạng thái streak hôm nay
 
   // Getters
   UserModel? get user => _user;
@@ -46,6 +48,7 @@ class UserProvider extends BaseProvider {
   Map<String, bool> get lessonCompletionStatus => _lessonCompletionStatus;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+  bool get streakUpdatedToday => _streakUpdatedToday;
 
   // Constructor
   UserProvider(this._userRepository, {LearningActivityApi? learningActivityApi})
@@ -108,6 +111,25 @@ class UserProvider extends BaseProvider {
         notifyListeners();
       },
     );
+
+    // Listen to today's activity changes (streakUpdatedToday)
+    _todayActivityStreamSubscription = _learningActivityApi.getTodayActivityStream(uid).listen(
+      (activity) {
+        final newStreakUpdatedToday = activity?.streakUpdatedToday ?? false;
+        if (_streakUpdatedToday != newStreakUpdatedToday) {
+          _streakUpdatedToday = newStreakUpdatedToday;
+          // Cập nhật weekly streak data khi streakUpdatedToday thay đổi
+          if (newStreakUpdatedToday) {
+            fetchWeeklyStreakData(uid);
+          }
+          notifyListeners();
+        }
+      },
+      onError: (error) {
+        _errorMessage = error.toString();
+        notifyListeners();
+      },
+    );
   }
 
   /// Stop listening to realtime changes
@@ -116,6 +138,8 @@ class UserProvider extends BaseProvider {
     _userStreamSubscription = null;
     _lessonCompletionsStreamSubscription?.cancel();
     _lessonCompletionsStreamSubscription = null;
+    _todayActivityStreamSubscription?.cancel();
+    _todayActivityStreamSubscription = null;
     _currentListeningUid = null;
   }
 
@@ -621,6 +645,7 @@ class UserProvider extends BaseProvider {
     _currentLearningProgress = null;
     _lessonCompletions = [];
     _lessonCompletionStatus = {};
+    _streakUpdatedToday = false;
     _isLoading = false;
     _errorMessage = null;
     notifyListeners();

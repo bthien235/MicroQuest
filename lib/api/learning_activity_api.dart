@@ -210,6 +210,22 @@ class LearningActivityApi {
     return weeklyData;
   }
 
+  /// Stream lắng nghe realtime activity của ngày hôm nay
+  /// Dùng để cập nhật trạng thái lửa khi streakUpdatedToday thay đổi
+  Stream<LearningActivityModel?> getTodayActivityStream(String uid) {
+    final dateId = LearningActivityModel.createDateId(DateTime.now());
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('learningActivity')
+        .doc(dateId)
+        .snapshots()
+        .map((doc) {
+          if (!doc.exists) return null;
+          return LearningActivityModel.fromFirestore(doc);
+        });
+  }
+
   /// Lấy danh sách các ngày có streak trong tháng hiện tại
   /// Trả về List<DateTime> các ngày đã thắp chuỗi
   Future<List<DateTime>> getMonthlyStreakDates(String uid, {int? year, int? month}) async {
