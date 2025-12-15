@@ -60,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              HomeHeader(xp: user?.xp ?? 0),
+              const HomeHeader(),
               const HomeGreetingSection(),
               const SizedBox(height: 16),
               StreakSection(

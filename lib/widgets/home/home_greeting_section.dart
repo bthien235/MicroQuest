@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
-import 'package:microquest/routes/route_names.dart';
+import 'package:microquest/widgets/dialogs/unified_join_dialog.dart';
 
-/// Widget hiển thị lời chào và nút nhiệm vụ
+/// Widget hiển thị lời chào và icon quét mã
 class HomeGreetingSection extends StatelessWidget {
   const HomeGreetingSection({super.key});
 
@@ -19,60 +19,58 @@ class HomeGreetingSection extends StatelessWidget {
             'Xin chào!',
             style: AppTextStyles.heading1.copyWith(fontSize: 28),
           ),
-          _buildMissionButton(context),
+          _buildScanButton(context),
         ],
       ),
     );
   }
 
-  Widget _buildMissionButton(BuildContext context) {
+  Widget _buildScanButton(BuildContext context) {
     return InkWell(
-      onTap: () {
-        Navigator.pushNamed(context, RouteNames.mission);
-      },
+      onTap: () => _showScanDialog(context),
       borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 8,
-        ),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Colors.purple.shade600,
-              Colors.purple.shade400,
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          color: AppColors.secondaryBackground,
           borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.purple.withValues(alpha: 0.4),
-              blurRadius: 8,
-              spreadRadius: 0,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          border: Border.all(color: AppColors.borderLight, width: 1),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.stars_rounded,
-              color: AppColors.textPrimary,
-              size: 18,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              'Nhiệm vụ',
-              style: AppTextStyles.buttonSmall.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ],
+        child: Icon(
+          Icons.qr_code_scanner,
+          color: AppColors.textSecondary,
+          size: 24,
         ),
       ),
     );
+  }
+
+  Future<void> _showScanDialog(BuildContext context) async {
+    final result = await showDialog<UnifiedJoinResult>(
+      context: context,
+      builder: (context) => const UnifiedJoinDialog(initialTabIndex: 1),
+    );
+
+    if (result != null && context.mounted) {
+      Color backgroundColor;
+      switch (result.type) {
+        case UnifiedJoinResultType.success:
+          backgroundColor = AppColors.success;
+          break;
+        case UnifiedJoinResultType.error:
+          backgroundColor = AppColors.error;
+          break;
+        case UnifiedJoinResultType.warning:
+          backgroundColor = AppColors.warning;
+          break;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result.message),
+          backgroundColor: backgroundColor,
+        ),
+      );
+    }
   }
 }

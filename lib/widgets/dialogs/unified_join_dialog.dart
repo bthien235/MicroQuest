@@ -32,7 +32,13 @@ class UnifiedJoinResult {
 /// Dialog thống nhất để tham gia bằng mã hoặc quét QR
 /// Tự động nhận diện loại: phòng kiểm tra, phòng ghép thẻ, lớp học, bộ thẻ
 class UnifiedJoinDialog extends StatefulWidget {
-  const UnifiedJoinDialog({super.key});
+  /// Tab mặc định khi mở dialog: 0 = nhập mã, 1 = quét QR
+  final int initialTabIndex;
+
+  const UnifiedJoinDialog({
+    super.key,
+    this.initialTabIndex = 0,
+  });
 
   @override
   State<UnifiedJoinDialog> createState() => _UnifiedJoinDialogState();
@@ -50,8 +56,20 @@ class _UnifiedJoinDialogState extends State<UnifiedJoinDialog>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: widget.initialTabIndex,
+    );
     _tabController.addListener(_onTabChanged);
+    
+    // Nếu mở tab QR mặc định, khởi tạo scanner ngay
+    if (widget.initialTabIndex == 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _initScanner();
+        setState(() {});
+      });
+    }
   }
 
   void _onTabChanged() {

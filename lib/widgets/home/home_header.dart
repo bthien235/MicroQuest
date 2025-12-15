@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
+import 'package:microquest/routes/route_names.dart';
 
-/// Header widget hiển thị icon home, title và XP badge
+/// Header widget hiển thị icon home, title và btn nhiệm vụ
 class HomeHeader extends StatelessWidget {
-  final int xp;
-
-  const HomeHeader({
-    super.key,
-    required this.xp,
-  });
+  const HomeHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,34 +28,40 @@ class HomeHeader extends StatelessWidget {
               ),
             ],
           ),
-          _buildXpBadge(),
+          _buildMissionButton(context),
         ],
       ),
     );
   }
 
-  Widget _buildXpBadge() {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 6,
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xFF1E2749),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.star, color: Colors.amber, size: 18),
-          const SizedBox(width: 4),
-          Text(
-            '$xp XP',
-            style: AppTextStyles.body2.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
+  Widget _buildMissionButton(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        Navigator.pushNamed(context, RouteNames.mission);
+      },
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 6,
+        ),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1E2749),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.flag, color: Colors.orange, size: 18),
+            const SizedBox(width: 6),
+            Text(
+              'Nhiệm vụ',
+              style: AppTextStyles.body2.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
