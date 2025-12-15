@@ -1,5 +1,10 @@
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../api/storage_api.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/lesson_provider.dart';
 import '../../providers/ai_suggestion_provider.dart';
@@ -27,9 +32,10 @@ class CreateStudySetScreen extends StatefulWidget {
 class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
+  final ImagePicker _imagePicker = ImagePicker();
+  final StorageApi _storageApi = StorageApi();
 
   List<FlashCardItem> flashCards = [];
-
   bool _isSaving = false;
 
   @override
@@ -37,7 +43,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
     super.initState();
     _titleController.text = '';
 
-    // Pre-fill data if editing
     if (widget.lessonToEdit != null) {
       _titleController.text = widget.lessonToEdit!.title;
       _descriptionController.text = widget.lessonToEdit!.description;
@@ -57,6 +62,7 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
               frontController: TextEditingController(text: card.front),
               backController: TextEditingController(text: card.back),
               firestoreId: card.id,
+              imageUrl: card.imageURL,
             ),
           )
           .toList();
@@ -70,6 +76,7 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
     for (var card in flashCards) {
       card.frontController.dispose();
       card.backController.dispose();
+      // Local bytes will be garbage collected automatically
     }
     super.dispose();
   }
@@ -77,9 +84,7 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      title: widget.lessonToEdit != null
-          ? 'Chỉnh sửa bộ thẻ'
-          : 'Quản lý bộ thẻ',
+      title: widget.lessonToEdit != null ? 'Chỉnh sửa bộ thẻ' : 'Quản lý bộ thẻ',
       actions: [
         Padding(
           padding: const EdgeInsets.only(right: AppDimensions.paddingSmall),
@@ -103,7 +108,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
       ],
       body: Column(
         children: [
-          // Study Set Title Input
           Container(
             margin: const EdgeInsets.fromLTRB(
               AppDimensions.marginMedium,
@@ -130,8 +134,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
               ),
             ),
           ),
-
-          // Study Set Description Input
           Container(
             margin: const EdgeInsets.fromLTRB(
               AppDimensions.marginMedium,
@@ -160,11 +162,7 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
               ),
             ),
           ),
-
-          // Action Buttons (Upload & AI)
           _buildAIButtons(),
-
-          // Flashcards List
           Expanded(
             child: ReorderableListView.builder(
               padding: const EdgeInsets.symmetric(
@@ -173,9 +171,7 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
               itemCount: flashCards.length,
               onReorder: (oldIndex, newIndex) {
                 setState(() {
-                  if (newIndex > oldIndex) {
-                    newIndex -= 1;
-                  }
+                  if (newIndex > oldIndex) newIndex -= 1;
                   final item = flashCards.removeAt(oldIndex);
                   flashCards.insert(newIndex, item);
                 });
@@ -185,8 +181,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
               },
             ),
           ),
-
-          // Bottom info text
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: AppDimensions.paddingMedium,
@@ -198,7 +192,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
               textAlign: TextAlign.center,
             ),
           ),
-
           const SizedBox(height: 70),
         ],
       ),
@@ -215,6 +208,8 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
   }
 
   Widget _buildFlashCardEditor(FlashCardItem card, int index) {
+    final hasImage = card.localImageBytes != null || card.imageUrl != null;
+    
     return Container(
       key: ValueKey(card.id),
       margin: const EdgeInsets.only(bottom: AppDimensions.marginSmall),
@@ -227,7 +222,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Card number and drag handle
             Column(
               children: [
                 const Icon(
@@ -238,106 +232,86 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
                 const SizedBox(height: AppDimensions.paddingXSmall),
                 Text(
                   '${index + 1}',
-                  style: AppTextStyles.caption.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
                 ),
               ],
             ),
             const SizedBox(width: AppDimensions.spaceSmall),
-            // Front and Back sections
             Expanded(
-              child: Row(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Front side
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Mặt trước',
-                          style: AppTextStyles.caption.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: AppDimensions.spaceSmall),
-                        TextField(
-                          controller: card.frontController,
-                          style: AppTextStyles.body1.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                          decoration: const InputDecoration(
-                            hintText: 'Nhập từ',
-                            hintStyle: AppTextStyles.hint,
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.zero,
-                            isDense: true,
-                          ),
-                          maxLines: null,
-                        ),
-                        const SizedBox(height: AppDimensions.spaceSmall),
-                        Row(
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildIconButton(Icons.volume_up, () {
-                              // Play audio for front
-                            }),
-                            const SizedBox(width: AppDimensions.spaceSmall),
-                            _buildIconButton(Icons.image_outlined, () {
-                              // Add image for front
-                            }),
+                            Text(
+                              'Mặt trước',
+                              style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w500),
+                            ),
+                            const SizedBox(height: AppDimensions.spaceSmall),
+                            TextField(
+                              controller: card.frontController,
+                              style: AppTextStyles.body1.copyWith(fontWeight: FontWeight.bold),
+                              decoration: const InputDecoration(
+                                hintText: 'Nhập từ',
+                                hintStyle: AppTextStyles.hint,
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.zero,
+                                isDense: true,
+                              ),
+                              maxLines: null,
+                            ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(width: AppDimensions.spaceDefault),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Mặt sau',
+                              style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w500),
+                            ),
+                            const SizedBox(height: AppDimensions.spaceSmall),
+                            TextField(
+                              controller: card.backController,
+                              style: AppTextStyles.body1.copyWith(fontWeight: FontWeight.bold),
+                              decoration: const InputDecoration(
+                                hintText: 'Nhập nghĩa',
+                                hintStyle: AppTextStyles.hint,
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.zero,
+                                isDense: true,
+                              ),
+                              maxLines: null,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: AppDimensions.spaceDefault),
-                  // Back side
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Mặt sau',
-                          style: AppTextStyles.caption.copyWith(
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: AppDimensions.spaceSmall),
-                        TextField(
-                          controller: card.backController,
-                          style: AppTextStyles.body1.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                          decoration: const InputDecoration(
-                            hintText: 'Nhập nghĩa',
-                            hintStyle: AppTextStyles.hint,
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.zero,
-                            isDense: true,
-                          ),
-                          maxLines: null,
-                        ),
-                        const SizedBox(height: AppDimensions.spaceSmall),
-                        Row(
-                          children: [
-                            _buildIconButton(Icons.volume_up, () {
-                              // Play audio for back
-                            }),
-                            const SizedBox(width: AppDimensions.spaceSmall),
-                            _buildIconButton(Icons.image_outlined, () {
-                              // Add image for back
-                            }),
-                          ],
-                        ),
+                  const SizedBox(height: AppDimensions.spaceSmall),
+                  Row(
+                    children: [
+                      _buildIconButton(
+                        Icons.image_outlined,
+                        () => _pickImage(card),
+                      ),
+                      if (hasImage) ...[
+                        const SizedBox(width: AppDimensions.spaceSmall),
+                        _buildIconButton(Icons.visibility, () => _showImagePreviewDialog(card)),
                       ],
-                    ),
+                    ],
                   ),
                 ],
               ),
             ),
             const SizedBox(width: AppDimensions.spaceSmall),
-            // Delete button
             IconButton(
               onPressed: () {
                 setState(() {
@@ -358,7 +332,7 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
     );
   }
 
-  Widget _buildIconButton(IconData icon, VoidCallback onTap) {
+  Widget _buildIconButton(IconData icon, VoidCallback? onTap) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
@@ -370,11 +344,179 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
         ),
         child: Icon(
           icon,
-          color: AppColors.textSecondary,
+          color: onTap == null ? AppColors.textHint : AppColors.textSecondary,
           size: AppDimensions.iconSmall,
         ),
       ),
     );
+  }
+
+  Future<void> _pickImage(FlashCardItem card) async {
+    ImageSource? source;
+
+    if (kIsWeb) {
+      source = ImageSource.gallery;
+    } else {
+      source = await showModalBottomSheet<ImageSource>(
+        context: context,
+        backgroundColor: AppColors.cardBackground,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusMedium)),
+        ),
+        builder: (context) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Chọn ảnh cho thẻ', style: AppTextStyles.heading3),
+                const SizedBox(height: AppDimensions.spaceDefault),
+                ListTile(
+                  leading: const Icon(Icons.camera_alt, color: AppColors.primary),
+                  title: const Text('Chụp ảnh', style: AppTextStyles.body1),
+                  onTap: () => Navigator.pop(context, ImageSource.camera),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.photo_library, color: AppColors.primary),
+                  title: const Text('Chọn từ thư viện', style: AppTextStyles.body1),
+                  onTap: () => Navigator.pop(context, ImageSource.gallery),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (source == null) return;
+
+    try {
+      final pickedFile = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 80,
+      );
+
+      if (pickedFile == null) return;
+
+      // Store bytes locally in memory (not upload to Firebase yet)
+      final imageBytes = await pickedFile.readAsBytes();
+
+      if (mounted) {
+        setState(() {
+          card.localImageBytes = imageBytes;
+          card.imageUrl = null; // Clear old URL if any
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Đã chọn ảnh (sẽ upload khi lưu bộ thẻ)'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Không thể chọn ảnh: $e'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
+    }
+  }
+
+  void _showImagePreviewDialog(FlashCardItem card) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: AppColors.cardBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppDimensions.paddingMedium),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Xem ảnh', style: AppTextStyles.heading3),
+                  IconButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppDimensions.spaceDefault),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+                child: _buildImageWidget(card),
+              ),
+              const SizedBox(height: AppDimensions.spaceDefault),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  TextButton.icon(
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                      _pickImage(card);
+                    },
+                    icon: const Icon(Icons.refresh, color: AppColors.primary),
+                    label: const Text('Đổi ảnh', style: TextStyle(color: AppColors.primary)),
+                  ),
+                  TextButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        card.localImageBytes = null;
+                        card.imageUrl = null;
+                      });
+                      Navigator.pop(dialogContext);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Đã xóa ảnh'),
+                          backgroundColor: AppColors.success,
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.delete_outline, color: AppColors.error),
+                    label: const Text('Xóa ảnh', style: TextStyle(color: AppColors.error)),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildImageWidget(FlashCardItem card) {
+    if (card.localImageBytes != null) {
+      return Image.memory(
+        card.localImageBytes!,
+        width: double.infinity,
+        height: 250,
+        fit: BoxFit.contain,
+      );
+    } else if (card.imageUrl != null) {
+      return CachedNetworkImage(
+        imageUrl: card.imageUrl!,
+        width: double.infinity,
+        height: 250,
+        fit: BoxFit.contain,
+        placeholder: (_, __) => const Center(child: CircularProgressIndicator()),
+        errorWidget: (_, __, ___) => Container(
+          height: 250,
+          color: AppColors.primaryBackground,
+          child: const Center(child: Icon(Icons.broken_image, size: 48)),
+        ),
+      );
+    }
+    return const SizedBox.shrink();
   }
 
   void _addNewCard() {
@@ -389,7 +531,7 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
     });
   }
 
-  /// Build AI buttons section (Upload document + AI suggestion)
+
   Widget _buildAIButtons() {
     return Consumer<AISuggestionProvider>(
       builder: (context, aiProvider, child) {
@@ -406,7 +548,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
             children: [
               Row(
                 children: [
-                  // Upload document button
                   Expanded(
                     child: SecondaryButton(
                       text: hasUploadedFile ? 'Đã tải file' : 'Tải tài liệu',
@@ -415,7 +556,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
                     ),
                   ),
                   const SizedBox(width: AppDimensions.spaceSmall),
-                  // AI suggestion button
                   Expanded(
                     child: PrimaryButton(
                       text: isProcessing ? 'Đang xử lý...' : 'Gợi ý AI',
@@ -427,7 +567,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
                   ),
                 ],
               ),
-              // Show uploaded file info
               if (hasUploadedFile && aiProvider.uploadedFile != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -451,7 +590,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
                     ],
                   ),
                 ),
-              // Show progress message
               if (isProcessing && aiProvider.progressMessage != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -460,7 +598,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
                     style: AppTextStyles.caption.copyWith(color: AppColors.primary),
                   ),
                 ),
-              // Show error message
               if (aiProvider.lessonSuggestionState.isError)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
@@ -476,7 +613,6 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
     );
   }
 
-  /// Handle upload document button press
   Future<void> _handleUploadDocument(AISuggestionProvider aiProvider) async {
     if (!AppConfig.isGeminiConfigured) {
       _showApiKeyNotConfiguredDialog();
@@ -502,21 +638,17 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
     }
   }
 
-  /// Handle AI suggestion button press
   Future<void> _handleAISuggestion(AISuggestionProvider aiProvider) async {
     if (!AppConfig.isGeminiConfigured) {
       _showApiKeyNotConfiguredDialog();
       return;
     }
 
-    // Determine content to analyze
     String? contentToAnalyze;
 
-    // Priority: uploaded file content > form content
     if (aiProvider.hasExtractedContent) {
       contentToAnalyze = aiProvider.extractedContent;
     } else {
-      // Use form content if available
       final title = _titleController.text.trim();
       final description = _descriptionController.text.trim();
 
@@ -538,13 +670,11 @@ Mô tả: $description
       return;
     }
 
-    // Generate suggestion
     final success = await aiProvider.generateLessonSuggestion(
       additionalContent: contentToAnalyze,
     );
 
     if (success && mounted && aiProvider.hasLessonSuggestion) {
-      // Show suggestion dialog
       final result = await LessonAISuggestionDialog.show(
         context,
         suggestion: aiProvider.lessonSuggestion!,
@@ -563,21 +693,17 @@ Mô tả: $description
     }
   }
 
-  /// Apply AI suggestion to form
   void _applySuggestion(LessonSuggestionResult suggestion) {
     setState(() {
-      // Apply title and description
       _titleController.text = suggestion.suggestedTitle;
       _descriptionController.text = suggestion.suggestedDescription;
 
-      // Clear existing cards and add suggested cards
       for (var card in flashCards) {
         card.frontController.dispose();
         card.backController.dispose();
       }
       flashCards.clear();
 
-      // Add suggested cards
       for (int i = 0; i < suggestion.suggestedCards.length; i++) {
         final suggestedCard = suggestion.suggestedCards[i];
         flashCards.add(FlashCardItem(
@@ -588,7 +714,6 @@ Mô tả: $description
       }
     });
 
-    // Clear AI provider state
     Provider.of<AISuggestionProvider>(context, listen: false).clearLessonSuggestion();
 
     ScaffoldMessenger.of(context).showSnackBar(
@@ -599,7 +724,6 @@ Mô tả: $description
     );
   }
 
-  /// Show dialog when API key is not configured
   void _showApiKeyNotConfiguredDialog() {
     showDialog(
       context: context,
@@ -620,8 +744,8 @@ Mô tả: $description
     );
   }
 
-  void _saveStudySet() async {
-    // Validate inputs
+
+  Future<void> _saveStudySet() async {
     if (_titleController.text.trim().isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -644,7 +768,6 @@ Mô tả: $description
       return;
     }
 
-    // Validate cards content
     for (int i = 0; i < flashCards.length; i++) {
       if (flashCards[i].frontController.text.trim().isEmpty ||
           flashCards[i].backController.text.trim().isEmpty) {
@@ -665,24 +788,36 @@ Mô tả: $description
 
     try {
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
-      final lessonProvider = Provider.of<LessonProvider>(
-        context,
-        listen: false,
-      );
+      final lessonProvider = Provider.of<LessonProvider>(context, listen: false);
 
       final creatorId = authProvider.user?.uid;
       if (creatorId == null) {
         throw Exception('User not logged in');
       }
 
-      // Convert FlashCardItems to CardModels
+      // Upload images to Firebase and get URLs
+      final lessonId = widget.lessonToEdit?.id ?? 'lesson_${DateTime.now().millisecondsSinceEpoch}';
+      
+      for (var card in flashCards) {
+        if (card.localImageBytes != null) {
+          // Upload local image to Firebase
+          final imageUrl = await _storageApi.uploadLessonImageFromBytes(
+            lessonId,
+            card.localImageBytes!,
+          );
+          card.imageUrl = imageUrl;
+          card.localImageBytes = null; // Clear local bytes after upload
+        }
+      }
+
       final List<CardModel> cards = flashCards.asMap().entries.map((entry) {
         final index = entry.key;
         final item = entry.value;
         return CardModel(
-          id: item.firestoreId ?? '', // Use existing ID if available
+          id: item.firestoreId ?? '',
           front: item.frontController.text.trim(),
           back: item.backController.text.trim(),
+          imageURL: item.imageUrl,
           order: index,
           difficulty: 'new',
         );
@@ -690,7 +825,6 @@ Mô tả: $description
 
       bool success;
       if (widget.lessonToEdit != null) {
-        // Update existing lesson
         success = await lessonProvider.updateLessonWithCards(
           lessonId: widget.lessonToEdit!.id,
           title: _titleController.text.trim(),
@@ -700,7 +834,6 @@ Mô tả: $description
           cards: cards,
         );
       } else {
-        // Create new lesson
         success = await lessonProvider.createLessonWithCards(
           title: _titleController.text.trim(),
           description: _descriptionController.text.trim(),
@@ -725,14 +858,10 @@ Mô tả: $description
         );
 
         if (widget.lessonToEdit != null) {
-          // Return updated lesson
-          final updatedLesson = await lessonProvider.getLessonById(
-            widget.lessonToEdit!.id,
-          );
+          final updatedLesson = await lessonProvider.getLessonById(widget.lessonToEdit!.id);
           if (!mounted) return;
           Navigator.pop(context, updatedLesson);
         } else {
-          // Find the created lesson to return it
           try {
             final createdLesson = lessonProvider.userLessons.firstWhere(
               (lesson) => lesson.title == _titleController.text.trim(),
@@ -770,12 +899,16 @@ class FlashCardItem {
   final int id;
   final TextEditingController frontController;
   final TextEditingController backController;
-  final String? firestoreId; // ID from Firestore if editing existing card
+  final String? firestoreId;
+  String? imageUrl;
+  Uint8List? localImageBytes; // Store image bytes locally until save
 
   FlashCardItem({
     required this.id,
     required this.frontController,
     required this.backController,
     this.firestoreId,
+    this.imageUrl,
+    this.localImageBytes,
   });
 }
