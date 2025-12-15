@@ -208,13 +208,13 @@ class AISuggestionRepository {
 Bạn là một trợ lý AI giúp tạo nội dung học tập. Phân tích nội dung được cung cấp và tạo gợi ý cho một lớp học.
 
 Yêu cầu:
-1. Tạo tên lớp học phù hợp (5-50 ký tự)
+1. Tạo tên lớp học phù hợp (5-20 ký tự)
 2. Tạo mô tả ngắn gọn cho lớp học (10-50 ký tự)
 3. Xác định các chủ đề/bài học từ nội dung
 4. Với mỗi bài học, tạo:
-   - Tiêu đề bài học (không trùng lặp)
-   - Mô tả ngắn gọn
-   - Ít nhất 5 flashcard có thể nhiều hơn tùy nội dung (mỗi card có mặt trước là thuật ngữ/câu hỏi, mặt sau là định nghĩa/câu trả lời)
+   - Tiêu đề bài học (không trùng lặp) (5-20 ký tự)
+   - Mô tả ngắn gọn(10-50 ký tự)
+   - Ít nhất 5 flashcard - tối đa 50 flashcard (mỗi card có mặt trước là thuật ngữ/câu hỏi, mặt sau là định nghĩa/câu trả lời)
 
 Trả về kết quả dưới dạng JSON với cấu trúc sau:
 {
@@ -242,8 +242,8 @@ CHỈ trả về JSON, không có text khác.
 Bạn là một trợ lý AI giúp tạo bộ thẻ flashcard học tập. Phân tích nội dung được cung cấp và tạo gợi ý cho một bộ thẻ (study set).
 
 Yêu cầu:
-1. Tạo tiêu đề bộ thẻ phù hợp (5-100 ký tự)
-2. Tạo mô tả ngắn gọn cho bộ thẻ (10-200 ký tự)
+1. Tạo tiêu đề bộ thẻ phù hợp (5-20 ký tự)
+2. Tạo mô tả ngắn gọn cho bộ thẻ (10-20 ký tự)
 3. Tạo các flashcard từ nội dung:
    - Mỗi card có mặt trước (thuật ngữ/câu hỏi) và mặt sau (định nghĩa/câu trả lời)
    - Tạo ít nhất 5 flashcard
