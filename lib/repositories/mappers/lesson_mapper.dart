@@ -14,7 +14,6 @@ class LessonMapper {
       title: data['title'] as String? ?? '',
       description: data['description'] as String? ?? '',
       creatorId: data['creatorId'] as String? ?? '',
-      isPublic: data['isPublic'] as bool? ?? false,
       createdAt: _parseTimestamp(data['createdAt']),
       updatedAt: _parseTimestamp(data['updatedAt']),
       totalCards: data['totalCards'] as int? ?? 0,

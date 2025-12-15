@@ -18,7 +18,6 @@ class ClassMapper {
       lessonIds: _parseStringList(data['lessonIds']),
       createdAt: _parseTimestamp(data['createdAt']),
       updatedAt: _parseTimestamp(data['updatedAt']),
-      isActive: data['isActive'] as bool? ?? true,
       shareCode: data['shareCode'] as String?,
     );
   }

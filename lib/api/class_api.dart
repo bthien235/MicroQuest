@@ -40,15 +40,7 @@ class ClassApi {
     return ClassListDto.fromQuerySnapshot(snapshot);
   }
 
-  /// Get active classes
-  /// Returns ClassListDto instead of QuerySnapshot
-  Future<ClassListDto> getActiveClasses() async {
-    final snapshot = await _firestore
-        .collection('classes')
-        .where('isActive', isEqualTo: true)
-        .get();
-    return ClassListDto.fromQuerySnapshot(snapshot);
-  }
+
 
   /// Create new class
   /// Returns the created class ID
@@ -109,13 +101,7 @@ class ClassApi {
     });
   }
 
-  /// Update class status (activate/deactivate)
-  Future<void> updateClassStatus(String classId, bool isActive) async {
-    await _firestore.collection('classes').doc(classId).update({
-      'isActive': isActive,
-      'updatedAt': FieldValue.serverTimestamp(),
-    });
-  }
+
 
   /// Search classes by name
   /// Returns ClassListDto instead of QuerySnapshot

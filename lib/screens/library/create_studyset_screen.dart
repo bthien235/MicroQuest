@@ -442,7 +442,6 @@ Mô tả: $description
         lessonId: widget.lessonToEdit!.id,
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
-        isPublic: widget.lessonToEdit!.isPublic,
         tags: widget.lessonToEdit!.tags,
         cards: cards,
       );
@@ -451,7 +450,6 @@ Mô tả: $description
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         creatorId: creatorId,
-        isPublic: true,
         tags: [],
         cards: cards,
       );

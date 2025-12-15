@@ -168,31 +168,16 @@ class AISuggestionRepository {
 
   // ============ Private Methods ============
 
-  /// Get existing lessons for the user (public + user's own)
+  /// Get existing lessons for the user (user's own lessons)
   Future<List<LessonModel>> _getExistingLessons(String userId) async {
     try {
-      // Get public lessons
-      final publicLessonsDto = await _lessonApi.getPublicLessons();
-      final publicLessons = publicLessonsDto.lessons
-          .map((dto) => LessonMapper.fromDto(dto))
-          .toList();
-
       // Get user's own lessons
       final userLessonsDto = await _lessonApi.getLessonsByCreator(userId);
       final userLessons = userLessonsDto.lessons
           .map((dto) => LessonMapper.fromDto(dto))
           .toList();
 
-      // Combine and remove duplicates
-      final allLessons = <String, LessonModel>{};
-      for (final lesson in publicLessons) {
-        allLessons[lesson.id] = lesson;
-      }
-      for (final lesson in userLessons) {
-        allLessons[lesson.id] = lesson;
-      }
-
-      return allLessons.values.toList();
+      return userLessons;
     } catch (e) {
       // Return empty list if fetching fails - AI can still generate new lessons
       return [];

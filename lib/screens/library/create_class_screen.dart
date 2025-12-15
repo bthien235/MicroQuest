@@ -313,7 +313,6 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
         title: suggestedLesson.title,
         description: suggestedLesson.description,
         creatorId: '',
-        isPublic: false,
         tags: [],
         totalCards: suggestedLesson.cardCount,
         studyCount: 0,
@@ -466,7 +465,6 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
         title: suggestedLesson.title,
         description: suggestedLesson.description,
         creatorId: authProvider.user!.uid,
-        isPublic: false,
         tags: [],
         cards: cards,
       );

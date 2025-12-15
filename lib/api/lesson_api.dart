@@ -20,16 +20,6 @@ class LessonApi {
     return LessonDataDto.fromFirestore(doc);
   }
 
-  /// Get public lessons
-  /// Returns LessonListDto instead of QuerySnapshot
-  Future<LessonListDto> getPublicLessons() async {
-    final snapshot = await _firestore
-        .collection('lessons')
-        .where('isPublic', isEqualTo: true)
-        .get();
-    return LessonListDto.fromQuerySnapshot(snapshot);
-  }
-
   /// Get lessons by creator
   /// Returns LessonListDto instead of QuerySnapshot
   Future<LessonListDto> getLessonsByCreator(String creatorId) async {

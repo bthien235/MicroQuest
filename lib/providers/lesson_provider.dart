@@ -11,7 +11,6 @@ class LessonProvider extends BaseProvider {
   final UserRepository _userRepository;
 
   List<LessonModel> _lessons = [];
-  List<LessonModel> _publicLessons = [];
   List<LessonModel> _userLessons = [];
   List<LessonModel> _searchResults = [];
   List<LessonModel> _classLessons = [];
@@ -24,7 +23,6 @@ class LessonProvider extends BaseProvider {
 
   // Getters
   List<LessonModel> get lessons => _lessons;
-  List<LessonModel> get publicLessons => _publicLessons;
   List<LessonModel> get userLessons => _userLessons;
   List<LessonModel> get searchResults => _searchResults;
   List<LessonModel> get classLessons => _classLessons;
@@ -119,20 +117,6 @@ class LessonProvider extends BaseProvider {
     );
   }
 
-  /// Fetch public lessons
-  Future<void> fetchPublicLessons() async {
-    await executeWithLoadingState(
-      () => _lessonRepository.getPublicLessons(),
-      onStart: () => _isLoading = true,
-      onComplete: () => _isLoading = false,
-      onSuccess: (lessons) {
-        _publicLessons = lessons;
-        _errorMessage = null;
-      },
-      onError: (error) => _errorMessage = error,
-    );
-  }
-
   /// Fetch lessons by creator
   Future<void> fetchLessonsByCreator(String creatorId) async {
     await executeWithLoadingState(
@@ -177,7 +161,6 @@ class LessonProvider extends BaseProvider {
     required String title,
     required String description,
     required String creatorId,
-    required bool isPublic,
     required List<String> tags,
   }) async {
     final result = await executeWithLoadingState(
@@ -185,7 +168,6 @@ class LessonProvider extends BaseProvider {
         title: title,
         description: description,
         creatorId: creatorId,
-        isPublic: isPublic,
         tags: tags,
       ),
       onStart: () => _isLoading = true,
@@ -208,7 +190,6 @@ class LessonProvider extends BaseProvider {
     required String title,
     required String description,
     required String creatorId,
-    required bool isPublic,
     required List<String> tags,
     required List<CardModel> cards,
   }) async {
@@ -221,7 +202,6 @@ class LessonProvider extends BaseProvider {
           title: title,
           description: description,
           creatorId: creatorId,
-          isPublic: isPublic,
           tags: tags,
         );
 
@@ -262,7 +242,6 @@ class LessonProvider extends BaseProvider {
     required String lessonId,
     required String title,
     required String description,
-    required bool isPublic,
     required List<String> tags,
   }) async {
     bool success = false;
@@ -271,7 +250,6 @@ class LessonProvider extends BaseProvider {
         lessonId: lessonId,
         title: title,
         description: description,
-        isPublic: isPublic,
         tags: tags,
       ),
       onStart: () => _isLoading = true,
@@ -295,7 +273,6 @@ class LessonProvider extends BaseProvider {
     required String lessonId,
     required String title,
     required String description,
-    required bool isPublic,
     required List<String> tags,
     required List<CardModel> cards,
   }) async {
@@ -305,7 +282,6 @@ class LessonProvider extends BaseProvider {
         lessonId: lessonId,
         title: title,
         description: description,
-        isPublic: isPublic,
         tags: tags,
         cards: cards,
       ),
@@ -336,7 +312,6 @@ class LessonProvider extends BaseProvider {
       onSuccess: (_) {
         // Remove from local lists
         _lessons.removeWhere((lesson) => lesson.id == lessonId);
-        _publicLessons.removeWhere((lesson) => lesson.id == lessonId);
         _userLessons.removeWhere((lesson) => lesson.id == lessonId);
         _searchResults.removeWhere((lesson) => lesson.id == lessonId);
         _classLessons.removeWhere((lesson) => lesson.id == lessonId);
@@ -550,7 +525,6 @@ class LessonProvider extends BaseProvider {
   @override
   void clearState() {
     _lessons = [];
-    _publicLessons = [];
     _userLessons = [];
     _searchResults = [];
     _classLessons = [];

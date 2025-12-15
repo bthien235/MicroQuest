@@ -3,7 +3,6 @@ class LessonModel {
   final String title;
   final String description;
   final String creatorId;
-  final bool isPublic;
   final DateTime createdAt;
   final DateTime updatedAt;
   final int totalCards;
@@ -16,7 +15,6 @@ class LessonModel {
     required this.title,
     required this.description,
     required this.creatorId,
-    required this.isPublic,
     required this.createdAt,
     required this.updatedAt,
     required this.totalCards,
@@ -31,7 +29,6 @@ class LessonModel {
     String? title,
     String? description,
     String? creatorId,
-    bool? isPublic,
     DateTime? createdAt,
     DateTime? updatedAt,
     int? totalCards,
@@ -44,7 +41,6 @@ class LessonModel {
       title: title ?? this.title,
       description: description ?? this.description,
       creatorId: creatorId ?? this.creatorId,
-      isPublic: isPublic ?? this.isPublic,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       totalCards: totalCards ?? this.totalCards,
@@ -67,7 +63,6 @@ class LessonModel {
         other.title == title &&
         other.description == description &&
         other.creatorId == creatorId &&
-        other.isPublic == isPublic &&
         other.createdAt == createdAt &&
         other.updatedAt == updatedAt &&
         other.totalCards == totalCards &&
@@ -82,7 +77,6 @@ class LessonModel {
         title.hashCode ^
         description.hashCode ^
         creatorId.hashCode ^
-        isPublic.hashCode ^
         createdAt.hashCode ^
         updatedAt.hashCode ^
         totalCards.hashCode ^

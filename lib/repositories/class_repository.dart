@@ -73,17 +73,7 @@ class ClassRepository {
     }
   }
 
-  /// Get active classes
-  Future<List<ClassModel>> getActiveClasses() async {
-    try {
-      final classListDto = await _classApi.getActiveClasses();
-      return classListDto.classes
-          .map((dto) => ClassMapper.fromDto(dto))
-          .toList();
-    } catch (e) {
-      throw Exception(ErrorHandler.handleFirestoreError(e));
-    }
-  }
+
 
   /// Create new class
   Future<String> createClass({
@@ -108,7 +98,6 @@ class ClassRepository {
         'teacherName': teacherName,
         'memberIds': [teacherId], // Teacher is automatically a member
         'lessonIds': [],
-        'isActive': true,
       };
 
       return await _classApi.createClass(classData);
@@ -197,15 +186,7 @@ class ClassRepository {
     }
   }
 
-  /// Update class status (activate/deactivate)
-  Future<void> updateClassStatus(String classId, bool isActive) async {
-    try {
-      ClassValidator.validateClassId(classId);
-      await _classApi.updateClassStatus(classId, isActive);
-    } catch (e) {
-      throw Exception(ErrorHandler.handleFirestoreError(e));
-    }
-  }
+
 
   /// Search classes
   Future<List<ClassModel>> searchClasses(String searchTerm) async {

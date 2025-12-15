@@ -53,20 +53,6 @@ class LessonRepository {
     }
   }
 
-  /// Get public lessons
-  Future<List<LessonModel>> getPublicLessons() async {
-    try {
-      final lessonListDto = await _lessonApi.getPublicLessons();
-      return lessonListDto.lessons
-          .map((dto) => LessonMapper.fromDto(dto))
-          .toList();
-    } on FirebaseException catch (e) {
-      throw DataException(ErrorHandler.handleFirestoreError(e));
-    } catch (e) {
-      throw DataException(ErrorHandler.handleGenericError(e));
-    }
-  }
-
   /// Get lessons by creator
   Future<List<LessonModel>> getLessonsByCreator(String creatorId) async {
     try {
@@ -88,7 +74,6 @@ class LessonRepository {
     required String title,
     required String description,
     required String creatorId,
-    required bool isPublic,
     required List<String> tags,
   }) async {
     try {
@@ -99,7 +84,6 @@ class LessonRepository {
         'title': title,
         'description': description,
         'creatorId': creatorId,
-        'isPublic': isPublic,
         'tags': tags,
         'totalCards': 0,
       };
@@ -119,7 +103,6 @@ class LessonRepository {
     required String lessonId,
     required String title,
     required String description,
-    required bool isPublic,
     required List<String> tags,
   }) async {
     try {
@@ -129,7 +112,6 @@ class LessonRepository {
       final lessonData = {
         'title': title,
         'description': description,
-        'isPublic': isPublic,
         'tags': tags,
       };
 
@@ -264,7 +246,6 @@ class LessonRepository {
     required String lessonId,
     required String title,
     required String description,
-    required bool isPublic,
     required List<String> tags,
     required List<CardModel> cards,
   }) async {
@@ -275,7 +256,6 @@ class LessonRepository {
       final lessonData = {
         'title': title,
         'description': description,
-        'isPublic': isPublic,
         'tags': tags,
       };
 

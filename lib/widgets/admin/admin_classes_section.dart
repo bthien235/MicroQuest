@@ -21,7 +21,6 @@ class AdminClassesSection extends StatefulWidget {
 
 class _AdminClassesSectionState extends State<AdminClassesSection> {
   String _searchQuery = '';
-  bool? _filterActive;
 
   @override
   void initState() {
@@ -40,10 +39,6 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
         return c.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
             c.description.toLowerCase().contains(_searchQuery.toLowerCase());
       }).toList();
-    }
-
-    if (_filterActive != null) {
-      filtered = filtered.where((c) => c.isActive == _filterActive).toList();
     }
 
     return filtered;
@@ -89,28 +84,11 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
                       ],
                     ),
                   ),
-                  Wrap(
-                    spacing: AppDimensions.marginSmall,
-                    children: [
-                      AdminStatChip(
-                        icon: Icons.class_,
-                        label: 'Tổng',
-                        value: classProvider.classes.length.toString(),
-                        color: AppColors.primary,
-                      ),
-                      AdminStatChip(
-                        icon: Icons.check_circle,
-                        label: 'Hoạt động',
-                        value: classProvider.classes.where((c) => c.isActive).length.toString(),
-                        color: AppColors.success,
-                      ),
-                      AdminStatChip(
-                        icon: Icons.cancel,
-                        label: 'Tạm dừng',
-                        value: classProvider.classes.where((c) => !c.isActive).length.toString(),
-                        color: AppColors.textSecondary,
-                      ),
-                    ],
+                  AdminStatChip(
+                    icon: Icons.class_,
+                    label: 'Tổng',
+                    value: classProvider.classes.length.toString(),
+                    color: AppColors.primary,
                   ),
                 ],
               ),
@@ -137,7 +115,7 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
                       ),
                     ),
                   ),
-                  _buildFilterDropdown(),
+
                   IconButton(
                     onPressed: () => classProvider.fetchAllClasses(),
                     icon: const Icon(Icons.refresh),
@@ -179,29 +157,6 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
     );
   }
 
-  Widget _buildFilterDropdown() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingMedium),
-      decoration: BoxDecoration(
-        color: AppColors.inputBackground,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-      ),
-      child: DropdownButton<bool?>(
-        value: _filterActive,
-        hint: const Text('Trạng thái'),
-        dropdownColor: AppColors.cardBackground,
-        underline: const SizedBox(),
-        style: AppTextStyles.body1,
-        items: const [
-          DropdownMenuItem(value: null, child: Text('Tất cả')),
-          DropdownMenuItem(value: true, child: Text('Hoạt động')),
-          DropdownMenuItem(value: false, child: Text('Tạm dừng')),
-        ],
-        onChanged: (value) => setState(() => _filterActive = value),
-      ),
-    );
-  }
-
   Widget _buildEmptyState() {
     return Center(
       child: Column(
@@ -235,29 +190,27 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
           0: FlexColumnWidth(0.5),
           1: FlexColumnWidth(2),
           2: FlexColumnWidth(1.5),
-          3: FlexColumnWidth(1),
+          3: FlexColumnWidth(0.8),
           4: FlexColumnWidth(0.8),
-          5: FlexColumnWidth(0.8),
+          5: FlexColumnWidth(1.2),
           6: FlexColumnWidth(1.2),
-          7: FlexColumnWidth(1.2),
         },
         border: const TableBorder(
           horizontalInside: BorderSide(color: AppColors.borderLight, width: 1),
         ),
         children: [
-          TableRow(
-            decoration: const BoxDecoration(
+          const TableRow(
+            decoration: BoxDecoration(
               color: AppColors.secondaryBackground,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(AppDimensions.radiusMedium),
                 topRight: Radius.circular(AppDimensions.radiusMedium),
               ),
             ),
-            children: const [
+            children: [
               AdminTableHeader(text: '#'),
               AdminTableHeader(text: 'Tên lớp'),
               AdminTableHeader(text: 'Giáo viên'),
-              AdminTableHeader(text: 'Trạng thái'),
               AdminTableHeader(text: 'Thành viên'),
               AdminTableHeader(text: 'Bộ thẻ'),
               AdminTableHeader(text: 'Ngày tạo'),
@@ -278,39 +231,11 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
         AdminTableCell(text: index.toString()),
         AdminTableCell(text: classModel.name, icon: Icons.class_),
         AdminTableCell(text: _getTeacherName(classModel.teacherId)),
-        _buildStatusBadgeCell(classModel.isActive),
         AdminTableCell(text: classModel.memberCount.toString()),
         AdminTableCell(text: classModel.lessonCount.toString()),
         AdminTableCell(text: DateFormat('dd/MM/yyyy').format(classModel.createdAt)),
         _buildActionCell(classModel),
       ],
-    );
-  }
-
-  Widget _buildStatusBadgeCell(bool isActive) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingSmall, vertical: 4),
-        decoration: BoxDecoration(
-          color: isActive ? AppColors.success.withValues(alpha: 0.1) : AppColors.textSecondary.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(isActive ? Icons.check_circle : Icons.cancel, size: 14, color: isActive ? AppColors.success : AppColors.textSecondary),
-            const SizedBox(width: 4),
-            Text(
-              isActive ? 'Hoạt động' : 'Tạm dừng',
-              style: AppTextStyles.body3.copyWith(
-                color: isActive ? AppColors.success : AppColors.textSecondary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -379,7 +304,7 @@ class _AdminClassesSectionState extends State<AdminClassesSection> {
               AdminDetailRow(label: 'ID', value: classModel.id),
               AdminDetailRow(label: 'Mô tả', value: classModel.description),
               AdminDetailRow(label: 'Giáo viên', value: _getTeacherName(classModel.teacherId)),
-              AdminDetailRow(label: 'Trạng thái', value: classModel.isActive ? 'Hoạt động' : 'Tạm dừng'),
+
               AdminDetailRow(label: 'Số thành viên', value: classModel.memberCount.toString()),
               AdminDetailRow(label: 'Số bộ thẻ', value: classModel.lessonCount.toString()),
               AdminDetailRow(label: 'Thành viên', value: memberNames.join(', ')),

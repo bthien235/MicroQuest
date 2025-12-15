@@ -340,7 +340,6 @@ class _AdminClassFormDialogState extends State<AdminClassFormDialog> {
         title: suggestedLesson.title,
         description: suggestedLesson.description,
         creatorId: _selectedTeacherId!,
-        isPublic: false,
         tags: [],
         cards: cards,
       );

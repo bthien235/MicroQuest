@@ -21,7 +21,6 @@ class AdminLessonsSection extends StatefulWidget {
 
 class _AdminLessonsSectionState extends State<AdminLessonsSection> {
   String _searchQuery = '';
-  bool? _filterPublic;
 
   @override
   void initState() {
@@ -40,10 +39,6 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
         return lesson.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
             lesson.description.toLowerCase().contains(_searchQuery.toLowerCase());
       }).toList();
-    }
-
-    if (_filterPublic != null) {
-      filtered = filtered.where((lesson) => lesson.isPublic == _filterPublic).toList();
     }
 
     return filtered;
@@ -92,28 +87,11 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
                       ],
                     ),
                   ),
-                  Wrap(
-                    spacing: AppDimensions.marginSmall,
-                    children: [
-                      AdminStatChip(
-                        icon: Icons.library_books,
-                        label: 'Tổng',
-                        value: lessonProvider.lessons.length.toString(),
-                        color: AppColors.primary,
-                      ),
-                      AdminStatChip(
-                        icon: Icons.public,
-                        label: 'Công khai',
-                        value: lessonProvider.lessons.where((l) => l.isPublic).length.toString(),
-                        color: AppColors.success,
-                      ),
-                      AdminStatChip(
-                        icon: Icons.lock,
-                        label: 'Riêng tư',
-                        value: lessonProvider.lessons.where((l) => !l.isPublic).length.toString(),
-                        color: AppColors.textSecondary,
-                      ),
-                    ],
+                  AdminStatChip(
+                    icon: Icons.library_books,
+                    label: 'Tổng',
+                    value: lessonProvider.lessons.length.toString(),
+                    color: AppColors.primary,
                   ),
                 ],
               ),
@@ -140,7 +118,7 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
                       ),
                     ),
                   ),
-                  _buildFilterDropdown(),
+
                   IconButton(
                     onPressed: () => lessonProvider.fetchLessons(),
                     icon: const Icon(Icons.refresh),
@@ -182,29 +160,6 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
     );
   }
 
-  Widget _buildFilterDropdown() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingMedium),
-      decoration: BoxDecoration(
-        color: AppColors.inputBackground,
-        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-      ),
-      child: DropdownButton<bool?>(
-        value: _filterPublic,
-        hint: const Text('Trạng thái'),
-        dropdownColor: AppColors.cardBackground,
-        underline: const SizedBox(),
-        style: AppTextStyles.body1,
-        items: const [
-          DropdownMenuItem(value: null, child: Text('Tất cả')),
-          DropdownMenuItem(value: true, child: Text('Công khai')),
-          DropdownMenuItem(value: false, child: Text('Riêng tư')),
-        ],
-        onChanged: (value) => setState(() => _filterPublic = value),
-      ),
-    );
-  }
-
   Widget _buildEmptyState() {
     return Center(
       child: Column(
@@ -238,29 +193,27 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
           0: FlexColumnWidth(0.5),
           1: FlexColumnWidth(2),
           2: FlexColumnWidth(1.5),
-          3: FlexColumnWidth(1),
+          3: FlexColumnWidth(0.8),
           4: FlexColumnWidth(0.8),
-          5: FlexColumnWidth(0.8),
+          5: FlexColumnWidth(1.2),
           6: FlexColumnWidth(1.2),
-          7: FlexColumnWidth(1.2),
         },
         border: const TableBorder(
           horizontalInside: BorderSide(color: AppColors.borderLight, width: 1),
         ),
         children: [
-          TableRow(
-            decoration: const BoxDecoration(
+          const TableRow(
+            decoration: BoxDecoration(
               color: AppColors.secondaryBackground,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(AppDimensions.radiusMedium),
                 topRight: Radius.circular(AppDimensions.radiusMedium),
               ),
             ),
-            children: const [
+            children: [
               AdminTableHeader(text: '#'),
               AdminTableHeader(text: 'Tiêu đề'),
               AdminTableHeader(text: 'Người tạo'),
-              AdminTableHeader(text: 'Trạng thái'),
               AdminTableHeader(text: 'Số thẻ'),
               AdminTableHeader(text: 'Lượt học'),
               AdminTableHeader(text: 'Ngày tạo'),
@@ -281,39 +234,11 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
         AdminTableCell(text: index.toString()),
         AdminTableCell(text: lesson.title, icon: Icons.library_books),
         AdminTableCell(text: _getCreatorName(lesson.creatorId)),
-        _buildStatusBadgeCell(lesson.isPublic),
         AdminTableCell(text: lesson.totalCards.toString()),
         AdminTableCell(text: lesson.studyCount.toString()),
         AdminTableCell(text: DateFormat('dd/MM/yyyy').format(lesson.createdAt)),
         _buildActionCell(lesson),
       ],
-    );
-  }
-
-  Widget _buildStatusBadgeCell(bool isPublic) {
-    return Padding(
-      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingSmall, vertical: 4),
-        decoration: BoxDecoration(
-          color: isPublic ? AppColors.success.withValues(alpha: 0.1) : AppColors.textSecondary.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(isPublic ? Icons.public : Icons.lock, size: 14, color: isPublic ? AppColors.success : AppColors.textSecondary),
-            const SizedBox(width: 4),
-            Text(
-              isPublic ? 'Công khai' : 'Riêng tư',
-              style: AppTextStyles.body3.copyWith(
-                color: isPublic ? AppColors.success : AppColors.textSecondary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -373,7 +298,7 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection> {
               AdminDetailRow(label: 'ID', value: lesson.id),
               AdminDetailRow(label: 'Mô tả', value: lesson.description),
               AdminDetailRow(label: 'Người tạo', value: _getCreatorName(lesson.creatorId)),
-              AdminDetailRow(label: 'Trạng thái', value: lesson.isPublic ? 'Công khai' : 'Riêng tư'),
+
               AdminDetailRow(label: 'Số thẻ', value: lesson.totalCards.toString()),
               AdminDetailRow(label: 'Lượt học', value: lesson.studyCount.toString()),
               AdminDetailRow(label: 'Tags', value: lesson.tags.join(', ')),

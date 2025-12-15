@@ -8,7 +8,6 @@ class ClassModel {
   final List<String> lessonIds;
   final DateTime createdAt;
   final DateTime updatedAt;
-  final bool isActive;
   final String? shareCode;
 
   ClassModel({
@@ -21,7 +20,6 @@ class ClassModel {
     required this.lessonIds,
     required this.createdAt,
     required this.updatedAt,
-    required this.isActive,
     this.shareCode,
   });
 
@@ -36,7 +34,6 @@ class ClassModel {
     List<String>? lessonIds,
     DateTime? createdAt,
     DateTime? updatedAt,
-    bool? isActive,
     String? shareCode,
   }) {
     return ClassModel(
@@ -49,7 +46,6 @@ class ClassModel {
       lessonIds: lessonIds ?? this.lessonIds,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      isActive: isActive ?? this.isActive,
       shareCode: shareCode ?? this.shareCode,
     );
   }
@@ -78,7 +74,6 @@ class ClassModel {
         _listEquals(other.lessonIds, lessonIds) &&
         other.createdAt == createdAt &&
         other.updatedAt == updatedAt &&
-        other.isActive == isActive &&
         other.shareCode == shareCode;
   }
 
@@ -93,7 +88,6 @@ class ClassModel {
         lessonIds.hashCode ^
         createdAt.hashCode ^
         updatedAt.hashCode ^
-        isActive.hashCode ^
         shareCode.hashCode;
   }
 

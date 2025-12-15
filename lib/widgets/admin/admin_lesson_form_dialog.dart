@@ -235,7 +235,6 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
         lessonId: widget.lesson!.id,
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
-        isPublic: true,
         tags: tags,
         cards: validCards,
       );
@@ -244,7 +243,6 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         creatorId: _selectedCreatorId!,
-        isPublic: true,
         tags: tags,
         cards: validCards,
       );
