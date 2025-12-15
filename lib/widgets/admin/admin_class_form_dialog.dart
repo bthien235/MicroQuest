@@ -4,12 +4,20 @@ import '../../providers/class_provider.dart';
 import '../../providers/lesson_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/ai_suggestion_provider.dart';
 import '../../models/class_model.dart';
 import '../../models/lesson_model.dart';
 import '../../models/user_model.dart';
+import '../../models/ai_suggestion_result_model.dart';
+import '../../models/card_model.dart';
+import '../../models/suggested_lesson_model.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
+import '../../core/config/app_config.dart';
+import '../../widgets/common/ai_buttons_widget.dart';
+import '../../widgets/ai_suggestion/ai_suggestion_dialog.dart';
+import '../../widgets/dialogs/api_key_not_configured_dialog.dart';
 import 'user_selection_dialog.dart';
 
 /// Dialog for creating/editing classes by admin
@@ -30,6 +38,7 @@ class _AdminClassFormDialogState extends State<AdminClassFormDialog> {
   String? _selectedTeacherId;
   List<String> _selectedMemberIds = [];
   List<String> _selectedLessonIds = [];
+  List<SuggestedLesson> _newLessonsToCreate = [];
   bool _isLoading = false;
 
   bool get isEditing => widget.classModel != null;
@@ -143,9 +152,13 @@ class _AdminClassFormDialogState extends State<AdminClassFormDialog> {
               await classProvider.addMemberToClass(newClass.id, memberId);
             }
           }
-          // Add lessons
+          // Add existing lessons
           for (final lessonId in _selectedLessonIds) {
             await classProvider.addLessonToClass(newClass.id, lessonId);
+          }
+          // Create new lessons from AI suggestion
+          if (_newLessonsToCreate.isNotEmpty) {
+            await _createNewLessonsFromAI(classProvider, newClass.id);
           }
         }
       }
@@ -184,6 +197,163 @@ class _AdminClassFormDialogState extends State<AdminClassFormDialog> {
           _selectedMemberIds.insert(0, _selectedTeacherId!);
         }
       });
+    }
+  }
+
+  // ============ AI Features ============
+
+  Future<void> _handleUploadDocument() async {
+    if (!AppConfig.isGeminiConfigured) {
+      ApiKeyNotConfiguredDialog.show(context);
+      return;
+    }
+
+    final aiProvider = context.read<AISuggestionProvider>();
+    final success = await aiProvider.pickAndParseDocument();
+
+    if (mounted) {
+      if (success) {
+        _showSnackBar('Đã tải tài liệu thành công', AppColors.success);
+      } else if (aiProvider.suggestionState.isError) {
+        _showSnackBar(
+          aiProvider.suggestionState.errorMessage ?? 'Không thể đọc tài liệu',
+          AppColors.error,
+        );
+      }
+    }
+  }
+
+  Future<void> _handleAISuggestion() async {
+    if (!AppConfig.isGeminiConfigured) {
+      ApiKeyNotConfiguredDialog.show(context);
+      return;
+    }
+
+    final aiProvider = context.read<AISuggestionProvider>();
+    final authProvider = context.read<AuthProvider>();
+
+    if (authProvider.user == null) {
+      _showSnackBar('Vui lòng đăng nhập để sử dụng tính năng này', AppColors.error);
+      return;
+    }
+
+    final contentToAnalyze = _getContentToAnalyze(aiProvider);
+
+    if (contentToAnalyze == null || contentToAnalyze.isEmpty) {
+      _showSnackBar(
+        'Vui lòng tải tài liệu hoặc nhập thông tin lớp học trước',
+        AppColors.warning,
+      );
+      return;
+    }
+
+    final success = await aiProvider.generateSuggestion(
+      userId: _selectedTeacherId ?? authProvider.user!.uid,
+      additionalContent: contentToAnalyze,
+    );
+
+    if (success && mounted && aiProvider.hasSuggestion) {
+      final result = await AISuggestionDialog.show(
+        context,
+        suggestion: aiProvider.suggestion!,
+      );
+
+      if (result != null && mounted) {
+        _applySuggestion(result);
+      }
+    } else if (!success && mounted) {
+      _showSnackBar(
+        aiProvider.suggestionState.errorMessage ?? 'Không thể tạo gợi ý',
+        AppColors.error,
+      );
+    }
+  }
+
+  String? _getContentToAnalyze(AISuggestionProvider aiProvider) {
+    if (aiProvider.hasExtractedContent) {
+      return aiProvider.extractedContent;
+    }
+
+    final className = _nameController.text.trim();
+    final description = _descriptionController.text.trim();
+
+    if (className.isNotEmpty || description.isNotEmpty) {
+      return 'Tên lớp học: $className\nMô tả: $description';
+    }
+
+    return null;
+  }
+
+  void _applySuggestion(AISuggestionResult suggestion) {
+    final lessonProvider = context.read<LessonProvider>();
+    final availableLessons = _selectedTeacherId != null
+        ? lessonProvider.lessons.where((l) => l.creatorId == _selectedTeacherId).toList()
+        : <LessonModel>[];
+
+    setState(() {
+      _nameController.text = suggestion.suggestedClassName;
+      _descriptionController.text = suggestion.suggestedDescription;
+      _newLessonsToCreate.clear();
+
+      for (final suggestedLesson in suggestion.suggestedLessons) {
+        if (suggestedLesson.isExisting && suggestedLesson.existingLessonId != null) {
+          // Add existing lesson if not already selected
+          if (!_selectedLessonIds.contains(suggestedLesson.existingLessonId)) {
+            final exists = availableLessons.any((l) => l.id == suggestedLesson.existingLessonId);
+            if (exists) {
+              _selectedLessonIds.add(suggestedLesson.existingLessonId!);
+            }
+          }
+        } else {
+          _newLessonsToCreate.add(suggestedLesson);
+        }
+      }
+    });
+
+    context.read<AISuggestionProvider>().clearSuggestion();
+
+    _showSnackBar(
+      'Đã áp dụng gợi ý: ${suggestion.existingLessonCount} lesson có sẵn, ${suggestion.newLessonCount} lesson mới',
+      AppColors.success,
+    );
+  }
+
+  void _showSnackBar(String message, Color backgroundColor) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: backgroundColor),
+    );
+  }
+
+  Future<void> _createNewLessonsFromAI(ClassProvider classProvider, String classId) async {
+    final lessonProvider = context.read<LessonProvider>();
+
+    for (var suggestedLesson in _newLessonsToCreate) {
+      final cards = suggestedLesson.cards.asMap().entries.map((entry) => CardModel(
+        id: '',
+        front: entry.value.front,
+        back: entry.value.back,
+        order: entry.key,
+        difficulty: 'easy',
+      )).toList();
+
+      final lessonSuccess = await lessonProvider.createLessonWithCards(
+        title: suggestedLesson.title,
+        description: suggestedLesson.description,
+        creatorId: _selectedTeacherId!,
+        isPublic: false,
+        tags: [],
+        cards: cards,
+      );
+
+      if (lessonSuccess) {
+        final createdLesson = lessonProvider.userLessons.firstWhere(
+          (l) => l.title == suggestedLesson.title,
+          orElse: () => lessonProvider.userLessons.reduce(
+            (curr, next) => curr.createdAt.isAfter(next.createdAt) ? curr : next,
+          ),
+        );
+        await classProvider.addLessonToClass(classId, createdLesson.id);
+      }
     }
   }
 
@@ -245,6 +415,13 @@ class _AdminClassFormDialogState extends State<AdminClassFormDialog> {
                               decoration: _buildInputDecoration('Mô tả', Icons.description),
                             ),
                             const SizedBox(height: AppDimensions.marginMedium),
+                            // AI Buttons
+                            AIButtonsWidget(
+                              onUploadDocument: _handleUploadDocument,
+                              onAISuggestion: _handleAISuggestion,
+                              isLessonMode: false,
+                            ),
+                            const SizedBox(height: AppDimensions.marginMedium),
                             if (!isEditing) ...[
                               const Text('Giáo viên', style: AppTextStyles.label),
                               const SizedBox(height: AppDimensions.marginSmall),
@@ -267,8 +444,21 @@ class _AdminClassFormDialogState extends State<AdminClassFormDialog> {
                         children: [
                           Row(
                             children: [
-                              Text('Bộ thẻ (${_selectedLessonIds.length})', style: AppTextStyles.label),
+                              Text('Bộ thẻ (${_selectedLessonIds.length + _newLessonsToCreate.length})', style: AppTextStyles.label),
                               const Spacer(),
+                              if (_newLessonsToCreate.isNotEmpty)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  margin: const EdgeInsets.only(right: 8),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                  child: Text(
+                                    '${_newLessonsToCreate.length} mới từ AI',
+                                    style: AppTextStyles.body3.copyWith(color: AppColors.primary, fontWeight: FontWeight.bold),
+                                  ),
+                                ),
                               if (_selectedTeacherId != null)
                                 Text(
                                   'Của: ${_getTeacherName(userProvider.allUsers)}',

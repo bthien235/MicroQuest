@@ -3,12 +3,18 @@ import 'package:provider/provider.dart';
 import '../../providers/lesson_provider.dart';
 import '../../providers/user_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/ai_suggestion_provider.dart';
 import '../../models/lesson_model.dart';
 import '../../models/card_model.dart';
 import '../../models/user_model.dart';
+import '../../models/lesson_suggestion_result_model.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/constants/app_dimensions.dart';
+import '../../core/config/app_config.dart';
+import '../../widgets/common/ai_buttons_widget.dart';
+import '../../widgets/ai_suggestion/lesson_ai_suggestion_dialog.dart';
+import '../../widgets/dialogs/api_key_not_configured_dialog.dart';
 
 /// Dialog for creating/editing lessons by admin
 /// Includes user selection for assigning creator and cards management
@@ -103,6 +109,107 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
         imageURL: card.imageURL,
       );
     });
+  }
+
+  // ============ AI Features ============
+
+  Future<void> _handleUploadDocument() async {
+    if (!AppConfig.isGeminiConfigured) {
+      ApiKeyNotConfiguredDialog.show(context);
+      return;
+    }
+
+    final aiProvider = context.read<AISuggestionProvider>();
+    final success = await aiProvider.pickAndParseDocument();
+
+    if (mounted) {
+      if (success) {
+        _showSnackBar('Đã tải tài liệu thành công', AppColors.success);
+      } else if (aiProvider.lessonSuggestionState.isError) {
+        _showSnackBar(
+          aiProvider.lessonSuggestionState.errorMessage ?? 'Không thể đọc tài liệu',
+          AppColors.error,
+        );
+      }
+    }
+  }
+
+  Future<void> _handleAISuggestion() async {
+    if (!AppConfig.isGeminiConfigured) {
+      ApiKeyNotConfiguredDialog.show(context);
+      return;
+    }
+
+    final aiProvider = context.read<AISuggestionProvider>();
+    String? contentToAnalyze;
+
+    if (aiProvider.hasExtractedContent) {
+      contentToAnalyze = aiProvider.extractedContent;
+    } else {
+      final title = _titleController.text.trim();
+      final description = _descriptionController.text.trim();
+
+      if (title.isNotEmpty || description.isNotEmpty) {
+        contentToAnalyze = 'Tiêu đề bộ thẻ: $title\nMô tả: $description';
+      }
+    }
+
+    if (contentToAnalyze == null || contentToAnalyze.isEmpty) {
+      _showSnackBar(
+        'Vui lòng tải tài liệu hoặc nhập thông tin bộ thẻ trước',
+        AppColors.warning,
+      );
+      return;
+    }
+
+    final success = await aiProvider.generateLessonSuggestion(
+      additionalContent: contentToAnalyze,
+    );
+
+    if (success && mounted && aiProvider.hasLessonSuggestion) {
+      final result = await LessonAISuggestionDialog.show(
+        context,
+        suggestion: aiProvider.lessonSuggestion!,
+      );
+
+      if (result != null && mounted) {
+        _applySuggestion(result);
+      }
+    } else if (!success && mounted) {
+      _showSnackBar(
+        aiProvider.lessonSuggestionState.errorMessage ?? 'Không thể tạo gợi ý',
+        AppColors.error,
+      );
+    }
+  }
+
+  void _applySuggestion(LessonSuggestionResult suggestion) {
+    setState(() {
+      _titleController.text = suggestion.suggestedTitle;
+      _descriptionController.text = suggestion.suggestedDescription;
+
+      // Clear existing cards and add new ones from AI
+      _cards.clear();
+      for (int i = 0; i < suggestion.suggestedCards.length; i++) {
+        final suggestedCard = suggestion.suggestedCards[i];
+        _cards.add(CardModel(
+          id: 'new_${DateTime.now().millisecondsSinceEpoch}_$i',
+          front: suggestedCard.front,
+          back: suggestedCard.back,
+          order: i,
+          difficulty: 'easy',
+        ));
+      }
+    });
+
+    context.read<AISuggestionProvider>().clearLessonSuggestion();
+    _showSnackBar('Đã áp dụng gợi ý: ${suggestion.cardCount} flashcard', AppColors.success);
+  }
+
+  void _showSnackBar(String message, Color backgroundColor) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), backgroundColor: backgroundColor),
+    );
   }
 
   Future<void> _submit() async {
@@ -228,6 +335,13 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
                               controller: _tagsController,
                               style: AppTextStyles.body1,
                               decoration: _buildInputDecoration('Tags (phân cách bằng dấu phẩy)', Icons.tag),
+                            ),
+                            const SizedBox(height: AppDimensions.marginMedium),
+                            // AI Buttons
+                            AIButtonsWidget(
+                              onUploadDocument: _handleUploadDocument,
+                              onAISuggestion: _handleAISuggestion,
+                              isLessonMode: true,
                             ),
                           ],
                         ),
