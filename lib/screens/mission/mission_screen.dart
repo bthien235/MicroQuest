@@ -166,7 +166,7 @@ class _MissionScreenState extends State<MissionScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: AppColors.cardBackground,
                 shape: BoxShape.circle,
               ),
@@ -382,7 +382,10 @@ class _MissionScreenState extends State<MissionScreen> {
           ),
           const SizedBox(height: 8),
           // Row 2: Tags (loại mission, XP, streak, số lần)
-          Row(
+          // Sử dụng Wrap để tránh overflow khi có nhiều tags trên màn hình nhỏ
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
             children: [
               // Loại mission tag
               _buildMiniTag(
@@ -390,7 +393,6 @@ class _MissionScreenState extends State<MissionScreen> {
                 text: mission.type.displayName,
                 color: typeColor,
               ),
-              const SizedBox(width: 6),
               // XP tag
               _buildMiniTag(
                 icon: Icons.star_rounded,
@@ -398,23 +400,19 @@ class _MissionScreenState extends State<MissionScreen> {
                 color: AppColors.warning,
               ),
               // Streak tag
-              if (mission.streakEligible) ...[
-                const SizedBox(width: 6),
+              if (mission.streakEligible)
                 _buildMiniTag(
                   icon: Icons.local_fire_department,
                   text: 'Streak',
                   color: Colors.deepOrange,
                 ),
-              ],
               // Số lần hoàn thành (event)
-              if (mission.type == MissionType.event) ...[
-                const SizedBox(width: 6),
+              if (mission.type == MissionType.event)
                 _buildMiniTag(
                   icon: Icons.repeat,
                   text: 'Lần ${missionWithProgress.completedCount + 1}',
                   color: AppColors.info,
                 ),
-              ],
             ],
           ),
           // Row 3: Progress bar (nếu chưa hoàn thành)
