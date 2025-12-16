@@ -129,14 +129,18 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+    final dialogWidth = (screenSize.width * 0.9).clamp(280.0, 420.0);
+    final dialogMaxHeight = (screenSize.height * 0.75).clamp(300.0, 500.0);
+
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       ),
       child: Container(
-        width: MediaQuery.of(context).size.width * 0.9,
-        constraints: const BoxConstraints(maxHeight: 500),
+        width: dialogWidth,
+        constraints: BoxConstraints(maxHeight: dialogMaxHeight),
         padding: const EdgeInsets.all(AppDimensions.cardPadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,

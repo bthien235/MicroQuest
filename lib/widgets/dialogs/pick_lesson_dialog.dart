@@ -42,13 +42,18 @@ class _PickLessonDialogState extends State<PickLessonDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+    final dialogWidth = (screenSize.width * 0.9).clamp(280.0, 400.0);
+    final dialogMaxHeight = (screenSize.height * 0.75).clamp(300.0, 500.0);
+
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
       ),
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 400, maxHeight: 500),
+        width: dialogWidth,
+        constraints: BoxConstraints(maxHeight: dialogMaxHeight),
         padding: const EdgeInsets.all(AppDimensions.paddingLarge),
         child: Column(
           mainAxisSize: MainAxisSize.min,

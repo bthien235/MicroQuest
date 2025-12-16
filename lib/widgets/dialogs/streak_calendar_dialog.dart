@@ -110,27 +110,35 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+    final dialogWidth = screenSize.width * 0.9;
+    final maxDialogHeight = screenSize.height * 0.8;
+
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       ),
-      child: Padding(
+      child: Container(
+        width: dialogWidth.clamp(280.0, 400.0),
+        constraints: BoxConstraints(maxHeight: maxDialogHeight),
         padding: const EdgeInsets.all(AppDimensions.cardPadding),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildHeader(),
-            const SizedBox(height: 16),
-            _buildMonthSelector(),
-            const SizedBox(height: 16),
-            _isLoading
-                ? const Padding(
-                    padding: EdgeInsets.all(20),
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : _buildCalendarGrid(),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildHeader(),
+              const SizedBox(height: 16),
+              _buildMonthSelector(),
+              const SizedBox(height: 16),
+              _isLoading
+                  ? const Padding(
+                      padding: EdgeInsets.all(20),
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : _buildCalendarGrid(dialogWidth.clamp(280.0, 400.0)),
+            ],
+          ),
         ),
       ),
     );
@@ -233,7 +241,7 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
     );
   }
 
-  Widget _buildCalendarGrid() {
+  Widget _buildCalendarGrid(double dialogWidth) {
     final firstDayOfMonth = DateTime(_selectedYear, _selectedMonth, 1);
     final lastDayOfMonth = DateTime(_selectedYear, _selectedMonth + 1, 0);
     final daysInMonth = lastDayOfMonth.day;
@@ -243,28 +251,33 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
     final totalCells = (startWeekday - 1) + daysInMonth;
     final numRows = (totalCells / 7).ceil() + 1;
 
+    // Calculate cell width based on dialog width (accounting for padding)
+    final availableWidth = dialogWidth - (AppDimensions.cardPadding * 2);
+    final cellWidth = (availableWidth / 7).clamp(32.0, 42.0);
+
     return Table(
-      defaultColumnWidth: const FixedColumnWidth(38),
+      defaultColumnWidth: FixedColumnWidth(cellWidth),
       children: List.generate(numRows, (rowIndex) {
         if (rowIndex == 0) {
-          return _buildHeaderRow();
+          return _buildHeaderRow(cellWidth);
         }
-        return _buildDataRow(rowIndex, startWeekday, daysInMonth, now);
+        return _buildDataRow(rowIndex, startWeekday, daysInMonth, now, cellWidth);
       }),
     );
   }
 
-  TableRow _buildHeaderRow() {
+  TableRow _buildHeaderRow(double cellWidth) {
+    final cellHeight = (cellWidth * 0.85).clamp(28.0, 36.0);
     return TableRow(
       children: _dayHeaders
           .map((day) => Container(
-                height: 32,
+                height: cellHeight,
                 alignment: Alignment.center,
                 child: Text(
                   day,
                   style: TextStyle(
                     color: Colors.grey.shade500,
-                    fontSize: 12,
+                    fontSize: cellWidth < 36 ? 10 : 12,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -273,14 +286,15 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
     );
   }
 
-  TableRow _buildDataRow(int rowIndex, int startWeekday, int daysInMonth, DateTime now) {
+  TableRow _buildDataRow(int rowIndex, int startWeekday, int daysInMonth, DateTime now, double cellWidth) {
+    final cellHeight = cellWidth.clamp(32.0, 42.0);
     return TableRow(
       children: List.generate(7, (colIndex) {
         final cellIndex = (rowIndex - 1) * 7 + colIndex;
         final dayNumber = cellIndex - (startWeekday - 2);
 
         if (dayNumber < 1 || dayNumber > daysInMonth) {
-          return const SizedBox(height: 38);
+          return SizedBox(height: cellHeight);
         }
 
         final date = DateTime(_selectedYear, _selectedMonth, dayNumber);
@@ -290,18 +304,23 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
             date.month == now.month &&
             date.day == now.day;
 
-        return _buildDayCell(dayNumber, hasStreak, isToday);
+        return _buildDayCell(dayNumber, hasStreak, isToday, cellWidth);
       }),
     );
   }
 
-  Widget _buildDayCell(int dayNumber, bool hasStreak, bool isToday) {
+  Widget _buildDayCell(int dayNumber, bool hasStreak, bool isToday, double cellWidth) {
+    final cellHeight = cellWidth.clamp(32.0, 42.0);
+    final innerSize = (cellWidth * 0.85).clamp(28.0, 36.0);
+    final iconSize = cellWidth < 36 ? 14.0 : 16.0;
+    final fontSize = cellWidth < 36 ? 10.0 : 12.0;
+
     return Container(
-      height: 38,
+      height: cellHeight,
       alignment: Alignment.center,
       child: Container(
-        width: 32,
-        height: 32,
+        width: innerSize,
+        height: innerSize,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: hasStreak ? null : (isToday ? const Color(0xFF2D3748) : null),
@@ -326,16 +345,16 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
         ),
         child: Center(
           child: hasStreak
-              ? const Icon(
+              ? Icon(
                   Icons.local_fire_department,
                   color: AppColors.textPrimary,
-                  size: 16,
+                  size: iconSize,
                 )
               : Text(
                   '$dayNumber',
                   style: TextStyle(
                     color: isToday ? Colors.orange.shade400 : Colors.grey.shade600,
-                    fontSize: 12,
+                    fontSize: fontSize,
                     fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                   ),
                 ),

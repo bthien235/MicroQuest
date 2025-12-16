@@ -37,32 +37,40 @@ class LevelProgressDialog extends StatelessWidget {
         : 1.0;
     final xpToNext = nextLevel != null ? nextLevelXp - currentXp : 0;
 
+    final screenSize = MediaQuery.of(context).size;
+    final dialogWidth = (screenSize.width * 0.85).clamp(280.0, 360.0);
+    final dialogMaxHeight = screenSize.height * 0.8;
+
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       ),
-      child: Padding(
+      child: Container(
+        width: dialogWidth,
+        constraints: BoxConstraints(maxHeight: dialogMaxHeight),
         padding: const EdgeInsets.all(AppDimensions.cardPadding),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildHeader(context),
-            const SizedBox(height: 24),
-            _buildLevelBadge(currentLevel),
-            const SizedBox(height: 20),
-            _buildXpInfo(currentXp, xpToNext, nextLevel != null),
-            const SizedBox(height: 16),
-            _buildProgressBar(progress),
-            const SizedBox(height: 12),
-            _buildProgressText(
-              currentXp,
-              nextLevelXp,
-              nextLevel != null,
-            ),
-            const SizedBox(height: 24),
-            _buildCloseButton(context),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildHeader(context),
+              const SizedBox(height: 24),
+              _buildLevelBadge(currentLevel),
+              const SizedBox(height: 20),
+              _buildXpInfo(currentXp, xpToNext, nextLevel != null),
+              const SizedBox(height: 16),
+              _buildProgressBar(progress),
+              const SizedBox(height: 12),
+              _buildProgressText(
+                currentXp,
+                nextLevelXp,
+                nextLevel != null,
+              ),
+              const SizedBox(height: 24),
+              _buildCloseButton(context),
+            ],
+          ),
         ),
       ),
     );
