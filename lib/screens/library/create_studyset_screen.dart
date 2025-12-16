@@ -119,21 +119,28 @@ class _CreateStudySetScreenState extends State<CreateStudySetScreen> {
   }
 
   Widget _buildBody() {
-    return Column(
-      children: [
-        ContentInfoSection.forStudyset(
-          titleController: _titleController,
-          descriptionController: _descriptionController,
-          aiButtonsWidget: AIButtonsWidget(
-            onUploadDocument: _handleUploadDocument,
-            onAISuggestion: _handleAISuggestion,
-            isLessonMode: true,
-          ),
-        ),
-        Expanded(child: _buildFlashCardList()),
-        _buildEndOfListIndicator(),
-        const SizedBox(height: 70),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isSmallScreen = constraints.maxHeight < 600;
+        
+        return Column(
+          children: [
+            ContentInfoSection.forStudyset(
+              titleController: _titleController,
+              descriptionController: _descriptionController,
+              aiButtonsWidget: AIButtonsWidget(
+                onUploadDocument: _handleUploadDocument,
+                onAISuggestion: _handleAISuggestion,
+                isLessonMode: true,
+              ),
+            ),
+            SizedBox(height: isSmallScreen ? AppDimensions.spaceSmall : AppDimensions.spaceDefault),
+            Expanded(child: _buildFlashCardList()),
+            _buildEndOfListIndicator(),
+            const SizedBox(height: 70),
+          ],
+        );
+      },
     );
   }
 

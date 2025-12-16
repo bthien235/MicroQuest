@@ -85,35 +85,43 @@ class _CreateClassScreenState extends State<CreateClassScreen> {
   }
 
   Widget _buildBody() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ContentInfoSection.forClass(
-              classNameController: _classNameController,
-              descriptionController: _descriptionController,
-              aiButtonsWidget: AIButtonsWidget(
-                onUploadDocument: _handleUploadDocument,
-                onAISuggestion: _handleAISuggestion,
-                isLessonMode: false,
-              ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isSmallScreen = constraints.maxHeight < 600;
+        final verticalPadding = isSmallScreen ? 12.0 : 16.0;
+        final sectionSpacing = isSmallScreen ? 16.0 : 24.0;
+        
+        return SingleChildScrollView(
+          padding: EdgeInsets.all(verticalPadding),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ContentInfoSection.forClass(
+                  classNameController: _classNameController,
+                  descriptionController: _descriptionController,
+                  aiButtonsWidget: AIButtonsWidget(
+                    onUploadDocument: _handleUploadDocument,
+                    onAISuggestion: _handleAISuggestion,
+                    isLessonMode: false,
+                  ),
+                ),
+                SizedBox(height: sectionSpacing),
+                LessonSelectionSection(
+                  selectedLessons: _selectedLessons,
+                  newLessonsToCreate: _newLessonsToCreate,
+                  currentUserId: _getCurrentUserId(),
+                  onAddLesson: _showAddLessonModal,
+                  onCreateLesson: _navigateToCreateStudySet,
+                  onRemoveSelectedLesson: _removeSelectedLesson,
+                  onRemoveNewLesson: _removeNewLesson,
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-            LessonSelectionSection(
-              selectedLessons: _selectedLessons,
-              newLessonsToCreate: _newLessonsToCreate,
-              currentUserId: _getCurrentUserId(),
-              onAddLesson: _showAddLessonModal,
-              onCreateLesson: _navigateToCreateStudySet,
-              onRemoveSelectedLesson: _removeSelectedLesson,
-              onRemoveNewLesson: _removeNewLesson,
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 

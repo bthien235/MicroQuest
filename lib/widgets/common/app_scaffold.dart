@@ -12,6 +12,7 @@ class AppScaffold extends StatelessWidget {
   final bool showBackButton;
   final VoidCallback? onBack;
   final Color? backgroundColor;
+  final bool resizeToAvoidBottomInset;
 
   const AppScaffold({
     super.key,
@@ -22,12 +23,14 @@ class AppScaffold extends StatelessWidget {
     this.showBackButton = true,
     this.onBack,
     this.backgroundColor,
+    this.resizeToAvoidBottomInset = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor ?? AppColors.primaryBackground,
+      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       appBar: AppBar(
         backgroundColor: AppColors.primaryBackground,
         elevation: 0,
