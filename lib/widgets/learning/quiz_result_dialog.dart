@@ -59,8 +59,8 @@ class QuizResultDialog extends StatelessWidget {
           children: [
             // Icon kết quả
             Container(
-              width: 80,
-              height: 80,
+              width: AppDimensions.dialogResultIconSize,
+              height: AppDimensions.dialogResultIconSize,
               decoration: BoxDecoration(
                 color: resultColor.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
@@ -68,7 +68,7 @@ class QuizResultDialog extends StatelessWidget {
               child: Icon(
                 resultIcon,
                 color: resultColor,
-                size: 48,
+                size: AppDimensions.iconXLarge,
               ),
             ),
 
@@ -107,8 +107,8 @@ class QuizResultDialog extends StatelessWidget {
                   ),
 
                   Container(
-                    width: 1,
-                    height: 40,
+                    width: AppDimensions.borderThin,
+                    height: AppDimensions.dialogDividerHeight,
                     margin: const EdgeInsets.symmetric(
                       horizontal: AppDimensions.paddingLarge,
                     ),
@@ -124,8 +124,8 @@ class QuizResultDialog extends StatelessWidget {
                   ),
 
                   Container(
-                    width: 1,
-                    height: 40,
+                    width: AppDimensions.borderThin,
+                    height: AppDimensions.dialogDividerHeight,
                     margin: const EdgeInsets.symmetric(
                       horizontal: AppDimensions.paddingLarge,
                     ),
@@ -192,7 +192,7 @@ class QuizResultDialog extends StatelessWidget {
                     child: Text(
                       'Học lại',
                       style: AppTextStyles.body1.copyWith(
-                        color: Colors.white,
+                        color: AppColors.textWhite,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

@@ -68,7 +68,7 @@ class AIButtonsWidget extends StatelessWidget {
             onPressed: onUploadDocument,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppDimensions.spaceMedium),
         Expanded(
           child: _AISuggestionButton(
             isProcessing: isProcessing,
@@ -96,7 +96,7 @@ class AIButtonsWidget extends StatelessWidget {
             size: 16,
             color: AppColors.textSecondary,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppDimensions.spaceXSmall),
           Expanded(
             child: Text(
               aiProvider.uploadedFile!.name,

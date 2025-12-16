@@ -10,6 +10,7 @@ import 'package:microquest/widgets/common/loading_indicator.dart';
 import 'package:microquest/widgets/common/confirmation_dialog.dart';
 import 'package:microquest/widgets/cards/user_card.dart';
 import 'package:microquest/core/constants/app_colors.dart';
+import 'package:microquest/core/constants/app_dimensions.dart';
 
 /// Widget hiển thị tab danh sách thành viên trong lớp
 class MembersTab extends StatefulWidget {
@@ -155,9 +156,9 @@ class _MembersTabState extends State<MembersTab> {
                 }
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingMedium),
                 child: ListView(
-                  padding: const EdgeInsets.only(bottom: 80),
+                  padding: const EdgeInsets.only(bottom: AppDimensions.spaceDialogLarge * 2),
                   children: [
                     // Teacher card
                     UserCard(
@@ -166,11 +167,11 @@ class _MembersTabState extends State<MembersTab> {
                       avatar: teacher.displayName.substring(0, 1).toUpperCase(),
                       isTeacher: true,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppDimensions.spaceDefault),
                     // Students section
                     if (students.isEmpty)
                       const Padding(
-                        padding: EdgeInsets.all(20),
+                        padding: EdgeInsets.all(AppDimensions.spaceLarge),
                         child: EmptyStateView(
                           icon: Icons.people_outline,
                           message: 'Chưa có học sinh nào trong lớp',

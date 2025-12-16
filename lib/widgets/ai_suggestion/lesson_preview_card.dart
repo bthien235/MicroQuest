@@ -102,7 +102,7 @@ class _LessonPreviewCardState extends State<LessonPreviewCard> {
       children: [
         // Icon
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(AppDimensions.paddingSmall),
           decoration: BoxDecoration(
             color: widget.lesson.isExisting
                 ? AppColors.success.withValues(alpha: 0.2)
@@ -112,7 +112,7 @@ class _LessonPreviewCardState extends State<LessonPreviewCard> {
           child: Icon(
             widget.lesson.isExisting ? Icons.link : Icons.add_circle_outline,
             color: widget.lesson.isExisting ? AppColors.success : AppColors.primary,
-            size: 20,
+            size: AppDimensions.iconMedium,
           ),
         ),
         const SizedBox(width: AppDimensions.spaceSmall),
@@ -130,7 +130,7 @@ class _LessonPreviewCardState extends State<LessonPreviewCard> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: AppDimensions.spaceXSmall),
               _buildStatusBadge(),
             ],
           ),
@@ -152,7 +152,7 @@ class _LessonPreviewCardState extends State<LessonPreviewCard> {
                 constraints: const BoxConstraints(),
                 tooltip: _isExpanded ? 'Thu gọn' : 'Xem flashcards',
               ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppDimensions.spaceSmall),
             // Remove button
             if (widget.onRemove != null)
               IconButton(
@@ -160,7 +160,7 @@ class _LessonPreviewCardState extends State<LessonPreviewCard> {
                 icon: const Icon(
                   Icons.close,
                   color: AppColors.error,
-                  size: 20,
+                  size: AppDimensions.iconMedium,
                 ),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
@@ -174,21 +174,23 @@ class _LessonPreviewCardState extends State<LessonPreviewCard> {
 
   Widget _buildStatusBadge() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.paddingSmall,
+        vertical: AppDimensions.paddingXSmall,
+      ),
       decoration: BoxDecoration(
         color: widget.lesson.isExisting
             ? AppColors.success.withValues(alpha: 0.2)
             : AppColors.primary.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppDimensions.chipRadius),
       ),
       child: Text(
         widget.lesson.isExisting
             ? 'Có sẵn (${widget.lesson.matchScore.toInt()}%)'
             : 'Tạo mới',
-        style: AppTextStyles.caption.copyWith(
+        style: AppTextStyles.textXSmall.copyWith(
           color: widget.lesson.isExisting ? AppColors.success : AppColors.primary,
           fontWeight: FontWeight.w500,
-          fontSize: 10,
         ),
       ),
     );
@@ -225,7 +227,10 @@ class _LessonPreviewCardState extends State<LessonPreviewCard> {
 
   Widget _buildStatChip(IconData icon, String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.paddingSmall,
+        vertical: AppDimensions.paddingXSmall,
+      ),
       decoration: BoxDecoration(
         color: AppColors.primaryBackground.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
@@ -233,13 +238,15 @@ class _LessonPreviewCardState extends State<LessonPreviewCard> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: AppColors.textSecondary, size: 14),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.textSecondary,
-              fontSize: 11,
+          Icon(icon, color: AppColors.textSecondary, size: AppDimensions.iconSmall),
+          const SizedBox(width: AppDimensions.spaceXSmall),
+          Flexible(
+            child: Text(
+              label,
+              style: AppTextStyles.textSmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

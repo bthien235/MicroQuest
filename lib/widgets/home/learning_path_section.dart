@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
+import 'package:microquest/core/constants/app_text_styles.dart';
 import 'package:microquest/models/lesson_model.dart';
 import 'package:microquest/models/lesson_completion_model.dart';
 import 'package:microquest/models/enums/learning_mode.dart';
@@ -121,64 +122,54 @@ class _LearningPathSectionState extends State<LearningPathSection>
       children: [
         // Header
         const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20),
+          padding: EdgeInsets.symmetric(horizontal: AppDimensions.cardPadding),
           child: Text(
             'Lộ trình học',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
+            style: AppTextStyles.sectionTitle,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppDimensions.spaceMedium),
 
         // TabBar
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: AppDimensions.cardPadding),
           child: Container(
             height: 50,
             decoration: BoxDecoration(
               color: AppColors.cardBackground,
-              borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: AppColors.borderLight, width: 1),
+              borderRadius: BorderRadius.circular(AppDimensions.tabBarRadius),
+              border: Border.all(color: AppColors.borderLight, width: AppDimensions.borderThin),
             ),
             child: TabBar(
               controller: _tabController,
               indicator: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.blue.shade600, Colors.blue.shade400],
+                  colors: [AppColors.blue600, AppColors.blue400],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(25),
+                borderRadius: BorderRadius.circular(AppDimensions.tabBarRadius),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.blue.withValues(alpha: 0.4),
-                    blurRadius: 12,
-                    spreadRadius: 2,
+                    color: AppColors.primary.withValues(alpha: 0.4),
+                    blurRadius: AppDimensions.spaceMedium,
+                    spreadRadius: AppDimensions.borderThick,
                   ),
                 ],
               ),
               indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: Colors.transparent,
-              labelColor: Colors.white,
-              unselectedLabelColor: Colors.grey.shade500,
-              labelStyle: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-              unselectedLabelStyle: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.normal,
-              ),
+              dividerColor: AppColors.transparent,
+              labelColor: AppColors.textPrimary,
+              unselectedLabelColor: AppColors.grey500,
+              labelStyle: AppTextStyles.tabLabel,
+              unselectedLabelStyle: AppTextStyles.tabLabelUnselected,
               tabs: const [
                 Tab(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.play_circle, size: 16),
-                      SizedBox(width: 4),
+                      Icon(Icons.play_circle, size: AppDimensions.iconSmall),
+                      SizedBox(width: AppDimensions.spaceXSmall),
                       Flexible(
                         child: Text(
                           'Đang học',
@@ -192,8 +183,8 @@ class _LearningPathSectionState extends State<LearningPathSection>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.check_circle, size: 16),
-                      SizedBox(width: 4),
+                      Icon(Icons.check_circle, size: AppDimensions.iconSmall),
+                      SizedBox(width: AppDimensions.spaceXSmall),
                       Flexible(
                         child: Text(
                           'Đã học',
@@ -207,8 +198,8 @@ class _LearningPathSectionState extends State<LearningPathSection>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.list, size: 16),
-                      SizedBox(width: 4),
+                      Icon(Icons.list, size: AppDimensions.iconSmall),
+                      SizedBox(width: AppDimensions.spaceXSmall),
                       Flexible(
                         child: Text(
                           'Tất cả',
@@ -222,14 +213,14 @@ class _LearningPathSectionState extends State<LearningPathSection>
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppDimensions.spaceMedium),
 
         // TabBarView
         SizedBox(
           height: 280,
           child: _isLoading
               ? const Center(
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: CircularProgressIndicator(strokeWidth: AppDimensions.borderThick),
                 )
               : TabBarView(
                   controller: _tabController,
@@ -262,19 +253,18 @@ class _LearningPathSectionState extends State<LearningPathSection>
                   : showCompleted
                       ? Icons.emoji_events_outlined
                       : Icons.folder_open_outlined,
-              color: Colors.grey.shade600,
-              size: 48,
+              color: AppColors.grey600,
+              size: AppDimensions.iconXLarge,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppDimensions.spaceMedium),
             Text(
               showProgress
                   ? 'Chưa có bài học nào đang học'
                   : showCompleted
                       ? 'Chưa hoàn thành bài học nào'
                       : 'Chưa có bài học nào',
-              style: TextStyle(
-                color: Colors.grey.shade500,
-                fontSize: 14,
+              style: AppTextStyles.body2.copyWith(
+                color: AppColors.grey500,
               ),
             ),
           ],
@@ -283,7 +273,7 @@ class _LearningPathSectionState extends State<LearningPathSection>
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.cardPadding),
       itemCount: lessons.length,
       itemBuilder: (context, index) {
         final lesson = lessons[index];
@@ -334,8 +324,8 @@ class _LessonCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: AppDimensions.spaceSmall),
+        padding: const EdgeInsets.all(AppDimensions.spaceMedium + 2),
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
@@ -343,15 +333,15 @@ class _LessonCard extends StatelessWidget {
             color: isCompleted
                 ? AppColors.success.withValues(alpha: 0.5)
                 : AppColors.borderLight,
-            width: 1,
+            width: AppDimensions.borderThin,
           ),
         ),
         child: Row(
           children: [
             // Icon
             Container(
-              width: 44,
-              height: 44,
+              width: AppDimensions.cardIconContainerSize - 4,
+              height: AppDimensions.cardIconContainerSize - 4,
               decoration: BoxDecoration(
                 color: isCompleted
                     ? AppColors.success.withValues(alpha: 0.2)
@@ -361,10 +351,10 @@ class _LessonCard extends StatelessWidget {
               child: Icon(
                 isCompleted ? Icons.check_circle : Icons.play_circle_outline,
                 color: isCompleted ? AppColors.success : AppColors.primary,
-                size: 22,
+                size: AppDimensions.iconMedium + 2,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppDimensions.spaceMedium),
 
             // Content
             Expanded(
@@ -373,27 +363,23 @@ class _LessonCard extends StatelessWidget {
                 children: [
                   Text(
                     lesson.title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppTextStyles.cardTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 3),
+                  const SizedBox(height: AppDimensions.spaceXSmall - 1),
                   Text(
                     subtitle,
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
+                    style: AppTextStyles.cardSubtitle.copyWith(color: AppColors.grey500),
                   ),
                   if (!isCompleted && completion != null) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppDimensions.spaceXSmall + 2),
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppDimensions.chipRadius),
                       child: LinearProgressIndicator(
                         value: progress,
-                        minHeight: 4,
-                        backgroundColor: const Color(0xFF2D3748),
+                        minHeight: AppDimensions.progressBarHeightSmall,
+                        backgroundColor: AppColors.surfaceDark,
                         valueColor: AlwaysStoppedAnimation<Color>(
                           progress >= 1.0 ? AppColors.success : AppColors.primary,
                         ),
@@ -406,21 +392,20 @@ class _LessonCard extends StatelessWidget {
 
             // Trailing
             if (isCompleted)
-              const Icon(Icons.star, color: Colors.amber, size: 20)
+              const Icon(Icons.star, color: AppColors.amber, size: AppDimensions.iconMedium)
             else if (completion != null)
               Text(
                 '${completion!.score}%',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
+                style: AppTextStyles.body2.copyWith(
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.bold,
                 ),
               )
             else
               Icon(
                 Icons.arrow_forward_ios,
-                color: Colors.grey.shade600,
-                size: 16,
+                color: AppColors.grey600,
+                size: AppDimensions.iconSmall,
               ),
           ],
         ),

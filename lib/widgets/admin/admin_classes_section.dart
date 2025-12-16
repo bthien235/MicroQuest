@@ -126,7 +126,7 @@ class _AdminClassesSectionState extends State<AdminClassesSection>
               label: const Text('Tạo lớp học'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.textWhite,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppDimensions.paddingLarge,
                   vertical: AppDimensions.paddingMedium,
@@ -241,28 +241,28 @@ class _AdminClassesSectionState extends State<AdminClassesSection>
           children: [
             IconButton(
               onPressed: () => _showClassDetails(classModel),
-              icon: const Icon(Icons.info_outline, size: 18),
+              icon: const Icon(Icons.info_outline, size: AppDimensions.iconSmall + 2),
               color: AppColors.primary,
               tooltip: 'Chi tiết',
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
               constraints: const BoxConstraints(),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppDimensions.spaceXSmall),
             IconButton(
               onPressed: () => _showClassFormDialog(context, classModel: classModel),
-              icon: const Icon(Icons.edit, size: 18),
+              icon: const Icon(Icons.edit, size: AppDimensions.iconSmall + 2),
               color: AppColors.warning,
               tooltip: 'Sửa',
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
               constraints: const BoxConstraints(),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppDimensions.spaceXSmall),
             IconButton(
               onPressed: () => _showDeleteConfirmation(classModel),
-              icon: const Icon(Icons.delete, size: 18),
+              icon: const Icon(Icons.delete, size: AppDimensions.iconSmall + 2),
               color: AppColors.error,
               tooltip: 'Xóa',
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
               constraints: const BoxConstraints(),
             ),
           ],
@@ -329,7 +329,7 @@ class _AdminClassesSectionState extends State<AdminClassesSection>
               Navigator.pop(context);
               _deleteClass(classModel.id);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: AppColors.textWhite),
             child: const Text('Xóa'),
           ),
         ],

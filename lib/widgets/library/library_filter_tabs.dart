@@ -33,18 +33,18 @@ class LibraryFilterTabs extends StatelessWidget {
             // Library filters (all, mine, saved)
             ...LibraryFilter.values.map((filter) {
               return Padding(
-                padding: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.only(right: AppDimensions.spaceXSmall),
                 child: InkWell(
                   onTap: () => onFilterChanged(filter),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                      horizontal: AppDimensions.paddingSmall + 2,
+                      vertical: AppDimensions.spaceXSmall + 2,
                     ),
                     decoration: BoxDecoration(
                       color: selectedFilter == filter
                           ? AppColors.secondaryBackground
-                          : Colors.transparent,
+                          : AppColors.transparent,
                       borderRadius: BorderRadius.circular(
                         AppDimensions.radiusCircular,
                       ),
@@ -72,9 +72,9 @@ class LibraryFilterTabs extends StatelessWidget {
 
             // Divider
             Container(
-              height: 20,
-              width: 1,
-              margin: const EdgeInsets.symmetric(horizontal: 6),
+              height: AppDimensions.dividerHeightSmall,
+              width: AppDimensions.dividerThickness,
+              margin: const EdgeInsets.symmetric(horizontal: AppDimensions.spaceXSmall),
               color: AppColors.borderLight,
             ),
 
@@ -82,18 +82,18 @@ class LibraryFilterTabs extends StatelessWidget {
             ...LibraryContentFilter.values.map((contentFilter) {
               final isSelected = selectedContentFilters.contains(contentFilter);
               return Padding(
-                padding: const EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.only(right: AppDimensions.spaceXSmall),
                 child: InkWell(
                   onTap: () => onContentFilterToggle(contentFilter),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                      horizontal: AppDimensions.paddingSmall + 2,
+                      vertical: AppDimensions.spaceXSmall + 2,
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? AppColors.primaryLight.withValues(alpha: 0.2)
-                          : Colors.transparent,
+                          : AppColors.transparent,
                       borderRadius: BorderRadius.circular(
                         AppDimensions.radiusCircular,
                       ),

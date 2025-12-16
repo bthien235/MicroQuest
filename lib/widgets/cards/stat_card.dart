@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_dimensions.dart';
 import '../../core/constants/app_text_styles.dart';
 
 /// Reusable card for displaying statistics
@@ -21,28 +22,42 @@ class StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(AppDimensions.paddingSmall),
           decoration: BoxDecoration(
-            color: iconBackgroundColor ?? Colors.white.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(8),
+            color: iconBackgroundColor ?? AppColors.white10,
+            borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
           ),
-          child: Icon(icon, color: AppColors.textPrimary, size: 20),
+          child: Icon(
+            icon,
+            color: AppColors.textPrimary,
+            size: AppDimensions.iconMedium,
+          ),
         ),
-        const SizedBox(width: 8),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(value, style: AppTextStyles.heading2.copyWith(fontSize: 18)),
-            Text(
-              label,
-              style: TextStyle(
-                color: AppColors.textPrimary.withValues(alpha: 0.8),
-                fontSize: 12,
+        const SizedBox(width: AppDimensions.spaceSmall),
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: AppTextStyles.heading3,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+              Text(
+                label,
+                style: AppTextStyles.body3.copyWith(
+                  color: AppColors.white70,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
       ],
     );

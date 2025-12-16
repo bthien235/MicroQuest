@@ -96,7 +96,7 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection>
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.textWhite,
             ),
             child: const Text('Xóa'),
           ),
@@ -185,7 +185,7 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection>
               label: const Text('Thêm Level'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.textWhite,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppDimensions.paddingLarge,
                   vertical: AppDimensions.paddingMedium,
@@ -207,7 +207,7 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection>
                         children: [
                           const Icon(
                             Icons.error_outline,
-                            size: 64,
+                            size: AppDimensions.iconHuge,
                             color: AppColors.error,
                           ),
                           const SizedBox(height: AppDimensions.marginMedium),
@@ -321,7 +321,7 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection>
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppDimensions.paddingSmall,
-                  vertical: 4,
+                  vertical: AppDimensions.paddingXSmall,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.warning.withValues(alpha: 0.1),
@@ -332,10 +332,10 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection>
                   children: [
                     const Icon(
                       Icons.military_tech,
-                      size: 16,
+                      size: AppDimensions.iconSmall,
                       color: AppColors.warning,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: AppDimensions.spaceXSmall),
                     Text(
                       'Level ${level.level}',
                       style: AppTextStyles.body2.copyWith(
@@ -384,19 +384,19 @@ class _AdminLevelsSectionState extends State<AdminLevelsSection>
               level.level,
               level.xpRequired,
             ),
-            icon: const Icon(Icons.edit, size: 18),
+            icon: const Icon(Icons.edit, size: AppDimensions.iconSmall + 2),
             color: AppColors.warning,
             tooltip: 'Sửa',
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
             constraints: const BoxConstraints(),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppDimensions.spaceXSmall),
           IconButton(
             onPressed: () => _deleteLevel(level.id, level.level),
-            icon: const Icon(Icons.delete, size: 18),
+            icon: const Icon(Icons.delete, size: AppDimensions.iconSmall + 2),
             color: AppColors.error,
             tooltip: 'Xóa',
-            padding: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
             constraints: const BoxConstraints(),
           ),
         ],

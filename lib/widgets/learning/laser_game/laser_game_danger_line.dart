@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
+import '../../../core/constants/app_text_styles.dart';
 
 /// Widget hiển thị vạch nguy hiểm trong game Laser
 class LaserGameDangerLine extends StatelessWidget {
@@ -19,20 +21,20 @@ class LaserGameDangerLine extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            height: 1,
+            height: AppDimensions.borderThin,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.transparent,
-                  AppColors.error.withOpacity(0.8),
+                  AppColors.transparent,
+                  AppColors.error.withValues(alpha: 0.8),
                   AppColors.error,
-                  AppColors.error.withOpacity(0.8),
-                  Colors.transparent,
+                  AppColors.error.withValues(alpha: 0.8),
+                  AppColors.transparent,
                 ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.error.withOpacity(0.6),
+                  color: AppColors.error.withValues(alpha: 0.6),
                   blurRadius: 10,
                   spreadRadius: 2,
                 ),
@@ -41,8 +43,8 @@ class LaserGameDangerLine extends StatelessWidget {
           ),
           Text(
             "VÙNG NGUY HIỂM",
-            style: TextStyle(
-              color: AppColors.error.withOpacity(0.5),
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.error.withValues(alpha: 0.5),
               fontSize: 10,
               letterSpacing: 3,
               fontWeight: FontWeight.bold,

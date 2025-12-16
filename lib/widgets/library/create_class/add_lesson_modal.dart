@@ -117,14 +117,14 @@ class AddLessonModal extends StatelessWidget {
           const Icon(
             Icons.folder_open,
             color: AppColors.textSecondary,
-            size: 48,
+            size: AppDimensions.iconXLarge,
           ),
           const SizedBox(height: AppDimensions.paddingLarge),
           const Text(
             'Không có học phần nào khả dụng',
             style: AppTextStyles.body2,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppDimensions.spaceSmall),
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: const Text('Tạo học phần mới'),
@@ -163,12 +163,12 @@ class _LessonListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 8,
+        horizontal: AppDimensions.paddingMedium,
+        vertical: AppDimensions.paddingSmall,
       ),
       leading: Container(
-        width: 48,
-        height: 48,
+        width: AppDimensions.cardIconContainerSize,
+        height: AppDimensions.cardIconContainerSize,
         decoration: BoxDecoration(
           color: AppColors.primary.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),

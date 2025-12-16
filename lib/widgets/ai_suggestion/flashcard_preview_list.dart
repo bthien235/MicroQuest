@@ -130,8 +130,8 @@ class _FlashcardPreviewItemState extends State<_FlashcardPreviewItem> {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
+                  horizontal: AppDimensions.paddingSmall,
+                  vertical: AppDimensions.paddingXSmall,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.2),
@@ -151,7 +151,7 @@ class _FlashcardPreviewItemState extends State<_FlashcardPreviewItem> {
                   onPressed: _toggleEdit,
                   icon: Icon(
                     _isEditing ? Icons.check : Icons.edit,
-                    size: 18,
+                    size: AppDimensions.iconSmall,
                     color: _isEditing ? AppColors.success : AppColors.textSecondary,
                   ),
                   padding: EdgeInsets.zero,
@@ -197,7 +197,7 @@ class _FlashcardPreviewItemState extends State<_FlashcardPreviewItem> {
             color: AppColors.textHint,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppDimensions.spaceXSmall),
         if (isEditing)
           TextFormField(
             controller: controller,

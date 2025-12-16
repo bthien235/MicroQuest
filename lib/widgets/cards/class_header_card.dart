@@ -20,8 +20,8 @@ class ClassHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.all(AppDimensions.marginMedium),
+      padding: const EdgeInsets.all(AppDimensions.cardPadding),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.gradientBlueStart, AppColors.gradientBlueEnd],
@@ -45,7 +45,7 @@ class ClassHeaderCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppDimensions.spaceMedium),
                 decoration: BoxDecoration(
                   color: AppColors.overlayLight,
                   borderRadius: BorderRadius.circular(
@@ -55,28 +55,36 @@ class ClassHeaderCard extends StatelessWidget {
                 child: const Icon(
                   Icons.school,
                   color: AppColors.textPrimary,
-                  size: 28,
+                  size: AppDimensions.iconLarge,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppDimensions.spaceMedium),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(classModel.name, style: AppTextStyles.heading1),
-                    const SizedBox(height: 4),
+                    Text(
+                      classModel.name,
+                      style: AppTextStyles.heading1,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: AppDimensions.spaceXSmall),
                     Row(
                       children: [
                         const Icon(
                           Icons.people,
                           color: AppColors.textPrimary,
-                          size: 16,
+                          size: AppDimensions.iconSmall,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${classModel.memberCount} thành viên',
-                          style: AppTextStyles.body2.copyWith(
-                            color: AppColors.textPrimary,
+                        const SizedBox(width: AppDimensions.spaceXSmall),
+                        Flexible(
+                          child: Text(
+                            '${classModel.memberCount} thành viên',
+                            style: AppTextStyles.body2.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -86,7 +94,7 @@ class ClassHeaderCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppDimensions.spaceDefault),
           // Description
           Text(
             classModel.description,
@@ -97,20 +105,24 @@ class ClassHeaderCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppDimensions.spaceDefault),
           // Stats
           Row(
             children: [
-              StatCard(
-                icon: Icons.style,
-                label: 'Bộ thẻ',
-                value: '${classModel.lessonCount}',
+              Flexible(
+                child: StatCard(
+                  icon: Icons.style,
+                  label: 'Bộ thẻ',
+                  value: '${classModel.lessonCount}',
+                ),
               ),
-              const SizedBox(width: 24),
-              const StatCard(
-                icon: Icons.emoji_events,
-                label: 'Hoàn thành',
-                value: '75%',
+              const SizedBox(width: AppDimensions.spaceXLarge),
+              const Flexible(
+                child: StatCard(
+                  icon: Icons.emoji_events,
+                  label: 'Hoàn thành',
+                  value: '75%',
+                ),
               ),
             ],
           ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_text_styles.dart';
 
 /// Widget hiển thị header HUD của game Laser
@@ -31,7 +32,10 @@ class LaserGameHeader extends StatelessWidget {
       right: 0,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.paddingMedium,
+            vertical: AppDimensions.paddingSmall,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -51,19 +55,19 @@ class LaserGameHeader extends StatelessWidget {
         GestureDetector(
           onTap: onBack,
           child: Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(AppDimensions.paddingSmall),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(8),
+              color: AppColors.textWhite.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
             ),
             child: const Icon(
               Icons.arrow_back_ios_new,
-              color: Colors.white,
-              size: 20,
+              color: AppColors.textWhite,
+              size: AppDimensions.iconMedium,
             ),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppDimensions.paddingMedium),
         _buildLivesIndicator(),
       ],
     );
@@ -74,11 +78,11 @@ class LaserGameHeader extends StatelessWidget {
       children: List.generate(
         3,
         (i) => Padding(
-          padding: const EdgeInsets.only(right: 4),
+          padding: const EdgeInsets.only(right: AppDimensions.paddingXSmall),
           child: Icon(
             i < lives ? Icons.shield : Icons.shield_outlined,
-            color: i < lives ? Colors.cyanAccent : Colors.grey,
-            size: 24,
+            color: i < lives ? AppColors.cyanAccent : AppColors.textDisabled,
+            size: AppDimensions.iconDefault,
           ),
         ),
       ),
@@ -87,22 +91,29 @@ class LaserGameHeader extends StatelessWidget {
 
   Widget _buildScoreSection() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.paddingMedium,
+        vertical: AppDimensions.gameBulletWidth,
+      ),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.6),
-        border: Border.all(color: AppColors.warning.withOpacity(0.5)),
-        borderRadius: BorderRadius.circular(20),
+        color: AppColors.shadowDark.withValues(alpha: 0.6),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusCircular),
         boxShadow: [
           BoxShadow(
-            color: AppColors.warning.withOpacity(0.2),
-            blurRadius: 8,
+            color: AppColors.warning.withValues(alpha: 0.2),
+            blurRadius: AppDimensions.paddingSmall,
           ),
         ],
       ),
       child: Row(
         children: [
-          const Icon(Icons.bolt, color: AppColors.warning, size: 20),
-          const SizedBox(width: 4),
+          const Icon(
+            Icons.bolt,
+            color: AppColors.warning,
+            size: AppDimensions.iconMedium,
+          ),
+          const SizedBox(width: AppDimensions.paddingXSmall),
           Text(
             '$score',
             style: AppTextStyles.heading3.copyWith(
@@ -118,21 +129,21 @@ class LaserGameHeader extends StatelessWidget {
 
   Widget _buildPauseButton() {
     if (isGameOver || !hasPlanes) {
-      return const SizedBox(width: 40);
+      return const SizedBox(width: AppDimensions.gameGunBodyHeight);
     }
 
     return GestureDetector(
       onTap: onTogglePause,
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(AppDimensions.paddingSmall),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(8),
+          color: AppColors.textWhite.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
         ),
         child: Icon(
           isPaused ? Icons.play_arrow : Icons.pause,
-          color: Colors.white,
-          size: 24,
+          color: AppColors.textWhite,
+          size: AppDimensions.iconDefault,
         ),
       ),
     );

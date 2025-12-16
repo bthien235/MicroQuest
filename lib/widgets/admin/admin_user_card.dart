@@ -114,7 +114,7 @@ class AdminUserCard extends StatelessWidget {
               children: [
                 TextButton.icon(
                   onPressed: () => _showUserDetails(context),
-                  icon: const Icon(Icons.info_outline, size: 18),
+                  icon: const Icon(Icons.info_outline, size: AppDimensions.iconSmall + 2),
                   label: const Text('Chi tiết'),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.primary,
@@ -123,7 +123,7 @@ class AdminUserCard extends StatelessWidget {
                 const SizedBox(width: AppDimensions.marginSmall),
                 TextButton.icon(
                   onPressed: () => _showEditUserDialog(context),
-                  icon: const Icon(Icons.edit, size: 18),
+                  icon: const Icon(Icons.edit, size: AppDimensions.iconSmall + 2),
                   label: const Text('Chỉnh sửa'),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.success,
@@ -132,7 +132,7 @@ class AdminUserCard extends StatelessWidget {
                 const SizedBox(width: AppDimensions.marginSmall),
                 TextButton.icon(
                   onPressed: () => _showChangeRoleDialog(context),
-                  icon: const Icon(Icons.admin_panel_settings, size: 18),
+                  icon: const Icon(Icons.admin_panel_settings, size: AppDimensions.iconSmall + 2),
                   label: const Text('Vai trò'),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.warning,
@@ -179,7 +179,7 @@ class _RoleBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.paddingSmall,
-        vertical: 4,
+        vertical: AppDimensions.paddingXSmall,
       ),
       decoration: BoxDecoration(
         color: role.isAdmin
@@ -192,10 +192,10 @@ class _RoleBadge extends StatelessWidget {
         children: [
           Icon(
             role.isAdmin ? Icons.admin_panel_settings : Icons.person,
-            size: 14,
+            size: AppDimensions.iconSmall - 2,
             color: role.isAdmin ? AppColors.error : AppColors.success,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppDimensions.spaceXSmall),
           Text(
             role.displayName,
             style: AppTextStyles.body3.copyWith(
@@ -226,7 +226,7 @@ class _InfoChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.paddingSmall,
-        vertical: 4,
+        vertical: AppDimensions.paddingXSmall,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
@@ -235,8 +235,8 @@ class _InfoChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(width: 4),
+          Icon(icon, size: AppDimensions.iconSmall - 2, color: color),
+          const SizedBox(width: AppDimensions.spaceXSmall),
           Text(
             label,
             style: AppTextStyles.body3.copyWith(color: color),

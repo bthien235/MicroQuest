@@ -89,7 +89,7 @@ class QuizProgressBar extends StatelessWidget {
                   ? AppColors.success
                   : AppColors.primary,
             ),
-            minHeight: 8,
+            minHeight: AppDimensions.progressBarHeightMedium,
           ),
         ),
       ],

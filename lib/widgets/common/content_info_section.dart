@@ -88,7 +88,7 @@ class ContentInfoSection extends StatelessWidget {
       children: [
         if (showCard) ...[
           Text(sectionTitle, style: AppTextStyles.heading2),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppDimensions.spaceLarge),
         ],
         AppTextField(
           controller: titleController,
@@ -96,7 +96,7 @@ class ContentInfoSection extends StatelessWidget {
           hintText: titleHint,
           validator: titleValidator,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppDimensions.spaceDefault),
         AppTextField(
           controller: descriptionController,
           labelText: descriptionLabel,
@@ -104,7 +104,7 @@ class ContentInfoSection extends StatelessWidget {
           maxLines: 3,
         ),
         if (aiButtonsWidget != null) ...[
-          const SizedBox(height: 20),
+          const SizedBox(height: AppDimensions.spaceLarge),
           aiButtonsWidget!,
         ],
       ],

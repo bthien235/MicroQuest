@@ -15,43 +15,46 @@ class EmptyLearningPath extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.cardPadding),
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.paddingLarge),
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-          border: Border.all(color: AppColors.borderLight, width: 1),
+          border: Border.all(color: AppColors.borderLight, width: AppDimensions.borderThin),
         ),
         child: Column(
           children: [
             Icon(
               Icons.school_outlined,
-              color: Colors.grey.shade500,
+              color: AppColors.grey500,
               size: AppDimensions.iconXLarge,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppDimensions.spaceMedium),
             const Text(
               'Lộ trình học',
               style: AppTextStyles.heading3,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppDimensions.spaceSmall),
             Text(
               'Chọn một bài học từ lớp để xem lộ trình học tập',
               style: AppTextStyles.body2.copyWith(
-                color: Colors.grey.shade500,
+                color: AppColors.grey500,
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDimensions.spaceDefault),
             ElevatedButton.icon(
               onPressed: onPickLesson,
-              icon: const Icon(Icons.add, size: 18),
+              icon: const Icon(Icons.add, size: AppDimensions.iconSmall + 2),
               label: const Text('Chọn bài học'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.textPrimary,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.cardPadding,
+                  vertical: AppDimensions.spaceMedium,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
                 ),

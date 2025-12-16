@@ -425,7 +425,7 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
               Icon(
                 type.$3,
                 size: 16,
-                color: isSelected ? Colors.white : AppColors.textSecondary,
+                color: isSelected ? AppColors.textWhite : AppColors.textSecondary,
               ),
               const SizedBox(width: 6),
               Text(type.$2),
@@ -436,7 +436,7 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
           selectedColor: AppColors.primary,
           backgroundColor: AppColors.inputBackground,
           labelStyle: TextStyle(
-            color: isSelected ? Colors.white : AppColors.textPrimary,
+            color: isSelected ? AppColors.textWhite : AppColors.textPrimary,
             fontSize: 13,
           ),
           shape: RoundedRectangleBorder(
@@ -734,12 +734,12 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.white,
+                    color: AppColors.textWhite,
                   ),
                 )
               : Text(
                   _isEditing ? 'Cập nhật' : 'Tạo mới',
-                  style: AppTextStyles.button.copyWith(color: Colors.white),
+                  style: AppTextStyles.button.copyWith(color: AppColors.textWhite),
                 ),
         ),
       ],

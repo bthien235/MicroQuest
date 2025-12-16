@@ -175,7 +175,7 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection>
               label: const Text('Tạo nhiệm vụ'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
+                foregroundColor: AppColors.textWhite,
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppDimensions.paddingLarge,
                   vertical: AppDimensions.paddingMedium,
@@ -331,28 +331,28 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection>
           children: [
             IconButton(
               onPressed: () => _showMissionDetails(mission),
-              icon: const Icon(Icons.info_outline, size: 18),
+              icon: const Icon(Icons.info_outline, size: AppDimensions.iconSmall + 2),
               color: AppColors.primary,
               tooltip: 'Chi tiết',
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
               constraints: const BoxConstraints(),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppDimensions.spaceXSmall),
             IconButton(
               onPressed: () => _showMissionFormDialog(context, mission: mission),
-              icon: const Icon(Icons.edit, size: 18),
+              icon: const Icon(Icons.edit, size: AppDimensions.iconSmall + 2),
               color: AppColors.warning,
               tooltip: 'Sửa',
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
               constraints: const BoxConstraints(),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppDimensions.spaceXSmall),
             IconButton(
               onPressed: () => _showDeleteConfirmation(mission),
-              icon: const Icon(Icons.delete, size: 18),
+              icon: const Icon(Icons.delete, size: AppDimensions.iconSmall + 2),
               color: AppColors.error,
               tooltip: 'Xóa',
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
               constraints: const BoxConstraints(),
             ),
           ],
@@ -443,7 +443,7 @@ class _AdminMissionsSectionState extends State<AdminMissionsSection>
               Navigator.pop(context);
               _deleteMission(mission.id);
             },
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: Colors.white),
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: AppColors.textWhite),
             child: const Text('Xóa'),
           ),
         ],

@@ -175,34 +175,41 @@ class _ClassDetailsContentState extends State<ClassDetailsContent>
           onRefresh: _refreshClassDetails,
         ),
       ],
-      body: Column(
-        children: [
-          // Class Header Card
-          ClassHeaderCard(classModel: _currentClassModel),
-          const SizedBox(height: 16),
-          // TabBar
-          ClassTabBar(controller: _tabController),
-          const SizedBox(height: 16),
-          // TabBarView Content
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                StudySetsTab(
-                  key: ValueKey('studysets_${_currentClassModel.id}_${_currentClassModel.lessonIds.length}'),
-                  classModel: _currentClassModel,
-                  isTeacher: _isTeacher(),
-                  onRefresh: _refreshClassDetails,
-                ),
-                MembersTab(
-                  key: ValueKey('members_${_currentClassModel.id}_${_currentClassModel.memberIds.length}'),
-                  classModel: _currentClassModel,
-                  onRefresh: _refreshClassDetails,
-                ),
-              ],
+      body: NestedScrollView(
+        headerSliverBuilder: (context, innerBoxIsScrolled) {
+          return [
+            // Class Header Card - scrollable
+            SliverToBoxAdapter(
+              child: ClassHeaderCard(classModel: _currentClassModel),
             ),
-          ),
-        ],
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
+            // TabBar - pinned at top when scrolled
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _SliverTabBarDelegate(
+                child: ClassTabBar(controller: _tabController),
+                height: 48,
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 16)),
+          ];
+        },
+        body: TabBarView(
+          controller: _tabController,
+          children: [
+            StudySetsTab(
+              key: ValueKey('studysets_${_currentClassModel.id}_${_currentClassModel.lessonIds.length}'),
+              classModel: _currentClassModel,
+              isTeacher: _isTeacher(),
+              onRefresh: _refreshClassDetails,
+            ),
+            MembersTab(
+              key: ValueKey('members_${_currentClassModel.id}_${_currentClassModel.memberIds.length}'),
+              classModel: _currentClassModel,
+              onRefresh: _refreshClassDetails,
+            ),
+          ],
+        ),
       ),
       floatingActionButton: _isTeacher()
           ? TeacherFabMenu(
@@ -211,5 +218,39 @@ class _ClassDetailsContentState extends State<ClassDetailsContent>
             )
           : null,
     );
+  }
+}
+
+
+/// Delegate để TabBar có thể pinned khi scroll
+class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+  final double height;
+
+  _SliverTabBarDelegate({required this.child, this.height = 56});
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return SizedBox.expand(
+      child: Container(
+        color: AppColors.primaryBackground,
+        child: child,
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_SliverTabBarDelegate oldDelegate) {
+    return child != oldDelegate.child || height != oldDelegate.height;
   }
 }

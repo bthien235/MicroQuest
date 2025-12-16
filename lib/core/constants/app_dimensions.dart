@@ -116,6 +116,9 @@ class AppDimensions {
   /// Thick border (2px)
   static const double borderThick = 2.0;
 
+  /// Extra thick border (3px) - for scanner overlay, focus states
+  static const double borderExtraThick = 3.0;
+
   // ============ Spacing ============
   /// Extra small spacing (4px)
   static const double spaceXSmall = 4.0;
@@ -134,4 +137,141 @@ class AppDimensions {
 
   /// Extra large spacing (24px)
   static const double spaceXLarge = 24.0;
+
+  /// Section spacing (30px)
+  static const double spaceSection = 30.0;
+
+  /// Dialog spacing (32px)
+  static const double spaceDialog = 32.0;
+
+  /// Large dialog spacing (40px)
+  static const double spaceDialogLarge = 40.0;
+
+  // ============ Dialog Sizes ============
+  /// Dialog max width (300px)
+  static const double dialogMaxWidth = 300.0;
+
+  /// Dialog instruction width (250px)
+  static const double dialogInstructionWidth = 250.0;
+
+  /// Dialog result icon size (80px)
+  static const double dialogResultIconSize = 80.0;
+
+  /// Dialog divider height (40px)
+  static const double dialogDividerHeight = 40.0;
+
+  // ============ Card Sizes ============
+  /// Card icon container size (48px)
+  static const double cardIconContainerSize = 48.0;
+
+  /// Card icon container small (38px)
+  static const double cardIconContainerSmall = 38.0;
+
+  /// Streak icon container size (56px)
+  static const double streakIconContainerSize = 56.0;
+
+  // ============ Image Sizes ============
+  /// Image preview height (250px)
+  static const double imagePreviewHeight = 250.0;
+
+  /// Flashcard image size (120px)
+  static const double flashcardImageSize = 120.0;
+
+  /// Flashcard preview height (240px)
+  static const double flashcardPreviewHeight = 240.0;
+
+  // ============ Game Sizes ============
+  /// Game gun width (100px)
+  static const double gameGunWidth = 100.0;
+
+  /// Game gun body width (60px)
+  static const double gameGunBodyWidth = 60.0;
+
+  /// Game gun body height (40px)
+  static const double gameGunBodyHeight = 40.0;
+
+  /// Game gun barrel width (12px)
+  static const double gameGunBarrelWidth = 12.0;
+
+  /// Game gun barrel height (40px)
+  static const double gameGunBarrelHeight = 40.0;
+
+  /// Game bullet width (6px)
+  static const double gameBulletWidth = 6.0;
+
+  /// Game bullet height (30px)
+  static const double gameBulletHeight = 30.0;
+
+  /// Game pause menu width (300px)
+  static const double gamePauseMenuWidth = 300.0;
+
+  // ============ Input Sizes ============
+  /// Input field width small (60px)
+  static const double inputWidthSmall = 60.0;
+
+  // ============ Progress Bar ============
+  /// Progress bar height small (4px)
+  static const double progressBarHeightSmall = 4.0;
+
+  /// Progress bar height default (6px)
+  static const double progressBarHeightDefault = 6.0;
+
+  /// Progress bar height medium (8px)
+  static const double progressBarHeightMedium = 8.0;
+
+  // ============ Answer Button ============
+  /// Answer button indicator size (28px)
+  static const double answerIndicatorSize = 28.0;
+
+  // ============ Tab Bar ============
+  /// Tab bar radius (25px)
+  static const double tabBarRadius = 25.0;
+
+  // ============ Chip/Badge ============
+  /// Chip radius (4px)
+  static const double chipRadius = 4.0;
+
+  /// Badge radius (12px)
+  static const double badgeRadius = 12.0;
+
+  // ============ Divider ============
+  /// Divider height small (20px)
+  static const double dividerHeightSmall = 20.0;
+
+  // ============ Progress Bar ============
+  /// Progress bar height (6px)
+  static const double progressBarHeight = 6.0;
+
+  // ============ Game Specific ============
+  /// Game core size (20px)
+  static const double gameCoreSize = 20.0;
+
+  /// Game ammo indicator width (4px)
+  static const double gameAmmoIndicatorWidth = 4.0;
+
+  /// Game ammo indicator height (12px)
+  static const double gameAmmoIndicatorHeight = 12.0;
+
+  /// Game plane side line width (2px)
+  static const double gamePlaneSideLineWidth = 2.0;
+
+  /// Game plane side line padding (15px)
+  static const double gamePlaneSideLinePadding = 15.0;
+
+  /// Game plane side line offset (4px)
+  static const double gamePlaneSideLineOffset = 4.0;
+
+  // ============ Header Item ============
+  /// Header item padding horizontal (12px)
+  static const double headerItemPaddingH = 12.0;
+
+  /// Header item padding vertical (8px)
+  static const double headerItemPaddingV = 8.0;
+
+  // ============ Menu Button ============
+  /// Menu button padding vertical (12px)
+  static const double menuButtonPaddingV = 12.0;
+
+  /// Menu button padding horizontal (16px)
+  static const double menuButtonPaddingH = 16.0;
 }

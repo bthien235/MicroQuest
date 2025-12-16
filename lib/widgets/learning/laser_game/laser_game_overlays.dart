@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
+import '../../../core/constants/app_text_styles.dart';
 
 /// Widget hiển thị overlay bắt đầu game
 class LaserGameStartOverlay extends StatelessWidget {
@@ -17,41 +19,48 @@ class LaserGameStartOverlay extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.rocket, color: AppColors.warning, size: 60),
-          const SizedBox(height: 20),
-          const Text(
+          const Icon(
+            Icons.rocket,
+            color: AppColors.warning,
+            size: AppDimensions.iconHuge,
+          ),
+          const SizedBox(height: AppDimensions.spaceLarge),
+          Text(
             'NHIỆM VỤ',
-            style: TextStyle(
+            style: AppTextStyles.body2.copyWith(
               color: AppColors.warning,
-              fontSize: 14,
               letterSpacing: 4,
             ),
           ),
-          const SizedBox(height: 8),
-          const Text(
+          const SizedBox(height: AppDimensions.paddingSmall),
+          Text(
             'BẢO VỆ LASER',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 32,
-              fontWeight: FontWeight.w900,
+            style: AppTextStyles.heading1.copyWith(
+              color: AppColors.textWhite,
               fontFamily: 'monospace',
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: AppDimensions.spaceLarge),
           _buildInstructionRow('ĐẠN', 'MẶT TRƯỚC THẺ'),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppDimensions.paddingSmall),
           _buildInstructionRow('MỤC TIÊU', 'MẶT SAU THẺ'),
-          const SizedBox(height: 30),
+          const SizedBox(height: AppDimensions.spaceSection),
           ElevatedButton(
             onPressed: onStart,
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.warning,
-              foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
+              foregroundColor: AppColors.shadowDark,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 50,
+                vertical: AppDimensions.paddingMedium,
+              ),
             ),
-            child: const Text(
+            child: Text(
               'BẮT ĐẦU',
-              style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
+              style: AppTextStyles.button.copyWith(
+                fontWeight: FontWeight.bold,
+                letterSpacing: 1,
+              ),
             ),
           ),
         ],
@@ -61,23 +70,28 @@ class LaserGameStartOverlay extends StatelessWidget {
 
   Widget _buildInstructionRow(String label, String value) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      width: 250,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.paddingMedium,
+        vertical: AppDimensions.paddingSmall,
+      ),
+      width: AppDimensions.dialogInstructionWidth,
       decoration: BoxDecoration(
-        color: Colors.white10,
-        borderRadius: BorderRadius.circular(4),
+        color: AppColors.white10,
+        borderRadius: BorderRadius.circular(AppDimensions.chipRadius),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.textDisabled,
+            ),
           ),
           Text(
             value,
-            style: const TextStyle(
-              color: Colors.white,
+            style: AppTextStyles.body2.copyWith(
+              color: AppColors.textWhite,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -108,7 +122,7 @@ class LaserGameCountdownOverlay extends StatelessWidget {
     final textColor = showStartText ? AppColors.warning : AppColors.primary;
 
     return Container(
-      color: Colors.black54,
+      color: AppColors.shadowDark.withValues(alpha: 0.54),
       child: Center(
         child: AnimatedBuilder(
           animation: animationController,
@@ -119,14 +133,16 @@ class LaserGameCountdownOverlay extends StatelessWidget {
                 opacity: 1 - animationController.value,
                 child: Text(
                   displayText,
-                  style: TextStyle(
+                  style: AppTextStyles.heading1.copyWith(
                     color: textColor,
-                    fontSize: showStartText ? 60 : 100,
+                    fontSize: showStartText
+                        ? AppDimensions.iconHuge
+                        : AppDimensions.gameGunWidth,
                     fontWeight: FontWeight.w900,
                     letterSpacing: showStartText ? 4 : 0,
                     shadows: [
                       BoxShadow(
-                        color: textColor.withOpacity(0.8),
+                        color: textColor.withValues(alpha: 0.8),
                         blurRadius: 50,
                       ),
                     ],
@@ -158,32 +174,34 @@ class LaserGamePauseOverlay extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          Text(
             'TẠM DỪNG',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 24,
+            style: AppTextStyles.heading2.copyWith(
+              color: AppColors.textWhite,
               letterSpacing: 2,
             ),
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: AppDimensions.spaceSection),
           OutlinedButton(
             onPressed: onResume,
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Colors.cyanAccent),
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+              side: const BorderSide(color: AppColors.cyanAccent),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.spaceDialogLarge,
+                vertical: AppDimensions.paddingMedium,
+              ),
             ),
-            child: const Text(
+            child: Text(
               'TIẾP TỤC',
-              style: TextStyle(color: Colors.cyanAccent),
+              style: AppTextStyles.button.copyWith(color: AppColors.cyanAccent),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppDimensions.headerItemPaddingH),
           TextButton(
             onPressed: onRestart,
-            child: const Text(
+            child: Text(
               'CHƠI LẠI TỪ ĐẦU',
-              style: TextStyle(color: Colors.grey),
+              style: AppTextStyles.body2.copyWith(color: AppColors.textDisabled),
             ),
           ),
         ],
@@ -211,48 +229,49 @@ class LaserGameOverOverlay extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text(
+          Text(
             'NHIỆM VỤ THẤT BẠI',
-            style: TextStyle(
+            style: AppTextStyles.heading2.copyWith(
               color: AppColors.error,
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
               letterSpacing: 2,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppDimensions.paddingSmall),
           Text(
             'ĐIỂM: $score',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 40,
+            style: AppTextStyles.heading1.copyWith(
+              color: AppColors.textWhite,
               fontWeight: FontWeight.w300,
             ),
           ),
-          const SizedBox(height: 40),
+          const SizedBox(height: AppDimensions.spaceDialogLarge),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               TextButton(
                 onPressed: onExit,
-                child: const Text(
+                child: Text(
                   'THOÁT',
-                  style: TextStyle(color: Colors.grey),
+                  style: AppTextStyles.body2.copyWith(
+                    color: AppColors.textDisabled,
+                  ),
                 ),
               ),
-              const SizedBox(width: 20),
+              const SizedBox(width: AppDimensions.spaceLarge),
               ElevatedButton(
                 onPressed: onRetry,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.error,
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 30,
-                    vertical: 16,
+                    horizontal: AppDimensions.spaceSection,
+                    vertical: AppDimensions.paddingMedium,
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'THỬ LẠI',
-                  style: TextStyle(color: Colors.white),
+                  style: AppTextStyles.button.copyWith(
+                    color: AppColors.textWhite,
+                  ),
                 ),
               ),
             ],
@@ -272,17 +291,19 @@ class _GlassOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black87,
+      color: AppColors.overlayDark,
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
         child: Center(
           child: Container(
-            padding: const EdgeInsets.all(32),
-            margin: const EdgeInsets.symmetric(horizontal: 32),
+            padding: const EdgeInsets.all(AppDimensions.spaceDialog),
+            margin: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.spaceDialog,
+            ),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white10),
+              color: AppColors.textWhite.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
+              border: Border.all(color: AppColors.white10),
             ),
             child: child,
           ),

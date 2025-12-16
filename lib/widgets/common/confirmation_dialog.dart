@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
+import '../../core/constants/app_text_styles.dart';
 
 /// Reusable confirmation dialog
 /// Used for delete, logout, and other confirmation actions
@@ -30,6 +31,9 @@ class ConfirmationDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: AppColors.cardBackground,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+      ),
       title: Row(
         children: [
           if (icon != null) ...[
@@ -39,21 +43,21 @@ class ConfirmationDialog extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(color: AppColors.textPrimary),
+              style: AppTextStyles.heading3,
             ),
           ),
         ],
       ),
       content: Text(
         message,
-        style: const TextStyle(color: AppColors.textSecondary),
+        style: AppTextStyles.body2,
       ),
       actions: [
         TextButton(
           onPressed: onCancel ?? () => Navigator.pop(context),
           child: Text(
             cancelText,
-            style: const TextStyle(color: AppColors.textSecondary),
+            style: AppTextStyles.body2,
           ),
         ),
         ElevatedButton(

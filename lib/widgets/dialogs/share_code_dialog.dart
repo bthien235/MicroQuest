@@ -77,7 +77,7 @@ class _ShareCodeDialogState extends State<ShareCodeDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Lỗi khi tạo mã mới'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -90,7 +90,7 @@ class _ShareCodeDialogState extends State<ShareCodeDialog> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Lỗi: ${e.toString()}'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.error,
           ),
         );
       }
@@ -101,139 +101,158 @@ class _ShareCodeDialogState extends State<ShareCodeDialog> {
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.of(context).size;
     final dialogWidth = (screenSize.width * 0.9).clamp(280.0, 400.0);
+    // Responsive QR size based on screen width
+    final qrSize = (screenSize.width * 0.4).clamp(140.0, 180.0);
+    final qrContainerSize = qrSize + AppDimensions.paddingLarge * 2;
 
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       ),
-      child: Container(
-        width: dialogWidth,
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Title
-            Text(
-              widget.title,
-              style: AppTextStyles.heading2.copyWith(
-                color: AppColors.textPrimary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            // Description
-            Text(
-              widget.description,
-              style: const TextStyle(color: AppColors.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            // QR Code with loading overlay
-            Stack(
-              alignment: Alignment.center,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: screenSize.height * 0.85,
+        ),
+        child: SingleChildScrollView(
+          child: Container(
+            width: dialogWidth,
+            padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
+                // Title
+                Text(
+                  widget.title,
+                  style: AppTextStyles.heading2.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppDimensions.spaceMedium),
+                // Description
+                Text(
+                  widget.description,
+                  style: AppTextStyles.body2,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: AppDimensions.paddingLarge),
+                // QR Code with loading overlay
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Container(
+                      padding:
+                          const EdgeInsets.all(AppDimensions.paddingMedium),
+                      decoration: BoxDecoration(
+                        color: AppColors.textPrimary,
+                        borderRadius:
+                            BorderRadius.circular(AppDimensions.radiusMedium),
+                      ),
+                      child: QrImageView(
+                        data: _currentCode,
+                        version: QrVersions.auto,
+                        size: qrSize,
+                        backgroundColor: AppColors.textPrimary,
+                        errorCorrectionLevel: QrErrorCorrectLevel.M,
+                      ),
+                    ),
+                    if (_isGenerating)
+                      Container(
+                        width: qrContainerSize,
+                        height: qrContainerSize,
+                        decoration: BoxDecoration(
+                          color: AppColors.overlayDark.withValues(alpha: 0.54),
+                          borderRadius:
+                              BorderRadius.circular(AppDimensions.radiusMedium),
+                        ),
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.spaceLarge),
+                // Share code text
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppDimensions.paddingMedium,
+                    vertical: AppDimensions.spaceMedium,
+                  ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.secondaryBackground,
                     borderRadius:
                         BorderRadius.circular(AppDimensions.radiusMedium),
                   ),
-                  child: QrImageView(
-                    data: _currentCode,
-                    version: QrVersions.auto,
-                    size: 180,
-                    backgroundColor: Colors.white,
-                    errorCorrectionLevel: QrErrorCorrectLevel.M,
-                  ),
-                ),
-                if (_isGenerating)
-                  Container(
-                    width: 212,
-                    height: 212,
-                    decoration: BoxDecoration(
-                      color: Colors.black54,
-                      borderRadius:
-                          BorderRadius.circular(AppDimensions.radiusMedium),
-                    ),
-                    child: const Center(
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            // Share code text
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.secondaryBackground,
-                borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    _currentCode,
-                    style: AppTextStyles.heading2.copyWith(
-                      color: AppColors.primary,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  IconButton(
-                    icon: const Icon(Icons.copy, color: AppColors.primary),
-                    iconSize: 20,
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    onPressed: () {
-                      Clipboard.setData(ClipboardData(text: _currentCode));
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Đã sao chép mã'),
-                          backgroundColor: Colors.green,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          _currentCode,
+                          style: AppTextStyles.heading2.copyWith(
+                            color: AppColors.primary,
+                            letterSpacing: 2,
+                          ),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      );
-                    },
+                      ),
+                      const SizedBox(width: AppDimensions.spaceMedium),
+                      IconButton(
+                        icon:
+                            const Icon(Icons.copy, color: AppColors.primary),
+                        iconSize: AppDimensions.iconMedium,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: _currentCode));
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Đã sao chép mã'),
+                              backgroundColor: AppColors.success,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            // Actions
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                if (widget.onGenerateNewCode != null) ...[
-                  TextButton(
-                    onPressed: _isGenerating ? null : _handleGenerateNewCode,
-                    child: Text(
-                      _isGenerating ? 'Đang tạo...' : 'Tạo mã mới',
-                      style: TextStyle(
-                        color: _isGenerating
-                            ? AppColors.textSecondary
-                            : AppColors.primary,
+                ),
+                const SizedBox(height: AppDimensions.paddingLarge),
+                // Actions
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (widget.onGenerateNewCode != null) ...[
+                      TextButton(
+                        onPressed:
+                            _isGenerating ? null : _handleGenerateNewCode,
+                        child: Text(
+                          _isGenerating ? 'Đang tạo...' : 'Tạo mã mới',
+                          style: AppTextStyles.button.copyWith(
+                            color: _isGenerating
+                                ? AppColors.textSecondary
+                                : AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: AppDimensions.paddingSmall),
+                    ],
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        'Đóng',
+                        style: AppTextStyles.button.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text(
-                    'Đóng',
-                    style: TextStyle(color: AppColors.textSecondary),
-                  ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

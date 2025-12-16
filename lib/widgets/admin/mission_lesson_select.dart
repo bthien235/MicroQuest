@@ -64,8 +64,8 @@ class MissionLessonSelect extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.menu_book, color: AppColors.primary, size: 20),
-          const SizedBox(width: 8),
+          const Icon(Icons.menu_book, color: AppColors.primary, size: AppDimensions.iconMedium),
+          const SizedBox(width: AppDimensions.spaceSmall),
           Text(
             'Chọn bài học *',
             style: AppTextStyles.body1.copyWith(
@@ -76,7 +76,7 @@ class MissionLessonSelect extends StatelessWidget {
           const Spacer(),
           if (selectedLessons.isNotEmpty)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingSmall, vertical: AppDimensions.paddingXSmall),
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(12),
@@ -168,7 +168,7 @@ class MissionLessonSelect extends StatelessWidget {
         ),
         value: isSelected,
         activeColor: AppColors.primary,
-        checkColor: Colors.white,
+        checkColor: AppColors.textWhite,
         onChanged: (_) => onToggle(lessonModel),
       ),
     );
@@ -186,8 +186,8 @@ class MissionLessonSelect extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber, color: AppColors.error, size: 16),
-          const SizedBox(width: 4),
+          const Icon(Icons.warning_amber, color: AppColors.error, size: AppDimensions.iconSmall),
+          const SizedBox(width: AppDimensions.spaceXSmall),
           Text(
             'Chọn ít nhất 1 bài học',
             style: AppTextStyles.body3.copyWith(color: AppColors.error),

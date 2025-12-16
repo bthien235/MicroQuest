@@ -175,8 +175,8 @@ class _AdminUsersSectionState extends State<AdminUsersSection>
             value: UserRole.admin,
             child: Row(
               children: [
-                const Icon(Icons.admin_panel_settings, size: 16, color: AppColors.error),
-                const SizedBox(width: 8),
+                const Icon(Icons.admin_panel_settings, size: AppDimensions.iconSmall, color: AppColors.error),
+                const SizedBox(width: AppDimensions.spaceSmall),
                 Text(UserRole.admin.displayName),
               ],
             ),
@@ -185,8 +185,8 @@ class _AdminUsersSectionState extends State<AdminUsersSection>
             value: UserRole.user,
             child: Row(
               children: [
-                const Icon(Icons.person, size: 16, color: AppColors.success),
-                const SizedBox(width: 8),
+                const Icon(Icons.person, size: AppDimensions.iconSmall, color: AppColors.success),
+                const SizedBox(width: AppDimensions.spaceSmall),
                 Text(UserRole.user.displayName),
               ],
             ),
@@ -264,7 +264,7 @@ class _AdminUsersSectionState extends State<AdminUsersSection>
         AdminTableCell(
           text: user.streak.toString(),
           icon: Icons.local_fire_department,
-          iconColor: Colors.orange,
+          iconColor: AppColors.streakOrange,
         ),
         AdminTableCell(text: DateFormat('dd/MM/yyyy').format(user.createdAt)),
         _buildActionCell(user),
@@ -280,7 +280,7 @@ class _AdminUsersSectionState extends State<AdminUsersSection>
         child: Container(
           padding: const EdgeInsets.symmetric(
             horizontal: AppDimensions.paddingSmall,
-            vertical: 4,
+            vertical: AppDimensions.paddingXSmall,
           ),
           decoration: BoxDecoration(
             color: role.isAdmin
@@ -293,10 +293,10 @@ class _AdminUsersSectionState extends State<AdminUsersSection>
             children: [
               Icon(
                 role.isAdmin ? Icons.admin_panel_settings : Icons.person,
-                size: 14,
+                size: AppDimensions.iconSmall - 2,
                 color: role.isAdmin ? AppColors.error : AppColors.success,
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppDimensions.spaceXSmall),
               Text(
                 role.displayName,
                 style: AppTextStyles.body3.copyWith(
@@ -320,28 +320,28 @@ class _AdminUsersSectionState extends State<AdminUsersSection>
           children: [
             IconButton(
               onPressed: () => _showUserDetails(user),
-              icon: const Icon(Icons.info_outline, size: 18),
+              icon: const Icon(Icons.info_outline, size: AppDimensions.iconSmall + 2),
               color: AppColors.primary,
               tooltip: 'Chi tiết',
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
               constraints: const BoxConstraints(),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppDimensions.spaceXSmall),
             IconButton(
               onPressed: () => _showEditUserDialog(user),
-              icon: const Icon(Icons.edit, size: 18),
+              icon: const Icon(Icons.edit, size: AppDimensions.iconSmall + 2),
               color: AppColors.success,
               tooltip: 'Chỉnh sửa',
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
               constraints: const BoxConstraints(),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppDimensions.spaceXSmall),
             IconButton(
               onPressed: () => _showChangeRoleDialog(user),
-              icon: const Icon(Icons.admin_panel_settings, size: 18),
+              icon: const Icon(Icons.admin_panel_settings, size: AppDimensions.iconSmall + 2),
               color: AppColors.warning,
               tooltip: 'Vai trò',
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
               constraints: const BoxConstraints(),
             ),
           ],

@@ -140,10 +140,10 @@ class _LaserGameScreenState extends State<LaserGameScreen>
 
   void _startGameLoop() {
     _gameTimer = Timer.periodic(const Duration(milliseconds: 16), (_) {
-      if (!_isPaused && !_isGameOver) _updateGame();
+      if (!_isPaused && !_isGameOver && mounted) _updateGame();
     });
     Future.delayed(const Duration(milliseconds: 1000), () {
-      if (!_isGameOver && !_isPaused) {
+      if (!_isGameOver && !_isPaused && mounted) {
         _spawnPlane();
         _startSpawning();
       }
@@ -153,11 +153,13 @@ class _LaserGameScreenState extends State<LaserGameScreen>
   void _startSpawning() {
     _spawnTimer?.cancel();
     _spawnTimer = Timer.periodic(Duration(milliseconds: _spawnInterval), (_) {
-      if (!_isPaused && !_isGameOver) _spawnPlane();
+      if (!_isPaused && !_isGameOver && mounted) _spawnPlane();
     });
   }
 
   void _spawnPlane() {
+    if (!mounted) return;
+    
     final plane = _helper.spawnPlane(
       gameWidth: _gameWidth,
       cards: widget.cards,
@@ -165,12 +167,13 @@ class _LaserGameScreenState extends State<LaserGameScreen>
       currentPlanes: _planes,
       planeSpeed: _planeSpeed,
     );
-    if (plane != null) {
+    if (plane != null && mounted) {
       setState(() => _planes.add(plane));
     }
   }
 
   void _updateGame() {
+    if (!mounted) return;
     setState(() {
       // Cập nhật vị trí đạn
       for (var bullet in _bullets) {

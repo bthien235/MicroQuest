@@ -146,7 +146,7 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             _buildHeader(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDimensions.spaceDefault),
             Flexible(
               child: _isLoading
                   ? const Center(
@@ -157,7 +157,7 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
                       : _buildActivityList(),
             ),
             if (!_isLoading && _allActivities.isNotEmpty) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppDimensions.spaceMedium),
               _buildPagination(),
             ],
           ],
@@ -174,15 +174,15 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
           children: [
             ShaderMask(
               shaderCallback: (bounds) => const LinearGradient(
-                colors: [Colors.amber, Color(0xFFFFD93D)],
+                colors: [AppColors.amber, AppColors.streakYellow],
               ).createShader(bounds),
               child: const Icon(
                 Icons.star,
                 color: AppColors.textPrimary,
-                size: 24,
+                size: AppDimensions.iconDefault,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppDimensions.spaceSmall),
             const Text(
               'Lịch sử XP',
               style: AppTextStyles.heading3,
@@ -191,7 +191,7 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
         ),
         IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.close, color: Colors.grey.shade400),
+          icon: Icon(Icons.close, color: AppColors.grey400),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
         ),
@@ -206,23 +206,21 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
         children: [
           Icon(
             Icons.history,
-            size: 48,
-            color: Colors.grey.shade600,
+            size: AppDimensions.iconXLarge,
+            color: AppColors.grey600,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppDimensions.spaceMedium),
           Text(
             'Chưa có hoạt động nào',
-            style: TextStyle(
-              color: Colors.grey.shade400,
-              fontSize: 14,
+            style: AppTextStyles.body2.copyWith(
+              color: AppColors.grey400,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppDimensions.spaceXSmall),
           Text(
             'Hoàn thành nhiệm vụ để nhận XP',
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 12,
+            style: AppTextStyles.body3.copyWith(
+              color: AppColors.grey600,
             ),
           ),
         ],
@@ -236,7 +234,7 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
       itemCount: _paginatedActivities.length,
       separatorBuilder: (context, index) => const Divider(
         color: AppColors.borderLight,
-        height: 1,
+        height: AppDimensions.dividerHeight,
       ),
       itemBuilder: (context, index) {
         final activity = _paginatedActivities[index];
@@ -249,24 +247,24 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
     final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: AppDimensions.spaceMedium),
       child: Row(
         children: [
           // Mission icon
           Container(
-            width: 40,
-            height: 40,
+            width: AppDimensions.buttonHeightSmall,
+            height: AppDimensions.buttonHeightSmall,
             decoration: BoxDecoration(
               color: AppColors.success.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
             ),
             child: const Icon(
               Icons.task_alt,
               color: AppColors.success,
-              size: 20,
+              size: AppDimensions.iconMedium,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppDimensions.spaceMedium),
           // Info
           Expanded(
             child: Column(
@@ -274,39 +272,35 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
               children: [
                 Text(
                   activity.missionTitle,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: AppTextStyles.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: AppDimensions.paddingXSmall / 2),
                 Row(
                   children: [
                     if (activity.timesCompleted > 1) ...[
                       Text(
                         'x${activity.timesCompleted}',
-                        style: const TextStyle(
+                        style: AppTextStyles.body3.copyWith(
                           color: AppColors.primary,
-                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                       Text(
                         ' • ',
-                        style: TextStyle(
-                          color: Colors.grey.shade500,
-                          fontSize: 11,
+                        style: AppTextStyles.textSmall.copyWith(
+                          color: AppColors.grey500,
                         ),
                       ),
                     ],
-                    Text(
-                      dateFormat.format(activity.completedAt),
-                      style: TextStyle(
-                        color: Colors.grey.shade500,
-                        fontSize: 11,
+                    Flexible(
+                      child: Text(
+                        dateFormat.format(activity.completedAt),
+                        style: AppTextStyles.textSmall.copyWith(
+                          color: AppColors.grey500,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],
@@ -316,21 +310,27 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
           ),
           // XP earned
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingSmall,
+              vertical: AppDimensions.paddingXSmall,
+            ),
             decoration: BoxDecoration(
-              color: Colors.amber.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.amber.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(AppDimensions.badgeRadius),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.star, color: Colors.amber, size: 14),
-                const SizedBox(width: 2),
+                Icon(
+                  Icons.star,
+                  color: AppColors.amber,
+                  size: AppDimensions.iconSmall - AppDimensions.paddingXSmall / 2,
+                ),
+                const SizedBox(width: AppDimensions.paddingXSmall / 2),
                 Text(
                   '+${activity.xpEarned}',
-                  style: const TextStyle(
-                    color: Colors.amber,
-                    fontSize: 12,
+                  style: AppTextStyles.body3.copyWith(
+                    color: AppColors.amber,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -350,36 +350,35 @@ class _XpHistoryDialogState extends State<XpHistoryDialog> {
           onPressed: _currentPage > 1 ? _previousPage : null,
           icon: Icon(
             Icons.chevron_left,
-            color:
-                _currentPage > 1 ? Colors.grey.shade400 : Colors.grey.shade700,
+            color: _currentPage > 1 ? AppColors.grey400 : AppColors.grey600,
           ),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppDimensions.spaceSmall),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.spaceMedium,
+            vertical: AppDimensions.spaceSmall,
+          ),
           decoration: BoxDecoration(
-            color: const Color(0xFF2D3748),
-            borderRadius: BorderRadius.circular(8),
+            color: AppColors.surfaceDark,
+            borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
           ),
           child: Text(
             '$_currentPage / $_totalPages',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
+            style: AppTextStyles.tabLabel.copyWith(
+              color: AppColors.textPrimary,
             ),
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: AppDimensions.spaceSmall),
         IconButton(
           onPressed: _currentPage < _totalPages ? _nextPage : null,
           icon: Icon(
             Icons.chevron_right,
-            color: _currentPage < _totalPages
-                ? Colors.grey.shade400
-                : Colors.grey.shade700,
+            color:
+                _currentPage < _totalPages ? AppColors.grey400 : AppColors.grey600,
           ),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),

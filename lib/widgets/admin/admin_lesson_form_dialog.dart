@@ -271,12 +271,15 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
   @override
   Widget build(BuildContext context) {
     final userProvider = context.watch<UserProvider>();
+    final screenSize = MediaQuery.of(context).size;
 
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       child: Container(
-        width: 700,
-        height: 600,
+        constraints: BoxConstraints(
+          maxWidth: screenSize.width * 0.9,
+          maxHeight: screenSize.height * 0.85,
+        ),
         padding: const EdgeInsets.all(AppDimensions.paddingLarge),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -358,7 +361,7 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
                               Text('Thẻ (${_cards.length})', style: AppTextStyles.label),
                               TextButton.icon(
                                 onPressed: _addCard,
-                                icon: const Icon(Icons.add, size: 18),
+                                icon: const Icon(Icons.add, size: AppDimensions.iconSmall + 2),
                                 label: const Text('Thêm thẻ'),
                               ),
                             ],
@@ -372,8 +375,8 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
                                         child: Column(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            const Icon(Icons.style_outlined, size: 48, color: AppColors.textSecondary),
-                                            const SizedBox(height: 8),
+                                            const Icon(Icons.style_outlined, size: AppDimensions.iconXLarge, color: AppColors.textSecondary),
+                                            const SizedBox(height: AppDimensions.spaceSmall),
                                             const Text('Chưa có thẻ nào', style: AppTextStyles.body2),
                                             TextButton(onPressed: _addCard, child: const Text('Thêm thẻ đầu tiên')),
                                           ],
@@ -397,12 +400,12 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(onPressed: _isLoading ? null : () => Navigator.pop(context), child: const Text('Hủy')),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppDimensions.spaceSmall),
                 ElevatedButton(
                   onPressed: _isLoading ? null : _submit,
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.textWhite),
                   child: _isLoading
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      ? const SizedBox(width: AppDimensions.iconMedium, height: AppDimensions.iconMedium, child: CircularProgressIndicator(color: AppColors.textWhite, strokeWidth: 2))
                       : Text(isEditing ? 'Cập nhật' : 'Tạo mới'),
                 ),
               ],
@@ -416,14 +419,14 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
   Widget _buildCardItem(int index) {
     final card = _cards[index];
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: AppDimensions.spaceSmall),
       color: AppColors.inputBackground,
       child: Padding(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(AppDimensions.paddingSmall),
         child: Row(
           children: [
             Text('${index + 1}.', style: AppTextStyles.body2.copyWith(fontWeight: FontWeight.bold)),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppDimensions.spaceSmall),
             Expanded(
               child: TextFormField(
                 initialValue: card.front,
@@ -432,7 +435,7 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
                 onChanged: (value) => _updateCard(index, front: value),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppDimensions.spaceSmall),
             Expanded(
               child: TextFormField(
                 initialValue: card.back,
@@ -443,7 +446,7 @@ class _AdminLessonFormDialogState extends State<AdminLessonFormDialog> {
             ),
             IconButton(
               onPressed: () => _removeCard(index),
-              icon: const Icon(Icons.delete_outline, size: 18),
+              icon: const Icon(Icons.delete_outline, size: AppDimensions.iconSmall + 2),
               color: AppColors.error,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),

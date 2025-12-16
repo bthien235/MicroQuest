@@ -89,20 +89,20 @@ class ImagePreviewDialog extends StatelessWidget {
       return Image.memory(
         card.localImageBytes!,
         width: double.infinity,
-        height: 250,
+        height: AppDimensions.imagePreviewHeight,
         fit: BoxFit.contain,
       );
     } else if (card.imageUrl != null) {
       return CachedNetworkImage(
         imageUrl: card.imageUrl!,
         width: double.infinity,
-        height: 250,
+        height: AppDimensions.imagePreviewHeight,
         fit: BoxFit.contain,
         placeholder: (_, __) => const Center(child: CircularProgressIndicator()),
         errorWidget: (_, __, ___) => Container(
-          height: 250,
+          height: AppDimensions.imagePreviewHeight,
           color: AppColors.primaryBackground,
-          child: const Center(child: Icon(Icons.broken_image, size: 48)),
+          child: const Center(child: Icon(Icons.broken_image, size: AppDimensions.iconXLarge)),
         ),
       );
     }
@@ -116,17 +116,17 @@ class ImagePreviewDialog extends StatelessWidget {
         TextButton.icon(
           onPressed: onChangeImage,
           icon: const Icon(Icons.refresh, color: AppColors.primary),
-          label: const Text(
+          label: Text(
             'Đổi ảnh',
-            style: TextStyle(color: AppColors.primary),
+            style: AppTextStyles.body2.copyWith(color: AppColors.primary),
           ),
         ),
         TextButton.icon(
           onPressed: onDeleteImage,
           icon: const Icon(Icons.delete_outline, color: AppColors.error),
-          label: const Text(
+          label: Text(
             'Xóa ảnh',
-            style: TextStyle(color: AppColors.error),
+            style: AppTextStyles.body2.copyWith(color: AppColors.error),
           ),
         ),
       ],

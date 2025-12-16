@@ -142,7 +142,7 @@ class _UserSelectionDialogState extends State<UserSelectionDialog> {
           onPressed: () => Navigator.pop(context, _selectedIds),
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.textWhite,
           ),
           child: const Text('Xác nhận'),
         ),
@@ -157,7 +157,7 @@ class _UserSelectionDialogState extends State<UserSelectionDialog> {
         child: Text(
           user.displayName.isNotEmpty ? user.displayName[0].toUpperCase() : '?',
           style: TextStyle(
-            color: isSelected ? Colors.white : AppColors.textPrimary,
+            color: isSelected ? AppColors.textWhite : AppColors.textPrimary,
             fontWeight: FontWeight.bold,
           ),
         ),

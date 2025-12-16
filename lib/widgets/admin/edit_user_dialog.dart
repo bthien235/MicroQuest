@@ -316,7 +316,7 @@ class _EditUserDialogState extends State<EditUserDialog> {
                 'Chỉnh sửa thông tin',
                 style: AppTextStyles.heading2.copyWith(color: AppColors.textPrimary),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppDimensions.spaceXSmall),
               Text(
                 widget.user.email,
                 style: AppTextStyles.body3.copyWith(color: AppColors.textSecondary),
@@ -369,21 +369,21 @@ class _EditUserDialogState extends State<EditUserDialog> {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppDimensions.spaceSmall),
                 Row(
                   children: [
                     ElevatedButton.icon(
                       onPressed: _pickImage,
-                      icon: const Icon(Icons.upload, size: 16),
+                      icon: const Icon(Icons.upload, size: AppDimensions.iconSmall),
                       label: const Text('Chọn ảnh'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        foregroundColor: AppColors.textWhite,
+                        padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingMedium, vertical: AppDimensions.paddingSmall),
                         textStyle: const TextStyle(fontSize: 12),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppDimensions.spaceSmall),
                     if (_selectedImage != null || _selectedImageBytes != null || 
                         (_currentAvatarUrl != null && _currentAvatarUrl!.isNotEmpty))
                       TextButton.icon(
@@ -434,7 +434,7 @@ class _EditUserDialogState extends State<EditUserDialog> {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: AppDimensions.spaceXSmall),
                 Text(
                   'Gửi email đặt lại mật khẩu cho user',
                   style: AppTextStyles.body3.copyWith(color: AppColors.textSecondary),
@@ -466,7 +466,7 @@ class _EditUserDialogState extends State<EditUserDialog> {
           onPressed: _isLoading ? null : _saveChanges,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.textWhite,
             padding: const EdgeInsets.symmetric(
               horizontal: AppDimensions.paddingLarge,
               vertical: AppDimensions.paddingMedium,
@@ -477,11 +477,11 @@ class _EditUserDialogState extends State<EditUserDialog> {
           ),
           child: _isLoading
               ? const SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: AppDimensions.iconMedium,
+                  height: AppDimensions.iconMedium,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.textWhite),
                   ),
                 )
               : const Text('Lưu thay đổi'),
@@ -627,7 +627,7 @@ class _EditUserDialogState extends State<EditUserDialog> {
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.warning,
-              foregroundColor: Colors.white,
+              foregroundColor: AppColors.textWhite,
             ),
             child: const Text('Gửi'),
           ),

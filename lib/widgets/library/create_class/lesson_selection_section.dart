@@ -35,7 +35,7 @@ class LessonSelectionSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildHeader(),
-        const SizedBox(height: 12),
+        const SizedBox(height: AppDimensions.spaceMedium),
         _buildContent(),
       ],
     );
@@ -97,10 +97,10 @@ class LessonSelectionSection extends StatelessWidget {
   Widget _buildEmptyState() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.all(AppDimensions.spaceDialog),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
         border: Border.all(color: AppColors.borderLight),
       ),
       child: const EmptyStateView(
@@ -119,9 +119,9 @@ class LessonSelectionSection extends StatelessWidget {
         if (selectedLessons.isNotEmpty) _buildSelectedLessonsList(),
         // New lessons from AI suggestion
         if (newLessonsToCreate.isNotEmpty) ...[
-          if (selectedLessons.isNotEmpty) const SizedBox(height: 16),
+          if (selectedLessons.isNotEmpty) const SizedBox(height: AppDimensions.spaceDefault),
           _buildNewLessonsHeader(),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppDimensions.spaceSmall),
           _buildNewLessonsList(),
         ],
       ],
@@ -133,7 +133,7 @@ class LessonSelectionSection extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: selectedLessons.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      separatorBuilder: (context, index) => const SizedBox(height: AppDimensions.spaceMedium),
       itemBuilder: (context, index) {
         final lesson = selectedLessons[index];
         return SelectedLessonItem(
@@ -159,7 +159,7 @@ class LessonSelectionSection extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: newLessonsToCreate.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 12),
+      separatorBuilder: (context, index) => const SizedBox(height: AppDimensions.spaceMedium),
       itemBuilder: (context, index) {
         final newLesson = newLessonsToCreate[index];
         return NewLessonItem(

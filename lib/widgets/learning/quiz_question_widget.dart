@@ -53,13 +53,13 @@ class QuizQuestionWidget extends StatelessWidget {
                       vertical: AppDimensions.paddingSmall,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: AppColors.textWhite.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
                     ),
                     child: Text(
                       questionLabel,
                       style: AppTextStyles.body3.copyWith(
-                        color: Colors.white,
+                        color: AppColors.textWhite,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -71,8 +71,8 @@ class QuizQuestionWidget extends StatelessWidget {
                   Text(
                     questionText,
                     style: AppTextStyles.heading1.copyWith(
-                      color: Colors.white,
-                      fontSize: 32,
+                      color: AppColors.textWhite,
+                      fontSize: AppDimensions.iconLarge,
                     ),
                     textAlign: TextAlign.center,
                     maxLines: 4,
@@ -90,12 +90,12 @@ class QuizQuestionWidget extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(AppDimensions.paddingSmall),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: AppColors.textWhite.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
               ),
               child: const Icon(
                 Icons.quiz,
-                color: Colors.white,
+                color: AppColors.textWhite,
                 size: AppDimensions.iconMedium,
               ),
             ),

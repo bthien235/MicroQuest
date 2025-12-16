@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
+import '../../core/constants/app_text_styles.dart';
 
 /// Reusable error view widget
 /// Displays error message with retry button
@@ -34,21 +35,14 @@ class ErrorView extends StatelessWidget {
             const SizedBox(height: AppDimensions.spaceDefault),
             Text(
               message,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTextStyles.heading3,
               textAlign: TextAlign.center,
             ),
             if (details != null) ...[
               const SizedBox(height: AppDimensions.spaceSmall),
               Text(
                 details!,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 14,
-                ),
+                style: AppTextStyles.body2,
                 textAlign: TextAlign.center,
               ),
             ],
@@ -57,32 +51,36 @@ class ErrorView extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 if (onRetry != null)
-                  ElevatedButton.icon(
-                    onPressed: onRetry,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.textPrimary,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.paddingMedium,
-                        vertical: AppDimensions.paddingSmall,
+                  Flexible(
+                    child: ElevatedButton.icon(
+                      onPressed: onRetry,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.textPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDimensions.paddingMedium,
+                          vertical: AppDimensions.paddingSmall,
+                        ),
                       ),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Thử lại'),
                     ),
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Thử lại'),
                   ),
                 if (onBack != null)
-                  ElevatedButton.icon(
-                    onPressed: onBack,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey,
-                      foregroundColor: AppColors.textPrimary,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppDimensions.paddingMedium,
-                        vertical: AppDimensions.paddingSmall,
+                  Flexible(
+                    child: ElevatedButton.icon(
+                      onPressed: onBack,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.textDisabled,
+                        foregroundColor: AppColors.textPrimary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppDimensions.paddingMedium,
+                          vertical: AppDimensions.paddingSmall,
+                        ),
                       ),
+                      icon: const Icon(Icons.arrow_back),
+                      label: const Text('Quay lại'),
                     ),
-                    icon: const Icon(Icons.arrow_back),
-                    label: const Text('Quay lại'),
                   ),
               ],
             ),

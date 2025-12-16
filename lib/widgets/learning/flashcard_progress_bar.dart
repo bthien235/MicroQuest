@@ -42,7 +42,7 @@ class FlashcardProgressBar extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppDimensions.paddingXSmall),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
             child: LinearProgressIndicator(
@@ -50,7 +50,7 @@ class FlashcardProgressBar extends StatelessWidget {
               backgroundColor: AppColors.cardBackground,
               valueColor:
                   const AlwaysStoppedAnimation<Color>(AppColors.success),
-              minHeight: 6,
+              minHeight: AppDimensions.progressBarHeight,
             ),
           ),
         ],

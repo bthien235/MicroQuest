@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../models/laser_game_model.dart';
 
 /// Widget hiển thị đạn laser trong game
@@ -24,11 +25,11 @@ class LaserGameBullet extends StatelessWidget {
       child: Transform.rotate(
         angle: angle + pi / 2,
         child: Container(
-          width: 6,
-          height: 30,
+          width: AppDimensions.gameBulletWidth,
+          height: AppDimensions.gameBulletHeight,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(3),
+            color: AppColors.textWhite,
+            borderRadius: BorderRadius.circular(AppDimensions.borderExtraThick),
             boxShadow: [
               const BoxShadow(
                 color: AppColors.warning,
@@ -36,7 +37,7 @@ class LaserGameBullet extends StatelessWidget {
                 spreadRadius: 2,
               ),
               BoxShadow(
-                color: AppColors.warning.withOpacity(0.5),
+                color: AppColors.warning.withValues(alpha: 0.5),
                 blurRadius: 20,
                 spreadRadius: 4,
               ),

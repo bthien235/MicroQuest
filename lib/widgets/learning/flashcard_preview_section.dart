@@ -151,7 +151,7 @@ class _FlashcardItem extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
+        margin: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingXSmall),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -175,7 +175,7 @@ class _FlashcardItem extends StatelessWidget {
           children: [
             Center(
               child: Padding(
-                padding: const EdgeInsets.all(24.0),
+                padding: const EdgeInsets.all(AppDimensions.paddingLarge),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

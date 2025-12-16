@@ -107,7 +107,7 @@ class QuizAnswerButton extends StatelessWidget {
             : null,
       ),
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         child: InkWell(
           onTap: showResult ? null : onTap,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
@@ -120,8 +120,8 @@ class QuizAnswerButton extends StatelessWidget {
                   top: 0,
                   left: 0,
                   child: Container(
-                    width: 28,
-                    height: 28,
+                    width: AppDimensions.answerIndicatorSize,
+                    height: AppDimensions.answerIndicatorSize,
                     decoration: BoxDecoration(
                       color: _getBorderColor().withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
+import '../../core/constants/app_text_styles.dart';
 
 /// Reusable form section widget with title
 /// Groups related form fields together
@@ -33,11 +34,7 @@ class FormSection extends StatelessWidget {
           if (title != null) ...[
             Text(
               title!,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTextStyles.sectionSubtitle,
             ),
             const SizedBox(height: AppDimensions.spaceSmall),
           ],

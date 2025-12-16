@@ -46,11 +46,11 @@ class SecondaryButton extends StatelessWidget {
         ),
         child: isLoading
             ? SizedBox(
-                width: 20,
-                height: 20,
+                width: AppDimensions.iconMedium,
+                height: AppDimensions.iconMedium,
                 child: CircularProgressIndicator(
                   color: textColor ?? AppColors.textPrimary,
-                  strokeWidth: 2,
+                  strokeWidth: AppDimensions.borderThick,
                 ),
               )
             : icon != null

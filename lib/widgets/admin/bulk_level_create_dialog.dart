@@ -189,7 +189,7 @@ class _BulkLevelCreateDialogState extends State<BulkLevelCreateDialog> {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppDimensions.spaceSmall),
                 Row(
                   children: [
                     Expanded(
@@ -251,7 +251,7 @@ class _BulkLevelCreateDialogState extends State<BulkLevelCreateDialog> {
                     color: AppColors.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppDimensions.spaceSmall),
                 _buildPreviewContainer(),
               ],
             ),
@@ -267,15 +267,15 @@ class _BulkLevelCreateDialogState extends State<BulkLevelCreateDialog> {
           onPressed: _isLoading || _previewLevels.isEmpty ? null : _submit,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.textWhite,
           ),
           child: _isLoading
               ? const SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: AppDimensions.iconMedium,
+                  height: AppDimensions.iconMedium,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.textWhite),
                   ),
                 )
               : Text('Tạo ${_previewLevels.length} level'),
@@ -312,18 +312,18 @@ class _BulkLevelCreateDialogState extends State<BulkLevelCreateDialog> {
 
   Widget _buildPreviewItem(Map<String, int> level) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: AppDimensions.paddingXSmall),
       child: Row(
         children: [
           Container(
             width: 80,
             padding: const EdgeInsets.symmetric(
-              horizontal: 8,
-              vertical: 4,
+              horizontal: AppDimensions.paddingSmall,
+              vertical: AppDimensions.paddingXSmall,
             ),
             decoration: BoxDecoration(
               color: AppColors.warning.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppDimensions.chipRadius),
             ),
             child: Text(
               'Level ${level['level']}',
@@ -333,7 +333,7 @@ class _BulkLevelCreateDialogState extends State<BulkLevelCreateDialog> {
               ),
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: AppDimensions.spaceDefault),
           Text(
             '${level['xpRequired']} XP',
             style: AppTextStyles.body2,

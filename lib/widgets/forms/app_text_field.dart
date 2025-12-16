@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
+import '../../core/constants/app_text_styles.dart';
 
 /// Consistent text field widget used throughout the app
 class AppTextField extends StatelessWidget {
@@ -37,12 +38,12 @@ class AppTextField extends StatelessWidget {
       maxLines: maxLines,
       keyboardType: keyboardType,
       enabled: enabled,
-      style: const TextStyle(color: AppColors.textPrimary, fontSize: 16),
+      style: AppTextStyles.input,
       decoration: InputDecoration(
         labelText: labelText,
-        labelStyle: const TextStyle(color: AppColors.textSecondary),
+        labelStyle: AppTextStyles.inputLabel,
         hintText: hintText,
-        hintStyle: const TextStyle(color: AppColors.textHint),
+        hintStyle: AppTextStyles.inputHint,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
         filled: true,

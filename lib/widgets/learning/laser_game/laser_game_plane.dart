@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../core/helpers/laser_game_helper.dart';
 import '../../../models/laser_game_model.dart';
@@ -45,13 +46,16 @@ class LaserGamePlane extends StatelessWidget {
   Widget _buildPlaneBody() {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF2A0909).withOpacity(0.9),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.error, width: 1.5),
+        color: AppColors.laserGameBgDark.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+        border: Border.all(
+          color: AppColors.error,
+          width: AppDimensions.borderMedium,
+        ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.error.withOpacity(0.4),
-            blurRadius: 12,
+            color: AppColors.error.withValues(alpha: 0.4),
+            blurRadius: AppDimensions.headerItemPaddingH,
           ),
         ],
       ),
@@ -62,21 +66,21 @@ class LaserGamePlane extends StatelessWidget {
     return Stack(
       children: [
         Positioned(
-          left: 4,
-          top: 15,
-          bottom: 15,
+          left: AppDimensions.gamePlaneSideLineOffset,
+          top: AppDimensions.gamePlaneSideLinePadding,
+          bottom: AppDimensions.gamePlaneSideLinePadding,
           child: Container(
-            width: 2,
-            color: AppColors.error.withOpacity(0.5),
+            width: AppDimensions.gamePlaneSideLineWidth,
+            color: AppColors.error.withValues(alpha: 0.5),
           ),
         ),
         Positioned(
-          right: 4,
-          top: 15,
-          bottom: 15,
+          right: AppDimensions.gamePlaneSideLineOffset,
+          top: AppDimensions.gamePlaneSideLinePadding,
+          bottom: AppDimensions.gamePlaneSideLinePadding,
           child: Container(
-            width: 2,
-            color: AppColors.error.withOpacity(0.5),
+            width: AppDimensions.gamePlaneSideLineWidth,
+            color: AppColors.error.withValues(alpha: 0.5),
           ),
         ),
       ],
@@ -87,17 +91,23 @@ class LaserGamePlane extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Icon(Icons.smart_toy, color: Colors.white70, size: 14),
-        const SizedBox(height: 2),
+        Icon(
+          Icons.smart_toy,
+          color: AppColors.white70,
+          size: 14,
+        ),
+        const SizedBox(height: AppDimensions.borderThick),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.paddingSmall,
+          ),
           child: Text(
             displayText,
             style: AppTextStyles.caption.copyWith(
-              color: Colors.white,
+              color: AppColors.textWhite,
               fontWeight: FontWeight.bold,
               fontSize: 11,
-              shadows: [const Shadow(color: Colors.red, blurRadius: 4)],
+              shadows: [const Shadow(color: AppColors.error, blurRadius: 4)],
             ),
             textAlign: TextAlign.center,
             maxLines: 1,

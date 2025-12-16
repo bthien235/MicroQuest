@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_dimensions.dart';
+import '../../core/constants/app_text_styles.dart';
 
 /// Consistent loading indicator widget
 /// Used across the app for loading states
@@ -17,13 +19,11 @@ class LoadingIndicator extends StatelessWidget {
         children: [
           CircularProgressIndicator(color: color ?? AppColors.primary),
           if (message != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDimensions.spaceDefault),
             Text(
               message!,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-              ),
+              style: AppTextStyles.body2,
+              textAlign: TextAlign.center,
             ),
           ],
         ],

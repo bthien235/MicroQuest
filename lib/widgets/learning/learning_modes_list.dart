@@ -93,10 +93,10 @@ class _LearningModeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-        border: Border.all(color: AppColors.borderLight, width: 1),
+        border: Border.all(color: AppColors.borderLight, width: AppDimensions.borderThin),
       ),
       child: Material(
-        color: Colors.transparent,
+        color: AppColors.transparent,
         child: InkWell(
           onTap: () => _navigateToLearningMode(context),
           borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
@@ -245,7 +245,7 @@ class _TestOptionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(AppDimensions.paddingLarge),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -301,8 +301,8 @@ class _TestOptionsSheet extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: AppDimensions.cardIconContainerSize,
+              height: AppDimensions.cardIconContainerSize,
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
@@ -478,7 +478,7 @@ class _MatchOptionsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(AppDimensions.paddingLarge),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -534,8 +534,8 @@ class _MatchOptionsSheet extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: AppDimensions.cardIconContainerSize,
+              height: AppDimensions.cardIconContainerSize,
               decoration: BoxDecoration(
                 color: AppColors.info.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),

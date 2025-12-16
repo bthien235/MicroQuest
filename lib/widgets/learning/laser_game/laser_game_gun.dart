@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_text_styles.dart';
 import '../../../models/card_model.dart';
 
@@ -23,15 +24,15 @@ class LaserGameGun extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      left: gameWidth / 2 - 50,
+      left: gameWidth / 2 - AppDimensions.gameGunWidth / 2,
       bottom: 10,
       child: SizedBox(
-        width: 100,
+        width: AppDimensions.gameGunWidth,
         child: Column(
           children: [
             if (ammoQueue.isNotEmpty) _buildCurrentAmmo(),
             _buildGunBody(),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppDimensions.gameBulletWidth),
             _buildNextAmmoQueue(),
           ],
         ),
@@ -41,16 +42,19 @@ class LaserGameGun extends StatelessWidget {
 
   Widget _buildCurrentAmmo() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.headerItemPaddingH,
+        vertical: AppDimensions.gameBulletWidth,
+      ),
+      margin: const EdgeInsets.only(bottom: AppDimensions.paddingSmall),
       decoration: BoxDecoration(
-        color: AppColors.warning.withOpacity(0.2),
+        color: AppColors.warning.withValues(alpha: 0.2),
         border: Border.all(color: AppColors.warning),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppDimensions.gameBulletWidth),
         boxShadow: [
           BoxShadow(
-            color: AppColors.warning.withOpacity(0.3),
-            blurRadius: 8,
+            color: AppColors.warning.withValues(alpha: 0.3),
+            blurRadius: AppDimensions.paddingSmall,
           ),
         ],
       ),
@@ -73,25 +77,25 @@ class LaserGameGun extends StatelessWidget {
       children: [
         // Nòng súng
         Container(
-          width: 12,
-          height: 40,
+          width: AppDimensions.gameGunBarrelWidth,
+          height: AppDimensions.gameGunBarrelHeight,
           margin: const EdgeInsets.only(bottom: 25),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Colors.grey[800]!, Colors.grey[600]!, Colors.grey[800]!],
+              colors: [AppColors.grey600, AppColors.grey500, AppColors.grey600],
             ),
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(AppDimensions.borderThick),
           ),
         ),
         // Thân súng
         Container(
-          width: 60,
-          height: 40,
+          width: AppDimensions.gameGunBodyWidth,
+          height: AppDimensions.gameGunBodyHeight,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF2E3B55), Color(0xFF1A1F2E)],
+              colors: [AppColors.laserGameGunStart, AppColors.laserGameGunEnd],
             ),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(30),
@@ -99,26 +103,26 @@ class LaserGameGun extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.cyanAccent.withOpacity(0.3),
+                color: AppColors.cyanAccent.withValues(alpha: 0.3),
                 blurRadius: 15,
                 spreadRadius: 1,
               ),
             ],
             border: Border.all(
-              color: Colors.cyanAccent.withOpacity(0.3),
-              width: 1,
+              color: AppColors.cyanAccent.withValues(alpha: 0.3),
+              width: AppDimensions.borderThin,
             ),
           ),
           child: Center(
             child: Container(
-              width: 20,
-              height: 20,
+              width: AppDimensions.gameCoreSize,
+              height: AppDimensions.gameCoreSize,
               decoration: BoxDecoration(
                 color: AppColors.warning,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.warning.withOpacity(0.8),
+                    color: AppColors.warning.withValues(alpha: 0.8),
                     blurRadius: 10,
                   ),
                 ],
@@ -136,11 +140,14 @@ class LaserGameGun extends StatelessWidget {
     final nextAmmos = ammoQueue.skip(1).take(5).toList();
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.gameBulletWidth,
+        vertical: AppDimensions.paddingXSmall,
+      ),
       decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.4),
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Colors.white12),
+        color: AppColors.shadowDark.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(AppDimensions.gameBulletWidth),
+        border: Border.all(color: AppColors.white12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -170,24 +177,24 @@ class LaserGameGun extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 4,
-            height: 12,
+            width: AppDimensions.gameAmmoIndicatorWidth,
+            height: AppDimensions.gameAmmoIndicatorHeight,
             decoration: BoxDecoration(
-              color: AppColors.warning.withOpacity(opacity * 0.7),
-              borderRadius: BorderRadius.circular(2),
+              color: AppColors.warning.withValues(alpha: opacity * 0.7),
+              borderRadius: BorderRadius.circular(AppDimensions.borderThick),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.warning.withOpacity(opacity * 0.3),
+                  color: AppColors.warning.withValues(alpha: opacity * 0.3),
                   blurRadius: 3,
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: AppDimensions.borderThick),
           Text(
             displayText,
-            style: TextStyle(
-              color: Colors.white.withOpacity(opacity * 0.6),
+            style: AppTextStyles.caption.copyWith(
+              color: AppColors.textWhite.withValues(alpha: opacity * 0.6),
               fontSize: 6,
               fontWeight: FontWeight.w500,
             ),

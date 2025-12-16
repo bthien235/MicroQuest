@@ -11,18 +11,18 @@ class HomeGreetingSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.cardPadding),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
             child: Text(
               'Xin chào!',
-              style: AppTextStyles.heading1.copyWith(fontSize: 28),
+              style: AppTextStyles.displaySmall,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: AppDimensions.spaceMedium),
           _buildScanButton(context),
         ],
       ),
@@ -34,16 +34,16 @@ class HomeGreetingSection extends StatelessWidget {
       onTap: () => _showScanDialog(context),
       borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(AppDimensions.paddingSmall + 2),
         decoration: BoxDecoration(
           color: AppColors.secondaryBackground,
           borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
-          border: Border.all(color: AppColors.borderLight, width: 1),
+          border: Border.all(color: AppColors.borderLight, width: AppDimensions.borderThin),
         ),
         child: const Icon(
           Icons.qr_code_scanner,
           color: AppColors.textSecondary,
-          size: 24,
+          size: AppDimensions.iconDefault,
         ),
       ),
     );

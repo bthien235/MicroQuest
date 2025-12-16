@@ -26,23 +26,23 @@ class CurrentLessonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.cardPadding),
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.cardPadding),
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-          border: Border.all(color: AppColors.borderLight, width: 1),
+          border: Border.all(color: AppColors.borderLight, width: AppDimensions.borderThin),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildTitle(),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppDimensions.spaceSmall),
             _buildSubtitle(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDimensions.spaceDefault),
             _buildProgressBar(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppDimensions.spaceDefault),
             _buildActions(),
           ],
         ),
@@ -62,8 +62,8 @@ class CurrentLessonCard extends StatelessWidget {
   Widget _buildSubtitle() {
     return Row(
       children: [
-        const Icon(Icons.book, color: AppColors.textSecondary, size: 16),
-        const SizedBox(width: 6),
+        const Icon(Icons.book, color: AppColors.textSecondary, size: AppDimensions.iconSmall),
+        const SizedBox(width: AppDimensions.spaceXSmall + 2),
         Flexible(
           child: Text(
             subtitle,
@@ -77,11 +77,11 @@ class CurrentLessonCard extends StatelessWidget {
 
   Widget _buildProgressBar() {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
       child: LinearProgressIndicator(
         value: progressValue,
-        minHeight: 8,
-        backgroundColor: const Color(0xFF2D3748),
+        minHeight: AppDimensions.progressBarHeightMedium,
+        backgroundColor: AppColors.surfaceDark,
         valueColor: const AlwaysStoppedAnimation<Color>(AppColors.success),
       ),
     );
@@ -98,7 +98,7 @@ class CurrentLessonCard extends StatelessWidget {
             onPressed: onContinue,
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppDimensions.spaceMedium),
         Container(
           decoration: BoxDecoration(
             color: AppColors.secondaryBackground,
@@ -110,7 +110,7 @@ class CurrentLessonCard extends StatelessWidget {
               Icons.change_circle_outlined,
               color: AppColors.textPrimary,
             ),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppDimensions.spaceMedium),
           ),
         ),
       ],

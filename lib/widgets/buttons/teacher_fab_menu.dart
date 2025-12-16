@@ -114,10 +114,10 @@ class TeacherFabMenu extends StatelessWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          backgroundColor: const Color(0xFF1A1F3A),
-          title: const Text(
+          backgroundColor: AppColors.secondaryBackground,
+          title: Text(
             'Thêm bộ thẻ của tôi',
-            style: TextStyle(color: Colors.white),
+            style: AppTextStyles.heading3,
           ),
           content: SizedBox(
             width: double.maxFinite,
@@ -141,7 +141,7 @@ class TeacherFabMenu extends StatelessWidget {
                   },
                   title: Text(
                     lesson.title,
-                    style: const TextStyle(color: Colors.white),
+                    style: AppTextStyles.body1,
                   ),
                   subtitle: Text(
                     '${lesson.totalCards} thuật ngữ',
@@ -190,7 +190,7 @@ class TeacherFabMenu extends StatelessWidget {
                   alpha: 0.3,
                 ),
               ),
-              child: const Text('Thêm', style: TextStyle(color: Colors.white)),
+              child: Text('Thêm', style: AppTextStyles.button.copyWith(color: AppColors.textPrimary)),
             ),
           ],
         ),

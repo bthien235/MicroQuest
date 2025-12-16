@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:microquest/core/constants/app_colors.dart';
+import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
 import 'package:microquest/routes/route_names.dart';
 
@@ -10,23 +11,19 @@ class HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppDimensions.cardPadding),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
             child: Row(
-              children: const [
-                Icon(Icons.home, color: AppColors.textPrimary, size: 28),
-                SizedBox(width: 12),
+              children: [
+                const Icon(Icons.home, color: AppColors.textPrimary, size: AppDimensions.iconLarge - 4),
+                const SizedBox(width: AppDimensions.spaceMedium),
                 Flexible(
                   child: Text(
                     'Trang chủ',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTextStyles.heading2.copyWith(fontSize: 22),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -44,20 +41,20 @@ class HomeHeader extends StatelessWidget {
       onTap: () {
         Navigator.pushNamed(context, RouteNames.mission);
       },
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(AppDimensions.radiusXLarge),
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 6,
+          horizontal: AppDimensions.headerItemPaddingH,
+          vertical: AppDimensions.spaceXSmall + 2,
         ),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E2749),
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.headerBackground,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusXLarge),
         ),
         child: Row(
           children: [
-            const Icon(Icons.flag, color: Colors.orange, size: 18),
-            const SizedBox(width: 6),
+            const Icon(Icons.flag, color: AppColors.warning, size: AppDimensions.iconSmall + 2),
+            const SizedBox(width: AppDimensions.spaceXSmall + 2),
             Text(
               'Nhiệm vụ',
               style: AppTextStyles.body2.copyWith(

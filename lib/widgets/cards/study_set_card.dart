@@ -59,7 +59,7 @@ class StudySetCard extends StatelessWidget {
       children: [
         // Icon
         Container(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(AppDimensions.spaceMedium),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -72,7 +72,7 @@ class StudySetCard extends StatelessWidget {
           child: Icon(
             icon,
             color: AppColors.textPrimary,
-            size: 22,
+            size: AppDimensions.iconMedium,
           ),
         ),
         const SizedBox(width: AppDimensions.spaceDefault),
@@ -90,7 +90,7 @@ class StudySetCard extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppDimensions.spaceXSmall),
               Text(
                 '$cardCount thẻ',
                 style: AppTextStyles.caption.copyWith(
@@ -104,7 +104,7 @@ class StudySetCard extends StatelessWidget {
         const Icon(
           Icons.chevron_right,
           color: AppColors.textSecondary,
-          size: 24,
+          size: AppDimensions.iconDefault,
         ),
       ],
     );
@@ -118,7 +118,7 @@ class StudySetCard extends StatelessWidget {
       children: [
         // Icon
         Container(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.all(AppDimensions.spaceMedium),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -131,7 +131,7 @@ class StudySetCard extends StatelessWidget {
           child: Icon(
             icon,
             color: AppColors.textPrimary,
-            size: 22,
+            size: AppDimensions.iconMedium,
           ),
         ),
         const SizedBox(height: AppDimensions.spaceSmall),
@@ -146,33 +146,37 @@ class StudySetCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
 
-        // Description
-        if (description != null && description!.isNotEmpty) ...[
-          const SizedBox(height: 4),
+        // Description - only show if no progress to save space
+        if (description != null && description!.isNotEmpty && (progress == null || progress! <= 0)) ...[
+          const SizedBox(height: AppDimensions.spaceXSmall),
           Text(
             description!,
             style: AppTextStyles.caption.copyWith(
               color: AppColors.textSecondary,
             ),
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ],
 
-        const SizedBox(height: AppDimensions.spaceSmall),
+        const Spacer(),
 
         // Stats row
         Row(
           children: [
-            _buildStatChip(
-              Icons.style_outlined,
-              '$cardCount thẻ',
+            Flexible(
+              child: _buildStatChip(
+                Icons.style_outlined,
+                '$cardCount thẻ',
+              ),
             ),
             if (studyCount != null && studyCount! > 0) ...[
               const SizedBox(width: AppDimensions.spaceSmall),
-              _buildStatChip(
-                Icons.play_circle_outline,
-                '$studyCount lượt',
+              Flexible(
+                child: _buildStatChip(
+                  Icons.play_circle_outline,
+                  '$studyCount lượt',
+                ),
               ),
             ],
           ],
@@ -190,8 +194,8 @@ class StudySetCard extends StatelessWidget {
   Widget _buildStatChip(IconData icon, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: 8,
-        vertical: 4,
+        horizontal: AppDimensions.paddingSmall,
+        vertical: AppDimensions.paddingXSmall,
       ),
       decoration: BoxDecoration(
         color: AppColors.primaryBackground.withValues(alpha: 0.5),
@@ -203,14 +207,16 @@ class StudySetCard extends StatelessWidget {
           Icon(
             icon,
             color: AppColors.textSecondary,
-            size: 14,
+            size: AppDimensions.iconSmall,
           ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: AppTextStyles.caption.copyWith(
-              color: AppColors.textSecondary,
-              fontSize: 11,
+          const SizedBox(width: AppDimensions.spaceXSmall),
+          Flexible(
+            child: Text(
+              label,
+              style: AppTextStyles.textSmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -224,24 +230,25 @@ class StudySetCard extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Tiến độ',
-              style: AppTextStyles.caption.copyWith(
-                color: AppColors.textSecondary,
-                fontSize: 10,
+            Flexible(
+              child: Text(
+                'Tiến độ',
+                style: AppTextStyles.textXSmall.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             Text(
               '${(progress! * 100).toInt()}%',
-              style: AppTextStyles.caption.copyWith(
+              style: AppTextStyles.textXSmall.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.bold,
-                fontSize: 10,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: AppDimensions.spaceXSmall),
         ClipRRect(
           borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
           child: LinearProgressIndicator(
@@ -254,7 +261,7 @@ class StudySetCard extends StatelessWidget {
                       ? AppColors.warning
                       : AppColors.primary,
             ),
-            minHeight: 4,
+            minHeight: AppDimensions.progressBarHeightSmall,
           ),
         ),
       ],

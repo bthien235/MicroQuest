@@ -19,7 +19,7 @@ class NewLessonItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1F3A),
+        color: AppColors.secondaryBackground,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
         border: Border.all(
           color: AppColors.primary.withValues(alpha: 0.3),
@@ -46,8 +46,8 @@ class NewLessonItem extends StatelessWidget {
 
   Widget _buildLeadingIcon() {
     return Container(
-      width: 48,
-      height: 48,
+      width: AppDimensions.cardIconContainerSize,
+      height: AppDimensions.cardIconContainerSize,
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
@@ -72,18 +72,17 @@ class NewLessonItem extends StatelessWidget {
         ),
         Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: 6,
-            vertical: 2,
+            horizontal: AppDimensions.spaceXSmall + 2,
+            vertical: AppDimensions.paddingXSmall / 2,
           ),
           decoration: BoxDecoration(
             color: AppColors.primary.withValues(alpha: 0.2),
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppDimensions.chipRadius),
           ),
           child: Text(
             'Mới',
-            style: AppTextStyles.caption.copyWith(
+            style: AppTextStyles.textXSmall.copyWith(
               color: AppColors.primary,
-              fontSize: 10,
             ),
           ),
         ),

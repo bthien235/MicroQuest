@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_dimensions.dart';
 import '../../../core/constants/app_text_styles.dart';
 
 /// Widget hiển thị menu pause
@@ -18,20 +19,23 @@ class MatchGamePauseMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black54,
+      color: AppColors.shadowDark.withValues(alpha: 0.54),
       width: double.infinity,
       height: double.infinity,
       child: Center(
         child: Container(
-          width: 300,
-          padding: const EdgeInsets.all(24),
+          width: AppDimensions.gamePauseMenuWidth,
+          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
           decoration: BoxDecoration(
             color: AppColors.cardBackground,
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.primary, width: 2),
+            borderRadius: BorderRadius.circular(AppDimensions.paddingLarge),
+            border: Border.all(
+              color: AppColors.primary,
+              width: AppDimensions.borderThick,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
+                color: AppColors.shadowDark.withValues(alpha: 0.3),
                 blurRadius: 20,
                 spreadRadius: 5,
               ),
@@ -42,26 +46,26 @@ class MatchGamePauseMenu extends StatelessWidget {
             children: [
               const Icon(
                 Icons.pause_circle_filled,
-                size: 64,
+                size: AppDimensions.iconHuge,
                 color: AppColors.primary,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDimensions.paddingMedium),
               const Text('TẠM DỪNG', style: AppTextStyles.heading2),
-              const SizedBox(height: 32),
+              const SizedBox(height: AppDimensions.spaceDialog),
               _MenuButton(
                 label: 'Tiếp tục',
                 icon: Icons.play_arrow,
                 color: AppColors.success,
                 onTap: onResume,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDimensions.paddingMedium),
               _MenuButton(
                 label: 'Chơi lại',
                 icon: Icons.refresh,
                 color: AppColors.info,
                 onTap: onRestart,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDimensions.paddingMedium),
               _MenuButton(
                 label: 'Thoát',
                 icon: Icons.exit_to_app,
@@ -92,22 +96,25 @@ class _MenuButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.transparent,
+      color: AppColors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+          padding: const EdgeInsets.symmetric(
+            vertical: AppDimensions.menuButtonPaddingV,
+            horizontal: AppDimensions.menuButtonPaddingH,
+          ),
           decoration: BoxDecoration(
             border: Border.all(color: color.withValues(alpha: 0.5)),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
             color: color.withValues(alpha: 0.1),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, color: color),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppDimensions.headerItemPaddingH),
               Text(
                 label,
                 style: AppTextStyles.button.copyWith(color: color),

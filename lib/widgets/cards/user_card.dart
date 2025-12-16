@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:microquest/core/constants/app_colors.dart';
+import 'package:microquest/core/constants/app_dimensions.dart';
 import 'package:microquest/core/constants/app_text_styles.dart';
 
 /// Reusable card for displaying user/member information
@@ -27,30 +28,30 @@ class UserCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: AppDimensions.spaceMedium),
+      padding: const EdgeInsets.all(AppDimensions.paddingMedium),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
         border: Border.all(
           color: isTeacher
-              ? Colors.amber.withValues(alpha: 0.5)
+              ? AppColors.amber.withValues(alpha: 0.5)
               : AppColors.borderLight,
         ),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
         child: Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: AppDimensions.iconXLarge,
+              height: AppDimensions.iconXLarge,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: isTeacher
-                      ? [Colors.amber.shade600, Colors.amber.shade400]
-                      : [Colors.blue.shade600, Colors.blue.shade400],
+                      ? [AppColors.amber, AppColors.streakOrangeLight]
+                      : [AppColors.blue600, AppColors.blue400],
                 ),
                 shape: BoxShape.circle,
               ),
@@ -63,35 +64,40 @@ class UserCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppDimensions.spaceMedium),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Text(
-                        name,
-                        style: AppTextStyles.body1.copyWith(
-                          fontWeight: FontWeight.bold,
+                      Flexible(
+                        child: Text(
+                          name,
+                          style: AppTextStyles.body1.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       if (isTeacher) ...[
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppDimensions.spaceSmall),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
+                            horizontal: AppDimensions.paddingSmall,
+                            vertical: AppDimensions.paddingXSmall,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.amber.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(4),
+                            color: AppColors.amber.withValues(alpha: 0.2),
+                            borderRadius: BorderRadius.circular(
+                              AppDimensions.chipRadius,
+                            ),
                           ),
-                          child: const Text(
+                          child: Text(
                             'Giáo viên',
-                            style: TextStyle(
-                              color: Colors.amber,
-                              fontSize: 10,
+                            style: AppTextStyles.textXSmall.copyWith(
+                              color: AppColors.amber,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -100,19 +106,22 @@ class UserCard extends StatelessWidget {
                     ],
                   ),
                   if (progress != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppDimensions.spaceXSmall),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.emoji_events,
                           color: AppColors.textSecondary,
-                          size: 14,
+                          size: AppDimensions.iconSmall,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Tiến độ: $progress%',
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.textSecondary,
+                        const SizedBox(width: AppDimensions.spaceXSmall),
+                        Flexible(
+                          child: Text(
+                            'Tiến độ: $progress%',
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],
@@ -123,14 +132,17 @@ class UserCard extends StatelessWidget {
             ),
             if (progress != null)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.spaceMedium,
+                  vertical: AppDimensions.spaceSmall,
+                ),
                 decoration: BoxDecoration(
                   color: progress! >= 70
                       ? AppColors.success.withValues(alpha: 0.2)
                       : progress! >= 40
-                      ? AppColors.warning.withValues(alpha: 0.2)
-                      : AppColors.error.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(8),
+                          ? AppColors.warning.withValues(alpha: 0.2)
+                          : AppColors.error.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
                 ),
                 child: Text(
                   '$progress%',
@@ -138,8 +150,8 @@ class UserCard extends StatelessWidget {
                     color: progress! >= 70
                         ? AppColors.success
                         : progress! >= 40
-                        ? AppColors.warning
-                        : AppColors.error,
+                            ? AppColors.warning
+                            : AppColors.error,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -153,21 +165,30 @@ class UserCard extends StatelessWidget {
                   }
                 },
                 itemBuilder: (BuildContext context) => [
-                  const PopupMenuItem<String>(
+                  PopupMenuItem<String>(
                     value: 'remove',
                     child: Row(
                       children: [
-                        Icon(Icons.person_remove, color: AppColors.error, size: 20),
-                        SizedBox(width: 12),
+                        Icon(
+                          Icons.person_remove,
+                          color: AppColors.error,
+                          size: AppDimensions.iconMedium,
+                        ),
+                        const SizedBox(width: AppDimensions.spaceMedium),
                         Text(
                           'Xóa khỏi lớp',
-                          style: TextStyle(color: AppColors.error),
+                          style: AppTextStyles.body2.copyWith(
+                            color: AppColors.error,
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ],
-                icon: const Icon(Icons.more_vert, color: AppColors.textSecondary),
+                icon: const Icon(
+                  Icons.more_vert,
+                  color: AppColors.textSecondary,
+                ),
               ),
           ],
         ),

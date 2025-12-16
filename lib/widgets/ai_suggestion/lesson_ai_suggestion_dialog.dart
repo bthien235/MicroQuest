@@ -160,12 +160,12 @@ class _LessonAISuggestionDialogState extends State<LessonAISuggestionDialog> {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(AppDimensions.paddingSmall),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
             ),
-            child: const Icon(Icons.auto_awesome, color: AppColors.primary, size: 24),
+            child: const Icon(Icons.auto_awesome, color: AppColors.primary, size: AppDimensions.iconDefault),
           ),
           const SizedBox(width: AppDimensions.spaceSmall),
           Expanded(
@@ -195,9 +195,11 @@ class _LessonAISuggestionDialogState extends State<LessonAISuggestionDialog> {
       children: [
         Row(
           children: [
-            const Icon(Icons.style, color: AppColors.primary, size: 18),
-            const SizedBox(width: 8),
-            Text('Tiêu đề bộ thẻ', style: AppTextStyles.label.copyWith(color: AppColors.textPrimary)),
+            const Icon(Icons.style, color: AppColors.primary, size: AppDimensions.iconSmall),
+            const SizedBox(width: AppDimensions.spaceSmall),
+            Flexible(
+              child: Text('Tiêu đề bộ thẻ', style: AppTextStyles.label.copyWith(color: AppColors.textPrimary)),
+            ),
           ],
         ),
         const SizedBox(height: AppDimensions.spaceSmall),
@@ -234,9 +236,11 @@ class _LessonAISuggestionDialogState extends State<LessonAISuggestionDialog> {
       children: [
         Row(
           children: [
-            const Icon(Icons.description, color: AppColors.primary, size: 18),
-            const SizedBox(width: 8),
-            Text('Mô tả', style: AppTextStyles.label.copyWith(color: AppColors.textPrimary)),
+            const Icon(Icons.description, color: AppColors.primary, size: AppDimensions.iconSmall),
+            const SizedBox(width: AppDimensions.spaceSmall),
+            Flexible(
+              child: Text('Mô tả', style: AppTextStyles.label.copyWith(color: AppColors.textPrimary)),
+            ),
           ],
         ),
         const SizedBox(height: AppDimensions.spaceSmall),
@@ -276,12 +280,17 @@ class _LessonAISuggestionDialogState extends State<LessonAISuggestionDialog> {
       children: [
         Row(
           children: [
-            const Icon(Icons.credit_card, color: AppColors.primary, size: 18),
-            const SizedBox(width: 8),
-            Text('Flashcards', style: AppTextStyles.label.copyWith(color: AppColors.textPrimary)),
-            const Spacer(),
+            const Icon(Icons.credit_card, color: AppColors.primary, size: AppDimensions.iconSmall),
+            const SizedBox(width: AppDimensions.spaceSmall),
+            Flexible(
+              child: Text('Flashcards', style: AppTextStyles.label.copyWith(color: AppColors.textPrimary)),
+            ),
+            const SizedBox(width: AppDimensions.spaceSmall),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.paddingSmall,
+                vertical: AppDimensions.paddingXSmall,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.primary.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
@@ -339,7 +348,7 @@ class _LessonAISuggestionDialogState extends State<LessonAISuggestionDialog> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
                 side: const BorderSide(color: AppColors.borderLight),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: AppDimensions.buttonPaddingVertical),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
                 ),
@@ -354,12 +363,12 @@ class _LessonAISuggestionDialogState extends State<LessonAISuggestionDialog> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.textPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: AppDimensions.buttonPaddingVertical),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
                 ),
               ),
-              child: const Text('Áp dụng', style: TextStyle(fontWeight: FontWeight.w600)),
+              child: const Text('Áp dụng', style: AppTextStyles.buttonSmall),
             ),
           ),
         ],
@@ -443,11 +452,11 @@ class _FlashcardPreviewItemState extends State<_FlashcardPreviewItem> {
               child: Row(
                 children: [
                   Container(
-                    width: 28,
-                    height: 28,
+                    width: AppDimensions.answerIndicatorSize,
+                    height: AppDimensions.answerIndicatorSize,
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
                     ),
                     child: Center(
                       child: Text(
@@ -470,7 +479,7 @@ class _FlashcardPreviewItemState extends State<_FlashcardPreviewItem> {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: AppDimensions.spaceXSmall),
                         Text(
                           widget.card.back,
                           style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
@@ -484,10 +493,10 @@ class _FlashcardPreviewItemState extends State<_FlashcardPreviewItem> {
                     _isExpanded ? Icons.expand_less : Icons.expand_more,
                     color: AppColors.textSecondary,
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: AppDimensions.spaceXSmall),
                   IconButton(
                     onPressed: widget.onRemove,
-                    icon: const Icon(Icons.delete_outline, color: AppColors.error, size: 20),
+                    icon: const Icon(Icons.delete_outline, color: AppColors.error, size: AppDimensions.iconMedium),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                   ),
@@ -546,7 +555,7 @@ class _FlashcardPreviewItemState extends State<_FlashcardPreviewItem> {
                     alignment: Alignment.centerRight,
                     child: TextButton.icon(
                       onPressed: _saveChanges,
-                      icon: const Icon(Icons.check, size: 18),
+                      icon: const Icon(Icons.check, size: AppDimensions.iconSmall),
                       label: const Text('Lưu'),
                       style: TextButton.styleFrom(foregroundColor: AppColors.success),
                     ),

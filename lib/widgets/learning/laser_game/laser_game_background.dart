@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants/app_colors.dart';
 import '../../../models/laser_game_model.dart';
 
 /// Widget hiển thị nền không gian với các ngôi sao
@@ -19,7 +20,7 @@ class LaserGameBackground extends StatelessWidget {
             gradient: RadialGradient(
               center: Alignment(0, 0.2),
               radius: 1.5,
-              colors: [Color(0xFF1A1F35), Color(0xFF050505)],
+              colors: [AppColors.laserGameBgStart, AppColors.laserGameBgEnd],
             ),
           ),
         ),
@@ -39,9 +40,9 @@ class _StarFieldPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = Colors.white;
+    final paint = Paint()..color = AppColors.textWhite;
     for (var star in stars) {
-      paint.color = Colors.white.withOpacity(star.opacity);
+      paint.color = AppColors.textWhite.withValues(alpha: star.opacity);
       canvas.drawCircle(
         Offset(star.x * size.width, star.y * size.height),
         star.size,

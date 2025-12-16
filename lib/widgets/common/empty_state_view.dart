@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_dimensions.dart';
+import '../../core/constants/app_text_styles.dart';
 
 /// Reusable empty state widget
 /// Displays when there's no data to show
@@ -32,21 +33,14 @@ class EmptyStateView extends StatelessWidget {
             const SizedBox(height: AppDimensions.spaceDefault),
             Text(
               message,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: AppTextStyles.heading3,
               textAlign: TextAlign.center,
             ),
             if (description != null) ...[
               const SizedBox(height: AppDimensions.spaceSmall),
               Text(
                 description!,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 14,
-                ),
+                style: AppTextStyles.body2,
                 textAlign: TextAlign.center,
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
+import 'package:microquest/core/constants/app_text_styles.dart';
 
 /// Widget hiển thị streak section với icon lửa và các ngày trong tuần
 class StreakSection extends StatelessWidget {
@@ -28,18 +29,18 @@ class StreakSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.cardPadding),
       child: Container(
         padding: const EdgeInsets.all(AppDimensions.paddingMedium),
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-          border: Border.all(color: AppColors.borderLight, width: 1),
+          border: Border.all(color: AppColors.borderLight, width: AppDimensions.borderThin),
         ),
         child: Column(
           children: [
             _buildHeader(),
-            const SizedBox(height: 20),
+            const SizedBox(height: AppDimensions.spaceLarge),
             _buildWeekDays(),
           ],
         ),
@@ -51,7 +52,7 @@ class StreakSection extends StatelessWidget {
     return Row(
       children: [
         _buildFireIcon(),
-        const SizedBox(width: 16),
+        const SizedBox(width: AppDimensions.spaceDefault),
         _buildStreakInfo(),
         _buildViewCalendarButton(),
       ],
@@ -61,31 +62,31 @@ class StreakSection extends StatelessWidget {
 
   Widget _buildFireIcon() {
     return Container(
-      width: 56,
-      height: 56,
+      width: AppDimensions.streakIconContainerSize,
+      height: AppDimensions.streakIconContainerSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: _hasBurnedToday
             ? RadialGradient(
                 colors: [
-                  Colors.orange.withValues(alpha: 0.3),
-                  Colors.transparent,
+                  AppColors.warning.withValues(alpha: 0.3),
+                  AppColors.transparent,
                 ],
                 radius: 0.8,
               )
             : null,
-        color: _hasBurnedToday ? null : const Color(0xFF2D3748),
+        color: _hasBurnedToday ? null : AppColors.surfaceDark,
         boxShadow: _hasBurnedToday
             ? [
                 BoxShadow(
-                  color: Colors.orange.withValues(alpha: 0.4),
-                  blurRadius: 16,
-                  spreadRadius: 2,
+                  color: AppColors.warning.withValues(alpha: 0.4),
+                  blurRadius: AppDimensions.spaceDefault,
+                  spreadRadius: AppDimensions.borderThick,
                 ),
                 BoxShadow(
-                  color: Colors.red.withValues(alpha: 0.2),
-                  blurRadius: 24,
-                  spreadRadius: 4,
+                  color: AppColors.error.withValues(alpha: 0.2),
+                  blurRadius: AppDimensions.paddingLarge,
+                  spreadRadius: AppDimensions.spaceXSmall,
                 ),
               ]
             : null,
@@ -94,9 +95,9 @@ class StreakSection extends StatelessWidget {
           ? ShaderMask(
               shaderCallback: (bounds) => const LinearGradient(
                 colors: [
-                  Color(0xFFFF6B35),
-                  Color(0xFFFF8C42),
-                  Color(0xFFFFD93D),
+                  AppColors.streakOrange,
+                  AppColors.streakOrangeLight,
+                  AppColors.streakYellow,
                 ],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -104,14 +105,14 @@ class StreakSection extends StatelessWidget {
               ).createShader(bounds),
               child: const Icon(
                 Icons.local_fire_department,
-                size: 44,
+                size: AppDimensions.cardIconContainerSize - 4,
                 color: AppColors.textPrimary,
               ),
             )
           : Icon(
               Icons.local_fire_department,
-              size: 44,
-              color: Colors.grey.shade600,
+              size: AppDimensions.cardIconContainerSize - 4,
+              color: AppColors.grey600,
             ),
     );
   }
@@ -127,20 +128,14 @@ class StreakSection extends StatelessWidget {
             children: [
               Text(
                 '$streak',
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  height: 1,
-                ),
+                style: AppTextStyles.displayMedium.copyWith(height: 1),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppDimensions.spaceXSmall + 2),
               Flexible(
                 child: Text(
                   'ngày streak',
-                  style: TextStyle(
-                    color: Colors.grey.shade400,
-                    fontSize: 14,
+                  style: AppTextStyles.body2.copyWith(
+                    color: AppColors.grey400,
                     fontWeight: FontWeight.w500,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -156,13 +151,13 @@ class StreakSection extends StatelessWidget {
   Widget _buildViewCalendarButton() {
     return InkWell(
       onTap: onViewCalendar,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
       child: Padding(
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(AppDimensions.spaceXSmall),
         child: Icon(
           Icons.visibility_outlined,
-          color: Colors.grey.shade500,
-          size: 18,
+          color: AppColors.grey500,
+          size: AppDimensions.iconSmall + 2,
         ),
       ),
     );
@@ -184,16 +179,16 @@ class StreakSection extends StatelessWidget {
     return Column(
       children: [
         Container(
-          width: 38,
-          height: 38,
+          width: AppDimensions.cardIconContainerSmall,
+          height: AppDimensions.cardIconContainerSmall,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isActive ? null : const Color(0xFF2D3748),
+            color: isActive ? null : AppColors.surfaceDark,
             gradient: isActive
                 ? const RadialGradient(
                     colors: [
-                      Color(0xFFFF8C42),
-                      Color(0xFFFF6B35),
+                      AppColors.streakOrangeLight,
+                      AppColors.streakOrange,
                     ],
                     radius: 0.85,
                   )
@@ -201,9 +196,9 @@ class StreakSection extends StatelessWidget {
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: Colors.orange.withValues(alpha: 0.5),
-                      blurRadius: 10,
-                      spreadRadius: 1,
+                      color: AppColors.warning.withValues(alpha: 0.5),
+                      blurRadius: AppDimensions.paddingSmall + 2,
+                      spreadRadius: AppDimensions.borderThin,
                     ),
                   ]
                 : null,
@@ -212,7 +207,7 @@ class StreakSection extends StatelessWidget {
               ? ShaderMask(
                   shaderCallback: (bounds) => const LinearGradient(
                     colors: [
-                      Color(0xFFFFD93D),
+                      AppColors.streakYellow,
                       AppColors.textPrimary,
                     ],
                     begin: Alignment.topCenter,
@@ -220,18 +215,17 @@ class StreakSection extends StatelessWidget {
                   ).createShader(bounds),
                   child: const Icon(
                     Icons.local_fire_department,
-                    size: 22,
+                    size: AppDimensions.iconMedium + 2,
                     color: AppColors.textPrimary,
                   ),
                 )
               : null,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: AppDimensions.spaceXSmall + 2),
         Text(
           _dayLabels[index],
-          style: TextStyle(
-            color: isActive ? Colors.orange.shade300 : Colors.grey.shade600,
-            fontSize: 11,
+          style: AppTextStyles.textSmall.copyWith(
+            color: isActive ? AppColors.streakOrange300 : AppColors.grey600,
             fontWeight: isActive ? FontWeight.w700 : FontWeight.normal,
           ),
         ),

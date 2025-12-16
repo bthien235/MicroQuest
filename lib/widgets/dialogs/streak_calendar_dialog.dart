@@ -128,12 +128,12 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildHeader(),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDimensions.spaceDefault),
               _buildMonthSelector(),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppDimensions.spaceDefault),
               _isLoading
                   ? const Padding(
-                      padding: EdgeInsets.all(20),
+                      padding: EdgeInsets.all(AppDimensions.cardPadding),
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : _buildCalendarGrid(dialogWidth.clamp(280.0, 400.0)),
@@ -152,16 +152,16 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
           children: [
             ShaderMask(
               shaderCallback: (bounds) => const LinearGradient(
-                colors: [Color(0xFFFF6B35), Color(0xFFFFD93D)],
+                colors: [AppColors.streakOrange, AppColors.streakYellow],
               ).createShader(bounds),
               child: const Icon(
                 Icons.local_fire_department,
                 color: AppColors.textPrimary,
-                size: 24,
+                size: AppDimensions.iconDefault,
               ),
             ),
-            const SizedBox(width: 8),
-            Text(
+            const SizedBox(width: AppDimensions.spaceSmall),
+            const Text(
               'Lịch Streak',
               style: AppTextStyles.heading3,
             ),
@@ -169,7 +169,7 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
         ),
         IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.close, color: Colors.grey.shade400),
+          icon: Icon(Icons.close, color: AppColors.grey400),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
         ),
@@ -180,40 +180,45 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
   Widget _buildMonthSelector() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           onPressed: _previousMonth,
-          icon: Icon(Icons.chevron_left, color: Colors.grey.shade400),
+          icon: Icon(Icons.chevron_left, color: AppColors.grey400),
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
         ),
-        const SizedBox(width: 8),
-        GestureDetector(
-          onTap: _showMonthYearPicker,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2D3748),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '${_monthNames[_selectedMonth - 1]} $_selectedYear',
-              style: AppTextStyles.body2.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
+        Flexible(
+          child: GestureDetector(
+            onTap: _showMonthYearPicker,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.paddingMedium,
+                vertical: AppDimensions.paddingSmall,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceDark,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+              ),
+              child: Text(
+                '${_monthNames[_selectedMonth - 1]} $_selectedYear',
+                style: AppTextStyles.body2.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 8),
         IconButton(
           onPressed: _canGoNext ? _nextMonth : null,
           icon: Icon(
             Icons.chevron_right,
-            color: _canGoNext ? Colors.grey.shade400 : Colors.grey.shade700,
+            color: _canGoNext ? AppColors.grey400 : AppColors.grey600,
           ),
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
         ),
       ],
     );
@@ -224,7 +229,9 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
       context: context,
       backgroundColor: AppColors.cardBackground,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppDimensions.radiusLarge),
+        ),
       ),
       builder: (context) => _MonthYearPickerSheet(
         selectedMonth: _selectedMonth,
@@ -275,8 +282,8 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
                 alignment: Alignment.center,
                 child: Text(
                   day,
-                  style: TextStyle(
-                    color: Colors.grey.shade500,
+                  style: AppTextStyles.textSmall.copyWith(
+                    color: AppColors.grey500,
                     fontSize: cellWidth < 36 ? 10 : 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -323,20 +330,20 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
         height: innerSize,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: hasStreak ? null : (isToday ? const Color(0xFF2D3748) : null),
+          color: hasStreak ? null : (isToday ? AppColors.surfaceDark : null),
           gradient: hasStreak
               ? const RadialGradient(
-                  colors: [Color(0xFFFF8C42), Color(0xFFFF6B35)],
+                  colors: [AppColors.streakOrangeLight, AppColors.streakOrange],
                   radius: 0.85,
                 )
               : null,
           border: isToday && !hasStreak
-              ? Border.all(color: Colors.orange.shade400, width: 1.5)
+              ? Border.all(color: AppColors.streakOrange300, width: 1.5)
               : null,
           boxShadow: hasStreak
               ? [
                   BoxShadow(
-                    color: Colors.orange.withValues(alpha: 0.4),
+                    color: AppColors.streakOrange.withValues(alpha: 0.4),
                     blurRadius: 6,
                     spreadRadius: 1,
                   ),
@@ -352,8 +359,8 @@ class _StreakCalendarDialogState extends State<StreakCalendarDialog> {
                 )
               : Text(
                   '$dayNumber',
-                  style: TextStyle(
-                    color: isToday ? Colors.orange.shade400 : Colors.grey.shade600,
+                  style: AppTextStyles.textSmall.copyWith(
+                    color: isToday ? AppColors.streakOrange300 : AppColors.grey600,
                     fontSize: fontSize,
                     fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                   ),
@@ -396,6 +403,9 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
   @override
   Widget build(BuildContext context) {
     final now = DateTime.now();
+    final screenHeight = MediaQuery.of(context).size.height;
+    // Responsive picker height based on screen size
+    final pickerHeight = (screenHeight * 0.25).clamp(150.0, 200.0);
 
     return Container(
       padding: const EdgeInsets.all(AppDimensions.cardPadding),
@@ -406,9 +416,9 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
             'Chọn tháng/năm',
             style: AppTextStyles.heading3.copyWith(fontSize: 16),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppDimensions.spaceDefault),
           SizedBox(
-            height: 200,
+            height: pickerHeight,
             child: Row(
               children: [
                 Expanded(
@@ -427,11 +437,10 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                         return Center(
                           child: Text(
                             widget.monthNames[index],
-                            style: TextStyle(
+                            style: AppTextStyles.body2.copyWith(
                               color: isDisabled
-                                  ? Colors.grey.shade700
+                                  ? AppColors.grey600
                                   : AppColors.textPrimary,
-                              fontSize: 14,
                             ),
                           ),
                         );
@@ -456,11 +465,10 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                         return Center(
                           child: Text(
                             '$year',
-                            style: TextStyle(
+                            style: AppTextStyles.body2.copyWith(
                               color: isDisabled
-                                  ? Colors.grey.shade700
+                                  ? AppColors.grey600
                                   : AppColors.textPrimary,
-                              fontSize: 14,
                             ),
                           ),
                         );
@@ -471,7 +479,7 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppDimensions.spaceDefault),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -480,10 +488,12 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                 widget.onConfirm(_month, _year);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange.shade600,
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                backgroundColor: AppColors.streakOrange,
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppDimensions.spaceMedium,
+                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
                 ),
               ),
               child: Text(

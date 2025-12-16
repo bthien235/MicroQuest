@@ -360,6 +360,7 @@ class _AdminClassFormDialogState extends State<AdminClassFormDialog> {
   Widget build(BuildContext context) {
     final userProvider = context.watch<UserProvider>();
     final lessonProvider = context.watch<LessonProvider>();
+    final screenSize = MediaQuery.of(context).size;
 
     // Filter lessons by selected teacher (creator)
     final availableLessons = _selectedTeacherId != null
@@ -369,8 +370,10 @@ class _AdminClassFormDialogState extends State<AdminClassFormDialog> {
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       child: Container(
-        width: 800,
-        height: 600,
+        constraints: BoxConstraints(
+          maxWidth: screenSize.width * 0.9,
+          maxHeight: screenSize.height * 0.85,
+        ),
         padding: const EdgeInsets.all(AppDimensions.paddingLarge),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -521,9 +524,9 @@ class _AdminClassFormDialogState extends State<AdminClassFormDialog> {
                 const SizedBox(width: 8),
                 ElevatedButton(
                   onPressed: _isLoading ? null : _submit,
-                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: AppColors.textWhite),
                   child: _isLoading
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                      ? const SizedBox(width: AppDimensions.iconMedium, height: AppDimensions.iconMedium, child: CircularProgressIndicator(color: AppColors.textWhite, strokeWidth: 2))
                       : Text(isEditing ? 'Cập nhật' : 'Tạo mới'),
                 ),
               ],

@@ -93,7 +93,7 @@ class _StatItem extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 32),
+          Icon(icon, color: color, size: AppDimensions.iconLarge),
           const SizedBox(height: AppDimensions.marginSmall),
           Text(
             value,

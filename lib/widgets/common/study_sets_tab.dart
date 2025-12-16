@@ -8,6 +8,9 @@ import 'package:microquest/widgets/common/loading_indicator.dart';
 import 'package:microquest/widgets/common/error_view.dart';
 import 'package:microquest/widgets/common/empty_state_view.dart';
 import 'package:microquest/widgets/cards/study_set_card.dart';
+import 'package:microquest/core/constants/app_colors.dart';
+import 'package:microquest/core/constants/app_dimensions.dart';
+import 'package:microquest/core/constants/app_text_styles.dart';
 
 /// Widget hiển thị tab danh sách study sets trong lớp
 ///
@@ -66,9 +69,9 @@ class StudySetsTab extends StatelessWidget {
 
         // Success state - show list
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingMedium),
           child: ListView.builder(
-            padding: const EdgeInsets.only(bottom: 80),
+            padding: const EdgeInsets.only(bottom: AppDimensions.spaceDialogLarge * 2),
             itemCount: lessons.length,
             itemBuilder: (context, index) {
               final lesson = lessons[index];
@@ -79,14 +82,14 @@ class StudySetsTab extends StatelessWidget {
                     : DismissDirection.none,
                 background: Container(
                   alignment: Alignment.centerRight,
-                  padding: const EdgeInsets.only(right: 20),
+                  padding: const EdgeInsets.only(right: AppDimensions.spaceLarge),
                   decoration: BoxDecoration(
-                    color: Colors.red,
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.error,
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
                   ),
                   child: const Icon(
                     Icons.delete,
-                    color: Colors.white,
+                    color: AppColors.textPrimary,
                   ),
                 ),
                 confirmDismiss: (direction) async {
@@ -143,24 +146,27 @@ class StudySetsTab extends StatelessWidget {
     return await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1F3A),
-        title: const Text(
+        backgroundColor: AppColors.secondaryBackground,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        ),
+        title: Text(
           'Xóa bộ thẻ khỏi lớp',
-          style: TextStyle(color: Colors.white),
+          style: AppTextStyles.heading3,
         ),
         content: Text(
           'Bạn có chắc chắn muốn xóa "$lessonTitle" khỏi lớp học này?',
-          style: const TextStyle(color: Colors.white70),
+          style: AppTextStyles.body2,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
+            child: Text('Hủy', style: AppTextStyles.body2),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: AppColors.error,
             ),
             child: const Text('Xóa'),
           ),
@@ -182,7 +188,7 @@ class StudySetsTab extends StatelessWidget {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Đã xóa bộ thẻ khỏi lớp'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.success,
           ),
         );
         onRefresh();
@@ -192,7 +198,7 @@ class StudySetsTab extends StatelessWidget {
             content: Text(
               classProvider.errorMessage ?? 'Lỗi khi xóa bộ thẻ',
             ),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.error,
           ),
         );
       }

@@ -8,6 +8,7 @@ import 'package:microquest/widgets/common/confirmation_dialog.dart';
 import 'package:microquest/widgets/dialogs/share_code_dialog.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
+import 'package:microquest/core/constants/app_text_styles.dart';
 
 /// Widget hiển thị popup menu cho class details
 ///
@@ -52,52 +53,52 @@ class ClassPopupMenu extends StatelessWidget {
 
         if (isTeacher) {
           items.addAll([
-            const PopupMenuItem<String>(
+            PopupMenuItem<String>(
               value: 'edit',
               child: Row(
                 children: [
-                  Icon(Icons.edit, color: AppColors.textPrimary, size: 20),
-                  SizedBox(width: 12),
+                  const Icon(Icons.edit, color: AppColors.textPrimary, size: AppDimensions.iconMedium),
+                  const SizedBox(width: AppDimensions.spaceMedium),
                   Text(
                     'Chỉnh sửa',
-                    style: TextStyle(color: AppColors.textPrimary),
+                    style: AppTextStyles.body2.copyWith(color: AppColors.textPrimary),
                   ),
                 ],
               ),
             ),
-            const PopupMenuItem<String>(
+            PopupMenuItem<String>(
               value: 'share',
               child: Row(
                 children: [
-                  Icon(Icons.share, color: AppColors.textPrimary, size: 20),
-                  SizedBox(width: 12),
+                  const Icon(Icons.share, color: AppColors.textPrimary, size: AppDimensions.iconMedium),
+                  const SizedBox(width: AppDimensions.spaceMedium),
                   Text(
                     'Chia sẻ',
-                    style: TextStyle(color: AppColors.textPrimary),
+                    style: AppTextStyles.body2.copyWith(color: AppColors.textPrimary),
                   ),
                 ],
               ),
             ),
-            const PopupMenuItem<String>(
+            PopupMenuItem<String>(
               value: 'delete',
               child: Row(
                 children: [
-                  Icon(Icons.delete, color: AppColors.error, size: 20),
-                  SizedBox(width: AppDimensions.paddingMedium),
-                  Text('Xóa', style: TextStyle(color: AppColors.error)),
+                  const Icon(Icons.delete, color: AppColors.error, size: AppDimensions.iconMedium),
+                  const SizedBox(width: AppDimensions.spaceMedium),
+                  Text('Xóa', style: AppTextStyles.body2.copyWith(color: AppColors.error)),
                 ],
               ),
             ),
           ]);
         } else {
           items.add(
-            const PopupMenuItem<String>(
+            PopupMenuItem<String>(
               value: 'leave',
               child: Row(
                 children: [
-                  Icon(Icons.exit_to_app, color: AppColors.warning, size: 20),
-                  SizedBox(width: AppDimensions.paddingMedium),
-                  Text('Rời lớp', style: TextStyle(color: AppColors.warning)),
+                  const Icon(Icons.exit_to_app, color: AppColors.warning, size: AppDimensions.iconMedium),
+                  const SizedBox(width: AppDimensions.spaceMedium),
+                  Text('Rời lớp', style: AppTextStyles.body2.copyWith(color: AppColors.warning)),
                 ],
               ),
             ),

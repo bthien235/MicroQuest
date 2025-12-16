@@ -67,10 +67,10 @@ class FlashcardCardWidget extends StatelessWidget {
                   text: card.back,
                   label: 'Nghĩa',
                   gradientColors: [
-                    Colors.purple.shade700,
-                    Colors.purple.shade500,
+                    AppColors.gradientPurpleStart,
+                    AppColors.gradientPurpleEnd,
                   ],
-                  shadowColor: Colors.purple,
+                  shadowColor: AppColors.gradientPurpleStart,
                   showImage: false,
                 ),
               ),
@@ -226,9 +226,9 @@ class FlashcardCardWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.3),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
+            color: AppColors.shadowDark.withValues(alpha: 0.3),
+            blurRadius: AppDimensions.paddingSmall,
+            offset: const Offset(0, AppDimensions.paddingXSmall),
           ),
         ],
       ),

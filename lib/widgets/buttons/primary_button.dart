@@ -42,11 +42,11 @@ class PrimaryButton extends StatelessWidget {
         ),
         child: isLoading
             ? const SizedBox(
-                width: 20,
-                height: 20,
+                width: AppDimensions.iconMedium,
+                height: AppDimensions.iconMedium,
                 child: CircularProgressIndicator(
                   color: AppColors.textPrimary,
-                  strokeWidth: 2,
+                  strokeWidth: AppDimensions.borderThick,
                 ),
               )
             : icon != null

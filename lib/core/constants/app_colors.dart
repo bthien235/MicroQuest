@@ -16,6 +16,18 @@ class AppColors {
   /// Dark background for inputs
   static const Color inputBackground = Color(0xFF0A0E27);
 
+  /// Surface dark color - for inactive states, progress backgrounds
+  static const Color surfaceDark = Color(0xFF2D3748);
+
+  /// Header background color
+  static const Color headerBackground = Color(0xFF1E2749);
+
+  /// Progress background light color
+  static const Color progressBackgroundLight = Color(0xFFE2E8F0);
+
+  /// Transparent color
+  static const Color transparent = Colors.transparent;
+
   // ============ Primary Colors ============
   /// Primary brand color - blue
   static const Color primary = Colors.blue;
@@ -38,6 +50,12 @@ class AppColors {
 
   /// Disabled text color
   static const Color textDisabled = Colors.grey;
+
+  /// Tertiary text color - darker gray
+  static const Color textTertiary = Color(0xFF9E9E9E);
+
+  /// White color for text on colored backgrounds
+  static const Color textWhite = Colors.white;
 
   // ============ Status Colors ============
   /// Success color - green
@@ -76,6 +94,36 @@ class AppColors {
   /// Blue gradient end
   static final Color gradientBlueEnd = Colors.blue.shade500;
 
+  // ============ Streak/Fire Colors ============
+  /// Streak orange - primary fire color
+  static const Color streakOrange = Color(0xFFFF6B35);
+
+  /// Streak orange light - secondary fire color
+  static const Color streakOrangeLight = Color(0xFFFF8C42);
+
+  /// Streak yellow - fire highlight color
+  static const Color streakYellow = Color(0xFFFFD93D);
+
+  /// Streak orange 300 shade for active states
+  static final Color streakOrange300 = Colors.orange.shade300;
+
+  // ============ Grey Shades ============
+  /// Grey 400 - for secondary text
+  static final Color grey400 = Colors.grey.shade400;
+
+  /// Grey 500 - for icons
+  static final Color grey500 = Colors.grey.shade500;
+
+  /// Grey 600 - for inactive states
+  static final Color grey600 = Colors.grey.shade600;
+
+  // ============ Blue Shades ============
+  /// Blue 400 - for gradients
+  static final Color blue400 = Colors.blue.shade400;
+
+  /// Blue 600 - for gradients
+  static final Color blue600 = Colors.blue.shade600;
+
   // ============ Rank Colors ============
   /// Gold rank color (1st place)
   static const Color rankGold = Color(0xFFFFD700);
@@ -85,4 +133,49 @@ class AppColors {
 
   /// Bronze rank color (3rd place)
   static const Color rankBronze = Color(0xFFCD7F32);
+
+  // ============ Game Colors ============
+  /// Laser game background dark
+  static const Color laserGameBgDark = Color(0xFF2A0909);
+
+  /// Laser game gun gradient start
+  static const Color laserGameGunStart = Color(0xFF2E3B55);
+
+  /// Laser game gun gradient end
+  static const Color laserGameGunEnd = Color(0xFF1A1F2E);
+
+  /// Laser game background gradient start
+  static const Color laserGameBgStart = Color(0xFF1A1F35);
+
+  /// Laser game background gradient end
+  static const Color laserGameBgEnd = Color(0xFF050505);
+
+  // ============ Amber Colors ============
+  /// Amber color for XP/rewards
+  static const Color amber = Colors.amber;
+
+  // ============ Purple Gradient Colors ============
+  /// Purple gradient start
+  static final Color gradientPurpleStart = Colors.purple.shade700;
+
+  /// Purple gradient end
+  static final Color gradientPurpleEnd = Colors.purple.shade500;
+
+  // ============ Shadow Colors ============
+  /// Dark shadow color
+  static const Color shadowDark = Colors.black;
+
+  // ============ Cyan Colors ============
+  /// Cyan accent for game UI
+  static const Color cyanAccent = Colors.cyanAccent;
+
+  // ============ White Overlay Colors ============
+  /// White with 10% opacity
+  static const Color white10 = Colors.white10;
+
+  /// White with 12% opacity
+  static const Color white12 = Colors.white12;
+
+  /// White with 70% opacity
+  static final Color white70 = Colors.white.withValues(alpha: 0.7);
 }

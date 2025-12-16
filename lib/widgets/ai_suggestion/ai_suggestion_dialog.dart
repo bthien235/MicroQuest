@@ -176,7 +176,7 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
       child: Row(
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(AppDimensions.paddingSmall),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
@@ -184,7 +184,7 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
             child: const Icon(
               Icons.auto_awesome,
               color: AppColors.primary,
-              size: 24,
+              size: AppDimensions.iconDefault,
             ),
           ),
           const SizedBox(width: AppDimensions.spaceSmall),
@@ -221,12 +221,14 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
       children: [
         Row(
           children: [
-            const Icon(Icons.class_, color: AppColors.primary, size: 18),
-            const SizedBox(width: 8),
-            Text(
-              'Tên lớp học',
-              style: AppTextStyles.label.copyWith(
-                color: AppColors.textPrimary,
+            const Icon(Icons.class_, color: AppColors.primary, size: AppDimensions.iconSmall),
+            const SizedBox(width: AppDimensions.spaceSmall),
+            Flexible(
+              child: Text(
+                'Tên lớp học',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
           ],
@@ -265,12 +267,14 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
       children: [
         Row(
           children: [
-            const Icon(Icons.description, color: AppColors.primary, size: 18),
-            const SizedBox(width: 8),
-            Text(
-              'Mô tả',
-              style: AppTextStyles.label.copyWith(
-                color: AppColors.textPrimary,
+            const Icon(Icons.description, color: AppColors.primary, size: AppDimensions.iconSmall),
+            const SizedBox(width: AppDimensions.spaceSmall),
+            Flexible(
+              child: Text(
+                'Mô tả',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
           ],
@@ -314,15 +318,17 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
       children: [
         Row(
           children: [
-            const Icon(Icons.library_books, color: AppColors.primary, size: 18),
-            const SizedBox(width: 8),
-            Text(
-              'Lessons được gợi ý',
-              style: AppTextStyles.label.copyWith(
-                color: AppColors.textPrimary,
+            const Icon(Icons.library_books, color: AppColors.primary, size: AppDimensions.iconSmall),
+            const SizedBox(width: AppDimensions.spaceSmall),
+            Flexible(
+              child: Text(
+                'Lessons được gợi ý',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: AppDimensions.spaceSmall),
             _buildLessonCountBadge(existingCount, newCount),
           ],
         ),
@@ -361,7 +367,10 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
       children: [
         if (existingCount > 0)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingSmall,
+              vertical: AppDimensions.paddingXSmall,
+            ),
             decoration: BoxDecoration(
               color: AppColors.success.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
@@ -375,10 +384,13 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
             ),
           ),
         if (existingCount > 0 && newCount > 0)
-          const SizedBox(width: 8),
+          const SizedBox(width: AppDimensions.spaceSmall),
         if (newCount > 0)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.paddingSmall,
+              vertical: AppDimensions.paddingXSmall,
+            ),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
@@ -413,7 +425,7 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.textSecondary,
                 side: const BorderSide(color: AppColors.borderLight),
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: AppDimensions.buttonPaddingVertical),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
                 ),
@@ -428,14 +440,14 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.textPrimary,
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(vertical: AppDimensions.buttonPaddingVertical),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
                 ),
               ),
               child: const Text(
                 'Áp dụng',
-                style: TextStyle(fontWeight: FontWeight.w600),
+                style: AppTextStyles.buttonSmall,
               ),
             ),
           ),

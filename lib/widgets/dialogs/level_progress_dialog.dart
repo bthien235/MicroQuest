@@ -80,28 +80,33 @@ class LevelProgressDialog extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                colors: [AppColors.warning, Color(0xFFFFD93D)],
-              ).createShader(bounds),
-              child: const Icon(
-                Icons.military_tech,
-                color: AppColors.textPrimary,
-                size: 24,
+        Expanded(
+          child: Row(
+            children: [
+              ShaderMask(
+                shaderCallback: (bounds) => const LinearGradient(
+                  colors: [AppColors.warning, AppColors.streakYellow],
+                ).createShader(bounds),
+                child: const Icon(
+                  Icons.military_tech,
+                  color: AppColors.textPrimary,
+                  size: AppDimensions.iconDefault,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              'Tiến trình Level',
-              style: AppTextStyles.heading3,
-            ),
-          ],
+              const SizedBox(width: AppDimensions.spaceSmall),
+              const Flexible(
+                child: Text(
+                  'Tiến trình Level',
+                  style: AppTextStyles.heading3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
         IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.close, color: Colors.grey.shade400),
+          icon: Icon(Icons.close, color: AppColors.grey400),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
         ),
@@ -111,12 +116,12 @@ class LevelProgressDialog extends StatelessWidget {
 
   Widget _buildLevelBadge(int level) {
     return Container(
-      width: 80,
-      height: 80,
+      width: AppDimensions.dialogResultIconSize,
+      height: AppDimensions.dialogResultIconSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: const LinearGradient(
-          colors: [AppColors.warning, Color(0xFFFFD93D)],
+          colors: [AppColors.warning, AppColors.streakYellow],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -131,20 +136,17 @@ class LevelProgressDialog extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
+          Text(
             'CẤP',
-            style: TextStyle(
-              color: Colors.black87,
-              fontSize: 10,
+            style: AppTextStyles.textXSmall.copyWith(
+              color: AppColors.primaryBackground,
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
             '$level',
-            style: const TextStyle(
-              color: Colors.black87,
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
+            style: AppTextStyles.displaySmall.copyWith(
+              color: AppColors.primaryBackground,
             ),
           ),
         ],
@@ -158,34 +160,33 @@ class LevelProgressDialog extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.star, color: Colors.amber, size: 20),
-            const SizedBox(width: 4),
-            Text(
-              '$currentXp XP',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+            const Icon(
+              Icons.star,
+              color: AppColors.amber,
+              size: AppDimensions.iconMedium,
+            ),
+            const SizedBox(width: AppDimensions.spaceXSmall),
+            Flexible(
+              child: Text(
+                '$currentXp XP',
+                style: AppTextStyles.dialogTitle,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],
         ),
         if (hasNextLevel) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: AppDimensions.spaceXSmall),
           Text(
             'Còn $xpToNext XP để lên cấp',
-            style: TextStyle(
-              color: Colors.grey.shade400,
-              fontSize: 14,
-            ),
+            style: AppTextStyles.body2.copyWith(color: AppColors.grey400),
           ),
         ] else ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: AppDimensions.spaceXSmall),
           Text(
             'Đã đạt cấp tối đa!',
-            style: TextStyle(
+            style: AppTextStyles.body2.copyWith(
               color: AppColors.success,
-              fontSize: 14,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -196,18 +197,18 @@ class LevelProgressDialog extends StatelessWidget {
 
   Widget _buildProgressBar(double progress) {
     return Container(
-      height: 16,
+      height: AppDimensions.spaceDefault,
       decoration: BoxDecoration(
         // Phần chưa đạt - màu xám nhạt
-        color: const Color(0xFFE2E8F0),
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.progressBackgroundLight,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusSmall + 2),
         border: Border.all(
           color: AppColors.warning,
-          width: 2,
+          width: AppDimensions.borderThick,
         ),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
         child: Align(
           alignment: Alignment.centerLeft,
           child: FractionallySizedBox(
@@ -215,11 +216,11 @@ class LevelProgressDialog extends StatelessWidget {
             child: Container(
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [AppColors.warning, Color(0xFFFFD93D)],
+                  colors: [AppColors.warning, AppColors.streakYellow],
                 ),
                 borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(8),
-                  bottomLeft: Radius.circular(8),
+                  topLeft: Radius.circular(AppDimensions.radiusSmall),
+                  bottomLeft: Radius.circular(AppDimensions.radiusSmall),
                 ),
               ),
             ),
@@ -237,19 +238,13 @@ class LevelProgressDialog extends StatelessWidget {
     if (!hasNextLevel) {
       return Text(
         'MAX',
-        style: TextStyle(
-          color: Colors.grey.shade400,
-          fontSize: 12,
-        ),
+        style: AppTextStyles.body3.copyWith(color: AppColors.grey400),
       );
     }
 
     return Text(
       '$currentXp / $nextLevelXp XP',
-      style: TextStyle(
-        color: Colors.grey.shade400,
-        fontSize: 12,
-      ),
+      style: AppTextStyles.body3.copyWith(color: AppColors.grey400),
     );
   }
 
@@ -260,15 +255,19 @@ class LevelProgressDialog extends StatelessWidget {
         onPressed: () => Navigator.pop(context),
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.warning,
-          foregroundColor: Colors.black87,
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          foregroundColor: AppColors.primaryBackground,
+          padding: const EdgeInsets.symmetric(
+            vertical: AppDimensions.paddingMedium,
+          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
           ),
         ),
-        child: const Text(
+        child: Text(
           'Đóng',
-          style: TextStyle(fontWeight: FontWeight.w600),
+          style: AppTextStyles.button.copyWith(
+            color: AppColors.primaryBackground,
+          ),
         ),
       ),
     );

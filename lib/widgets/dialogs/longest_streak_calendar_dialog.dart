@@ -71,6 +71,7 @@ class _LongestStreakCalendarDialogState
     final uid = authProvider.user?.uid;
 
     if (uid == null || uid.isEmpty) {
+      if (!mounted) return;
       setState(() => _isLoading = false);
       return;
     }
@@ -121,6 +122,7 @@ class _LongestStreakCalendarDialogState
   }
 
   Future<void> _loadStreakDates() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
 
     final authProvider = context.read<AuthProvider>();
@@ -132,11 +134,13 @@ class _LongestStreakCalendarDialogState
         _selectedYear,
         _selectedMonth,
       );
+      if (!mounted) return;
       setState(() {
         _streakDates = dates;
         _isLoading = false;
       });
     } else {
+      if (!mounted) return;
       setState(() => _isLoading = false);
     }
   }
@@ -219,28 +223,33 @@ class _LongestStreakCalendarDialogState
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          children: [
-            ShaderMask(
-              shaderCallback: (bounds) => const LinearGradient(
-                colors: [Color(0xFFFF6B35), Color(0xFFFFD93D)],
-              ).createShader(bounds),
-              child: const Icon(
-                Icons.emoji_events,
-                color: AppColors.textPrimary,
-                size: 24,
+        Expanded(
+          child: Row(
+            children: [
+              ShaderMask(
+                shaderCallback: (bounds) => const LinearGradient(
+                  colors: [AppColors.streakOrange, AppColors.streakYellow],
+                ).createShader(bounds),
+                child: const Icon(
+                  Icons.emoji_events,
+                  color: AppColors.textPrimary,
+                  size: AppDimensions.iconDefault,
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            const Text(
-              'Chuỗi dài nhất',
-              style: AppTextStyles.heading3,
-            ),
-          ],
+              const SizedBox(width: AppDimensions.spaceSmall),
+              const Flexible(
+                child: Text(
+                  'Chuỗi dài nhất',
+                  style: AppTextStyles.heading3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
         ),
         IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: Icon(Icons.close, color: Colors.grey.shade400),
+          icon: Icon(Icons.close, color: AppColors.grey400),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),
         ),
@@ -250,12 +259,15 @@ class _LongestStreakCalendarDialogState
 
   Widget _buildStreakInfo() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.paddingMedium,
+        vertical: AppDimensions.paddingMedium,
+      ),
       decoration: BoxDecoration(
-        color: Colors.orange.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        color: AppColors.warning.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
         border: Border.all(
-          color: Colors.orange.withValues(alpha: 0.3),
+          color: AppColors.warning.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -263,16 +275,17 @@ class _LongestStreakCalendarDialogState
         children: [
           const Icon(
             Icons.local_fire_department,
-            color: Colors.orange,
-            size: 28,
+            color: AppColors.warning,
+            size: AppDimensions.iconLarge,
           ),
-          const SizedBox(width: 8),
-          Text(
-            '${widget.longestStreak} ngày',
-            style: const TextStyle(
-              color: Colors.orange,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+          const SizedBox(width: AppDimensions.spaceSmall),
+          Flexible(
+            child: Text(
+              '${widget.longestStreak} ngày',
+              style: AppTextStyles.dialogTitle.copyWith(
+                color: AppColors.warning,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -283,40 +296,45 @@ class _LongestStreakCalendarDialogState
   Widget _buildMonthSelector() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           onPressed: _previousMonth,
-          icon: Icon(Icons.chevron_left, color: Colors.grey.shade400),
+          icon: Icon(Icons.chevron_left, color: AppColors.grey400),
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
         ),
-        const SizedBox(width: 8),
-        GestureDetector(
-          onTap: _showMonthYearPicker,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF2D3748),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              '${_monthNames[_selectedMonth - 1]} $_selectedYear',
-              style: AppTextStyles.body2.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w600,
+        Flexible(
+          child: GestureDetector(
+            onTap: _showMonthYearPicker,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.paddingMedium,
+                vertical: AppDimensions.paddingSmall,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceDark,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
+              ),
+              child: Text(
+                '${_monthNames[_selectedMonth - 1]} $_selectedYear',
+                style: AppTextStyles.body2.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),
         ),
-        const SizedBox(width: 8),
         IconButton(
           onPressed: _canGoNext ? _nextMonth : null,
           icon: Icon(
             Icons.chevron_right,
-            color: _canGoNext ? Colors.grey.shade400 : Colors.grey.shade700,
+            color: _canGoNext ? AppColors.grey400 : AppColors.grey600,
           ),
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
+          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
         ),
       ],
     );
@@ -378,8 +396,8 @@ class _LongestStreakCalendarDialogState
                 alignment: Alignment.center,
                 child: Text(
                   day,
-                  style: TextStyle(
-                    color: Colors.grey.shade500,
+                  style: AppTextStyles.body3.copyWith(
+                    color: AppColors.grey500,
                     fontSize: cellWidth < 36 ? 10 : 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -432,20 +450,20 @@ class _LongestStreakCalendarDialogState
         height: innerSize,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: hasStreak ? null : (isToday ? const Color(0xFF2D3748) : null),
+          color: hasStreak ? null : (isToday ? AppColors.surfaceDark : null),
           gradient: hasStreak
               ? const RadialGradient(
-                  colors: [Color(0xFFFF8C42), Color(0xFFFF6B35)],
+                  colors: [AppColors.streakOrangeLight, AppColors.streakOrange],
                   radius: 0.85,
                 )
               : null,
           border: isToday && !hasStreak
-              ? Border.all(color: Colors.orange.shade400, width: 1.5)
+              ? Border.all(color: AppColors.streakOrange300, width: 1.5)
               : null,
           boxShadow: hasStreak
               ? [
                   BoxShadow(
-                    color: Colors.orange.withValues(alpha: 0.4),
+                    color: AppColors.warning.withValues(alpha: 0.4),
                     blurRadius: 6,
                     spreadRadius: 1,
                   ),
@@ -462,8 +480,7 @@ class _LongestStreakCalendarDialogState
               : Text(
                   '$dayNumber',
                   style: TextStyle(
-                    color:
-                        isToday ? Colors.orange.shade400 : Colors.grey.shade600,
+                    color: isToday ? AppColors.streakOrange300 : AppColors.grey600,
                     fontSize: fontSize,
                     fontWeight: isToday ? FontWeight.bold : FontWeight.normal,
                   ),
@@ -516,7 +533,7 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
             'Chọn tháng/năm',
             style: AppTextStyles.heading3.copyWith(fontSize: 16),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppDimensions.spaceDefault),
           SizedBox(
             height: 200,
             child: Row(
@@ -538,11 +555,10 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                         return Center(
                           child: Text(
                             widget.monthNames[index],
-                            style: TextStyle(
+                            style: AppTextStyles.body2.copyWith(
                               color: isDisabled
-                                  ? Colors.grey.shade700
+                                  ? AppColors.grey600
                                   : AppColors.textPrimary,
-                              fontSize: 14,
                             ),
                           ),
                         );
@@ -567,11 +583,10 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                         return Center(
                           child: Text(
                             '$year',
-                            style: TextStyle(
+                            style: AppTextStyles.body2.copyWith(
                               color: isDisabled
-                                  ? Colors.grey.shade700
+                                  ? AppColors.grey600
                                   : AppColors.textPrimary,
-                              fontSize: 14,
                             ),
                           ),
                         );
@@ -582,7 +597,7 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppDimensions.spaceDefault),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -591,10 +606,12 @@ class _MonthYearPickerSheetState extends State<_MonthYearPickerSheet> {
                 widget.onConfirm(_month, _year);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orange.shade600,
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                backgroundColor: AppColors.streakOrange,
+                padding: const EdgeInsets.symmetric(
+                  vertical: AppDimensions.paddingMedium,
+                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
                 ),
               ),
               child: Text(

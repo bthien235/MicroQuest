@@ -95,17 +95,18 @@ class _PickLessonDialogState extends State<PickLessonDialog> {
                   onPressed: _onConfirm,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppDimensions.paddingMedium,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius:
                           BorderRadius.circular(AppDimensions.radiusMedium),
                     ),
                   ),
-                  child: const Text(
+                  child: Text(
                     'Xác nhận',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
+                    style: AppTextStyles.button.copyWith(
+                      color: AppColors.textPrimary,
                     ),
                   ),
                 ),

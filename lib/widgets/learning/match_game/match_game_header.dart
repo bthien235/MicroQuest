@@ -29,9 +29,9 @@ class MatchGameHeader extends StatelessWidget {
               child: Row(
                 children: [
                   _buildTimerItem(),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppDimensions.paddingSmall),
                   _buildScoreItem(),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: AppDimensions.paddingSmall),
                   _buildMatchedPairsItem(),
                 ],
               ),
@@ -95,7 +95,7 @@ class MatchGameHeader extends StatelessWidget {
     return GestureDetector(
       onTap: onPauseTap,
       child: Container(
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(AppDimensions.paddingSmall),
         decoration: BoxDecoration(
           color: AppColors.cardBackground.withValues(alpha: 0.9),
           shape: BoxShape.circle,
@@ -106,7 +106,7 @@ class MatchGameHeader extends StatelessWidget {
         child: const Icon(
           Icons.pause_rounded,
           color: AppColors.textPrimary,
-          size: 28,
+          size: AppDimensions.answerIndicatorSize,
         ),
       ),
     );
@@ -137,7 +137,10 @@ class _HeaderItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.headerItemPaddingH,
+        vertical: AppDimensions.headerItemPaddingV,
+      ),
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
@@ -145,8 +148,8 @@ class _HeaderItem extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: iconColor, size: 20),
-          const SizedBox(width: 4),
+          Icon(icon, color: iconColor, size: AppDimensions.iconMedium),
+          const SizedBox(width: AppDimensions.paddingXSmall),
           Text(
             text,
             style: AppTextStyles.heading3.copyWith(

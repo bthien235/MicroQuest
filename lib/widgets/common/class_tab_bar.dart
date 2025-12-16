@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:microquest/core/constants/app_colors.dart';
 import 'package:microquest/core/constants/app_dimensions.dart';
+import 'package:microquest/core/constants/app_text_styles.dart';
 
 /// Widget hiển thị tab bar cho class details
 ///
@@ -15,13 +16,13 @@ class ClassTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: AppDimensions.paddingMedium),
       child: Container(
-        height: 50,
+        height: AppDimensions.buttonHeight,
         decoration: BoxDecoration(
           color: AppColors.overlayDark.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(AppDimensions.radiusXLarge),
-          border: Border.all(color: AppColors.borderLight, width: 1),
+          border: Border.all(color: AppColors.borderLight, width: AppDimensions.borderThin),
         ),
         child: TabBar(
           controller: controller,
@@ -35,19 +36,17 @@ class ClassTabBar extends StatelessWidget {
             boxShadow: [
               BoxShadow(
                 color: AppColors.primary.withValues(alpha: 0.4),
-                blurRadius: 12,
-                spreadRadius: 2,
+                blurRadius: AppDimensions.spaceMedium,
+                spreadRadius: AppDimensions.borderThick,
               ),
             ],
           ),
           indicatorSize: TabBarIndicatorSize.tab,
-          dividerColor: Colors.transparent,
+          dividerColor: AppColors.transparent,
           labelColor: AppColors.textPrimary,
           unselectedLabelColor: AppColors.textSecondary,
-          labelStyle: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w700,
-          ),
+          labelStyle: AppTextStyles.tabLabel,
+          unselectedLabelStyle: AppTextStyles.tabLabelUnselected,
           tabs: const [
             Tab(text: 'Bộ thẻ'),
             Tab(text: 'Thành viên'),

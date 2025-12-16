@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_dimensions.dart';
+import '../../core/constants/app_text_styles.dart';
 
 /// Menu item for FAB menu
 class FabMenuItem {
@@ -61,7 +63,7 @@ class _FabMenuState extends State<FabMenu> {
         if (_isOpen)
           GestureDetector(
             onTap: _closeMenu,
-            child: Container(color: Colors.transparent),
+            child: Container(color: AppColors.transparent),
           ),
 
         // Menu items (only visible when open)
@@ -77,9 +79,9 @@ class _FabMenuState extends State<FabMenu> {
                     for (int i = 0; i < widget.menuItems.length; i++) ...[
                       _buildMenuItem(widget.menuItems[i]),
                       if (i < widget.menuItems.length - 1)
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppDimensions.spaceMedium),
                     ],
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppDimensions.spaceMedium),
                   ],
                 )
               : const SizedBox.shrink(),
@@ -108,25 +110,23 @@ class _FabMenuState extends State<FabMenu> {
       children: [
         Flexible(
           child: Container(
-            constraints: const BoxConstraints(maxWidth: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.spaceMedium,
+              vertical: AppDimensions.paddingSmall,
+            ),
             decoration: BoxDecoration(
-              color: Colors.black87,
-              borderRadius: BorderRadius.circular(8),
+              color: AppColors.overlayDark,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
             ),
             child: Text(
               item.label,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTextStyles.buttonSmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppDimensions.spaceMedium),
         FloatingActionButton(
           onPressed: () {
             _closeMenu();

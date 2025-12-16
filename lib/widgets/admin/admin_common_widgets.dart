@@ -34,8 +34,8 @@ class AdminStatChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(width: 8),
+          Icon(icon, size: AppDimensions.iconMedium, color: color),
+          const SizedBox(width: AppDimensions.spaceSmall),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -147,8 +147,8 @@ class AdminTableCell extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 16, color: iconColor ?? AppColors.textSecondary),
-            const SizedBox(width: 8),
+            Icon(icon, size: AppDimensions.iconSmall, color: iconColor ?? AppColors.textSecondary),
+            const SizedBox(width: AppDimensions.spaceSmall),
           ],
           Flexible(
             child: Text(
@@ -183,7 +183,7 @@ class AdminStatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppDimensions.paddingSmall,
-        vertical: 4,
+        vertical: AppDimensions.paddingXSmall,
       ),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
@@ -194,10 +194,10 @@ class AdminStatusBadge extends StatelessWidget {
         children: [
           Icon(
             isActive ? Icons.check_circle : Icons.cancel,
-            size: 14,
+            size: AppDimensions.iconSmall - 2,
             color: color,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppDimensions.spaceXSmall),
           Text(
             isActive ? activeText : inactiveText,
             style: AppTextStyles.body3.copyWith(
@@ -251,13 +251,13 @@ class AdminSectionHeader extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, color: iconColor, size: 32),
+                  Icon(icon, color: iconColor, size: AppDimensions.iconLarge),
                   const SizedBox(width: AppDimensions.marginMedium),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, style: AppTextStyles.heading1),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppDimensions.spaceXSmall),
                       Text(subtitle, style: AppTextStyles.body2),
                     ],
                   ),
@@ -353,7 +353,7 @@ class AdminEmptyState extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 64, color: AppColors.textSecondary),
+          Icon(icon, size: AppDimensions.iconHuge, color: AppColors.textSecondary),
           const SizedBox(height: AppDimensions.marginMedium),
           Text(title, style: AppTextStyles.heading2),
           if (actionLabel != null && onAction != null) ...[
@@ -417,22 +417,22 @@ class AdminPagination extends StatelessWidget {
               // First page
               IconButton(
                 onPressed: currentPage > 1 ? () => onPageChanged(1) : null,
-                icon: const Icon(Icons.first_page, size: 20),
+                icon: const Icon(Icons.first_page, size: AppDimensions.iconMedium),
                 color: AppColors.primary,
                 disabledColor: AppColors.textHint,
                 tooltip: 'Trang đầu',
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
                 constraints: const BoxConstraints(),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppDimensions.spaceXSmall),
               // Previous page
               IconButton(
                 onPressed: currentPage > 1 ? () => onPageChanged(currentPage - 1) : null,
-                icon: const Icon(Icons.chevron_left, size: 20),
+                icon: const Icon(Icons.chevron_left, size: AppDimensions.iconMedium),
                 color: AppColors.primary,
                 disabledColor: AppColors.textHint,
                 tooltip: 'Trang trước',
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
                 constraints: const BoxConstraints(),
               ),
               const SizedBox(width: AppDimensions.marginSmall),
@@ -442,22 +442,22 @@ class AdminPagination extends StatelessWidget {
               // Next page
               IconButton(
                 onPressed: currentPage < totalPages ? () => onPageChanged(currentPage + 1) : null,
-                icon: const Icon(Icons.chevron_right, size: 20),
+                icon: const Icon(Icons.chevron_right, size: AppDimensions.iconMedium),
                 color: AppColors.primary,
                 disabledColor: AppColors.textHint,
                 tooltip: 'Trang sau',
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
                 constraints: const BoxConstraints(),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppDimensions.spaceXSmall),
               // Last page
               IconButton(
                 onPressed: currentPage < totalPages ? () => onPageChanged(totalPages) : null,
-                icon: const Icon(Icons.last_page, size: 20),
+                icon: const Icon(Icons.last_page, size: AppDimensions.iconMedium),
                 color: AppColors.primary,
                 disabledColor: AppColors.textHint,
                 tooltip: 'Trang cuối',
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
                 constraints: const BoxConstraints(),
               ),
             ],
@@ -493,18 +493,18 @@ class AdminPagination extends StatelessWidget {
         onTap: isSelected ? null : () => onPageChanged(page),
         borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
         child: Container(
-          width: 32,
-          height: 32,
+          width: AppDimensions.iconLarge,
+          height: AppDimensions.iconLarge,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : Colors.transparent,
+            color: isSelected ? AppColors.primary : AppColors.transparent,
             borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
             border: isSelected ? null : Border.all(color: AppColors.borderLight),
           ),
           child: Text(
             page.toString(),
             style: AppTextStyles.body2.copyWith(
-              color: isSelected ? Colors.white : AppColors.textPrimary,
+              color: isSelected ? AppColors.textWhite : AppColors.textPrimary,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
             ),
           ),

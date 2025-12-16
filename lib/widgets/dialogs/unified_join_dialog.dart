@@ -179,14 +179,14 @@ class _UnifiedJoinDialogState extends State<UnifiedJoinDialog>
         indicatorSize: TabBarIndicatorSize.tab,
         labelColor: AppColors.textPrimary,
         unselectedLabelColor: AppColors.textSecondary,
-        dividerColor: Colors.transparent,
+        dividerColor: AppColors.transparent,
         tabs: const [
           Tab(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.keyboard, size: 18),
-                SizedBox(width: 8),
+                Icon(Icons.keyboard, size: AppDimensions.iconSmall),
+                SizedBox(width: AppDimensions.spaceSmall),
                 Text('Nhập mã'),
               ],
             ),
@@ -195,8 +195,8 @@ class _UnifiedJoinDialogState extends State<UnifiedJoinDialog>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.qr_code_scanner, size: 18),
-                SizedBox(width: 8),
+                Icon(Icons.qr_code_scanner, size: AppDimensions.iconSmall),
+                SizedBox(width: AppDimensions.spaceSmall),
                 Text('Quét QR'),
               ],
             ),
@@ -235,7 +235,7 @@ class _UnifiedJoinDialogState extends State<UnifiedJoinDialog>
   }
 
   Widget _buildCodeInputTab() {
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(AppDimensions.paddingLarge),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -251,19 +251,15 @@ class _UnifiedJoinDialogState extends State<UnifiedJoinDialog>
             keyboardType: TextInputType.number,
             maxLength: 6,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              letterSpacing: 8,
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
+            style: AppTextStyles.dialogTitle.copyWith(
+              letterSpacing: AppDimensions.spaceSmall,
             ),
             textAlign: TextAlign.center,
             decoration: InputDecoration(
               hintText: '000000',
-              hintStyle: TextStyle(
+              hintStyle: AppTextStyles.dialogTitle.copyWith(
                 color: AppColors.textHint.withValues(alpha: 0.5),
-                letterSpacing: 8,
-                fontSize: 24,
+                letterSpacing: AppDimensions.spaceSmall,
               ),
               counterText: '',
               filled: true,
@@ -274,7 +270,10 @@ class _UnifiedJoinDialogState extends State<UnifiedJoinDialog>
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                borderSide: const BorderSide(color: AppColors.primary, width: 2),
+                borderSide: const BorderSide(
+                  color: AppColors.primary,
+                  width: AppDimensions.borderThick,
+                ),
               ),
             ),
             onSubmitted: (_) => _handleJoinByCode(),
@@ -293,11 +292,10 @@ class _UnifiedJoinDialogState extends State<UnifiedJoinDialog>
                   borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Tham gia',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                style: AppTextStyles.button.copyWith(
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -308,7 +306,7 @@ class _UnifiedJoinDialogState extends State<UnifiedJoinDialog>
   }
 
   Widget _buildQRScannerTab() {
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(AppDimensions.paddingLarge),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -321,43 +319,51 @@ class _UnifiedJoinDialogState extends State<UnifiedJoinDialog>
           const SizedBox(height: AppDimensions.spaceDefault),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-            child: SizedBox(
-              height: 250,
-              child: _tabController.index == 1 && _scannerController != null
-                  ? Stack(
-                      children: [
-                        MobileScanner(
-                          controller: _scannerController!,
-                          onDetect: _onQRDetected,
-                        ),
-                        // Overlay với viền quét
-                        Center(
-                          child: Container(
-                            width: 200,
-                            height: 200,
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: AppColors.primary,
-                                width: 3,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Responsive scanner height based on available width
+                final scannerHeight = (constraints.maxWidth * 0.7).clamp(180.0, 250.0);
+                final overlaySize = scannerHeight * 0.8;
+                
+                return SizedBox(
+                  height: scannerHeight,
+                  child: _tabController.index == 1 && _scannerController != null
+                      ? Stack(
+                          children: [
+                            MobileScanner(
+                              controller: _scannerController!,
+                              onDetect: _onQRDetected,
+                            ),
+                            // Overlay với viền quét
+                            Center(
+                              child: Container(
+                                width: overlaySize,
+                                height: overlaySize,
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: AppColors.primary,
+                                    width: AppDimensions.borderExtraThick,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    AppDimensions.radiusMedium,
+                                  ),
+                                ),
                               ),
-                              borderRadius: BorderRadius.circular(
-                                AppDimensions.radiusMedium,
-                              ),
+                            ),
+                          ],
+                        )
+                      : Container(
+                          color: AppColors.secondaryBackground,
+                          child: const Center(
+                            child: Icon(
+                              Icons.qr_code_scanner,
+                              size: AppDimensions.iconHuge,
+                              color: AppColors.textHint,
                             ),
                           ),
                         ),
-                      ],
-                    )
-                  : Container(
-                      color: AppColors.secondaryBackground,
-                      child: const Center(
-                        child: Icon(
-                          Icons.qr_code_scanner,
-                          size: 64,
-                          color: AppColors.textHint,
-                        ),
-                      ),
-                    ),
+                );
+              },
             ),
           ),
         ],

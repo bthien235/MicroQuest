@@ -150,7 +150,7 @@ class _LevelFormDialogState extends State<LevelFormDialog> {
                       color: AppColors.warning,
                       size: 24,
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppDimensions.spaceMedium),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -308,15 +308,15 @@ class _LevelFormDialogState extends State<LevelFormDialog> {
           onPressed: _isLoading ? null : _submit,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
+            foregroundColor: AppColors.textWhite,
           ),
           child: _isLoading
               ? const SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: AppDimensions.iconMedium,
+                  height: AppDimensions.iconMedium,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.textWhite),
                   ),
                 )
               : Text(widget.isEdit ? 'Cập nhật' : 'Thêm'),

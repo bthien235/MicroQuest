@@ -21,7 +21,7 @@ class SelectedLessonItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1A1F3A),
+        color: AppColors.secondaryBackground,
         borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
         border: Border.all(color: AppColors.borderTransparent),
       ),
@@ -51,8 +51,8 @@ class SelectedLessonItem extends StatelessWidget {
 
   Widget _buildLeadingIcon() {
     return Container(
-      width: 48,
-      height: 48,
+      width: AppDimensions.cardIconContainerSize,
+      height: AppDimensions.cardIconContainerSize,
       decoration: BoxDecoration(
         color: AppColors.primary.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
