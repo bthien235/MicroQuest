@@ -243,23 +243,30 @@ class AdminSectionHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppDimensions.marginMedium,
+            runSpacing: AppDimensions.marginSmall,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Icon(icon, color: iconColor, size: 32),
-              const SizedBox(width: AppDimensions.marginMedium),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppTextStyles.heading1),
-                    const SizedBox(height: 4),
-                    Text(subtitle, style: AppTextStyles.body2),
-                  ],
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, color: iconColor, size: 32),
+                  const SizedBox(width: AppDimensions.marginMedium),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: AppTextStyles.heading1),
+                      const SizedBox(height: 4),
+                      Text(subtitle, style: AppTextStyles.body2),
+                    ],
+                  ),
+                ],
               ),
               if (stats != null)
                 Wrap(
                   spacing: AppDimensions.marginSmall,
+                  runSpacing: AppDimensions.marginSmall,
                   children: stats!,
                 ),
             ],
@@ -282,19 +289,26 @@ class AdminSectionHeader extends StatelessWidget {
 class AdminSearchBar extends StatelessWidget {
   final String hintText;
   final ValueChanged<String> onChanged;
-  final double width;
+  final double? width;
+  final double minWidth;
+  final double maxWidth;
 
   const AdminSearchBar({
     super.key,
     required this.hintText,
     required this.onChanged,
-    this.width = 400,
+    this.width,
+    this.minWidth = 200,
+    this.maxWidth = 400,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: minWidth,
+        maxWidth: width ?? maxWidth,
+      ),
       child: TextField(
         onChanged: onChanged,
         style: AppTextStyles.body1,

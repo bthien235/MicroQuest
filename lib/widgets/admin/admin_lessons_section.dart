@@ -235,34 +235,38 @@ class _AdminLessonsSectionState extends State<AdminLessonsSection>
   Widget _buildActionCell(LessonModel lesson) {
     return Padding(
       padding: const EdgeInsets.all(AppDimensions.paddingSmall),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            onPressed: () => _showLessonDetails(lesson),
-            icon: const Icon(Icons.info_outline, size: 18),
-            color: AppColors.primary,
-            tooltip: 'Chi tiết',
-            padding: const EdgeInsets.all(4),
-            constraints: const BoxConstraints(),
-          ),
-          IconButton(
-            onPressed: () => _showLessonFormDialog(context, lesson: lesson),
-            icon: const Icon(Icons.edit, size: 18),
-            color: AppColors.warning,
-            tooltip: 'Sửa',
-            padding: const EdgeInsets.all(4),
-            constraints: const BoxConstraints(),
-          ),
-          IconButton(
-            onPressed: () => _showDeleteConfirmation(lesson),
-            icon: const Icon(Icons.delete, size: 18),
-            color: AppColors.error,
-            tooltip: 'Xóa',
-            padding: const EdgeInsets.all(4),
-            constraints: const BoxConstraints(),
-          ),
-        ],
+      child: FittedBox(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: () => _showLessonDetails(lesson),
+              icon: const Icon(Icons.info_outline, size: 18),
+              color: AppColors.primary,
+              tooltip: 'Chi tiết',
+              padding: const EdgeInsets.all(4),
+              constraints: const BoxConstraints(),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              onPressed: () => _showLessonFormDialog(context, lesson: lesson),
+              icon: const Icon(Icons.edit, size: 18),
+              color: AppColors.warning,
+              tooltip: 'Sửa',
+              padding: const EdgeInsets.all(4),
+              constraints: const BoxConstraints(),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              onPressed: () => _showDeleteConfirmation(lesson),
+              icon: const Icon(Icons.delete, size: 18),
+              color: AppColors.error,
+              tooltip: 'Xóa',
+              padding: const EdgeInsets.all(4),
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
       ),
     );
   }

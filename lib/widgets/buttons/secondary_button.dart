@@ -59,10 +59,20 @@ class SecondaryButton extends StatelessWidget {
                 children: [
                   Icon(icon, size: AppDimensions.iconMedium),
                   const SizedBox(width: AppDimensions.spaceSmall),
-                  Text(text),
+                  Flexible(
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
               )
-            : Text(text),
+            : Text(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
       ),
     );
   }
