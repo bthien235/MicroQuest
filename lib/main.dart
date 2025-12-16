@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+// import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
@@ -25,6 +26,7 @@ import 'package:microquest/repositories/class_repository.dart';
 import 'package:microquest/api/gemini_api.dart';
 import 'package:microquest/repositories/ai_suggestion_repository.dart';
 import 'package:microquest/providers/ai_suggestion_provider.dart';
+import 'package:microquest/providers/leaderboard_provider.dart';
 import 'package:microquest/core/config/app_config.dart';
 
 
@@ -124,6 +126,11 @@ class MyApp extends StatelessWidget {
               lessonApi: LessonApi(),
             ),
           ),
+        ),
+
+        // Leaderboard Provider
+        ChangeNotifierProvider(
+          create: (_) => LeaderboardProvider(UserRepository(UserApi())),
         ),
       ],
       child: MaterialApp(

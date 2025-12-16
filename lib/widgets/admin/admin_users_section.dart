@@ -261,7 +261,11 @@ class _AdminUsersSectionState extends State<AdminUsersSection>
         AdminTableCell(text: user.email),
         _buildRoleBadgeCell(user.role),
         AdminTableCell(text: user.xp.toString()),
-        AdminTableCell(text: '${user.streak} 🔥'),
+        AdminTableCell(
+          text: user.streak.toString(),
+          icon: Icons.local_fire_department,
+          iconColor: Colors.orange,
+        ),
         AdminTableCell(text: DateFormat('dd/MM/yyyy').format(user.createdAt)),
         _buildActionCell(user),
       ],

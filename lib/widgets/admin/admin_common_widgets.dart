@@ -128,12 +128,14 @@ class AdminTableHeader extends StatelessWidget {
 class AdminTableCell extends StatelessWidget {
   final String text;
   final IconData? icon;
+  final Color? iconColor;
   final int maxLines;
 
   const AdminTableCell({
     super.key,
     required this.text,
     this.icon,
+    this.iconColor,
     this.maxLines = 1,
   });
 
@@ -145,7 +147,7 @@ class AdminTableCell extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 16, color: AppColors.textSecondary),
+            Icon(icon, size: 16, color: iconColor ?? AppColors.textSecondary),
             const SizedBox(width: 8),
           ],
           Flexible(

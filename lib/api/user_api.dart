@@ -276,6 +276,13 @@ class UserApi {
     return snapshot.docs.map((doc) => UserDataDto.fromFirestore(doc)).toList();
   }
 
+  /// Get all users stream for real-time leaderboard
+  Stream<List<UserDataDto>> getAllUsersStream() {
+    return _firestore.collection('users').snapshots().map(
+      (snapshot) => snapshot.docs.map((doc) => UserDataDto.fromFirestore(doc)).toList(),
+    );
+  }
+
   /// Update user role (Admin only)
   Future<void> updateUserRole(String uid, String role) async {
     await _firestore.collection('users').doc(uid).update({

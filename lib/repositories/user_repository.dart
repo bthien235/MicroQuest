@@ -682,4 +682,15 @@ class UserRepository {
       return Stream.error(Exception(ErrorHandler.handleFirestoreError(e)));
     }
   }
+
+  /// Stream all users for realtime leaderboard
+  Stream<List<UserModel>> getAllUsersStream() {
+    try {
+      return _userApi.getAllUsersStream().map((dtoList) {
+        return dtoList.map((dto) => UserMapper.fromDto(dto)).toList();
+      });
+    } catch (e) {
+      return Stream.error(Exception(ErrorHandler.handleFirestoreError(e)));
+    }
+  }
 }
