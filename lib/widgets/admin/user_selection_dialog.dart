@@ -64,22 +64,30 @@ class _UserSelectionDialogState extends State<UserSelectionDialog> {
     final userProvider = context.watch<UserProvider>();
     final filteredUsers = _getFilteredUsers(userProvider.allUsers);
 
-    return AlertDialog(
+    return Dialog(
       backgroundColor: AppColors.cardBackground,
-      title: Row(
-        children: [
-          const Icon(Icons.people, color: AppColors.primary),
-          const SizedBox(width: AppDimensions.marginSmall),
-          Text(widget.title, style: AppTextStyles.heading2),
-        ],
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
       ),
-      content: ConstrainedBox(
+      child: Container(
         constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.85,
-          maxHeight: MediaQuery.of(context).size.height * 0.6,
+          maxWidth: 500,
+          maxHeight: MediaQuery.of(context).size.height * 0.75,
         ),
+        padding: const EdgeInsets.all(AppDimensions.paddingLarge),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Title
+            Row(
+              children: [
+                const Icon(Icons.people, color: AppColors.primary),
+                const SizedBox(width: AppDimensions.marginSmall),
+                Text(widget.title, style: AppTextStyles.heading2),
+              ],
+            ),
+            const SizedBox(height: AppDimensions.marginMedium),
             // Search bar
             TextField(
               onChanged: (value) => setState(() => _searchQuery = value),
@@ -130,23 +138,29 @@ class _UserSelectionDialogState extends State<UserSelectionDialog> {
                           },
                         ),
             ),
+            const SizedBox(height: AppDimensions.marginMedium),
+            // Actions
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Hủy'),
+                ),
+                const SizedBox(width: AppDimensions.spaceSmall),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context, _selectedIds),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.textWhite,
+                  ),
+                  child: const Text('Xác nhận'),
+                ),
+              ],
+            ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Hủy'),
-        ),
-        ElevatedButton(
-          onPressed: () => Navigator.pop(context, _selectedIds),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.textWhite,
-          ),
-          child: const Text('Xác nhận'),
-        ),
-      ],
     );
   }
 

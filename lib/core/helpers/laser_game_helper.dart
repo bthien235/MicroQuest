@@ -6,7 +6,7 @@ import '../../models/laser_game_model.dart';
 class LaserGameHelper {
   // Game settings
   static const double gunHeight = 140;
-  static const double dangerLineOffset = 100;
+  static const double dangerLineOffset = 50; // Giảm từ 100 xuống 50 - danger line gần súng hơn
   static const double planeWidth = 100;
   static const double planeHeight = 60;
   static const double bulletSpeed = 18;
@@ -75,34 +75,23 @@ class LaserGameHelper {
     );
   }
 
-  /// Chọn card để spawn máy bay với logic cân bằng
+  /// Chọn card để spawn máy bay với logic cân bằng - 90%+ khớp với ammo queue
   CardModel _selectCardForPlane({
     required List<CardModel> cards,
     required List<CardModel> ammoQueue,
     required List<PlaneModel> currentPlanes,
   }) {
-    // Tính tỷ lệ máy bay hiện tại khớp với ammo queue
-    final matchingPlanesCount = currentPlanes.where((plane) {
-      return ammoQueue.any((ammo) => 
-        ammo.front == plane.front && ammo.back == plane.back
-      );
-    }).length;
-
-    final totalPlanes = currentPlanes.length;
-    final currentMatchRate = totalPlanes > 0 
-        ? matchingPlanesCount / totalPlanes 
-        : 0.0;
-
-    // Nếu tỷ lệ khớp < 70%, ưu tiên spawn máy bay khớp với ammo queue
-    final shouldSpawnMatching = currentMatchRate < 0.7 || _random.nextDouble() < 0.75;
+    // 92% cơ hội spawn máy bay khớp với ammo queue
+    final shouldSpawnMatching = _random.nextDouble() < 0.92;
 
     CardModel cardToUse;
 
     if (shouldSpawnMatching) {
+      // Ưu tiên spawn máy bay khớp với đạn đầu tiên trong queue
       final weightedIndex = _getWeightedAmmoIndex(ammoQueue.length);
       cardToUse = ammoQueue[weightedIndex];
     } else {
-      // Spawn máy bay không khớp
+      // 8% spawn máy bay không khớp để tăng độ khó
       final nonMatchingCards = cards.where((card) {
         return !ammoQueue.any((ammo) => 
           ammo.front == card.front && ammo.back == card.back
@@ -112,7 +101,7 @@ class LaserGameHelper {
       if (nonMatchingCards.isNotEmpty) {
         cardToUse = nonMatchingCards[_random.nextInt(nonMatchingCards.length)];
       } else {
-        cardToUse = cards[_random.nextInt(cards.length)];
+        cardToUse = ammoQueue[0]; // Fallback về đạn đầu tiên
       }
     }
 
@@ -121,7 +110,7 @@ class LaserGameHelper {
       p.front == cardToUse.front && p.back == cardToUse.back
     ).length;
 
-    if (sameCardPlanesCount >= 2 && shouldSpawnMatching && ammoQueue.length > 1) {
+    if (sameCardPlanesCount >= 2 && ammoQueue.length > 1) {
       final otherCards = ammoQueue.where((ammo) =>
         ammo.front != cardToUse.front || ammo.back != cardToUse.back
       ).toList();

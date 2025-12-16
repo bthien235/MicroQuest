@@ -125,19 +125,30 @@ class _BulkLevelCreateDialogState extends State<BulkLevelCreateDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return Dialog(
       backgroundColor: AppColors.cardBackground,
-      title: const Text(
-        'Tạo nhiều Level',
-        style: AppTextStyles.heading2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
       ),
-      content: Form(
-        key: _formKey,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.85,
-          ),
-          child: SingleChildScrollView(
+      child: Container(
+        constraints: BoxConstraints(
+          maxWidth: 500,
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Tạo nhiều Level',
+              style: AppTextStyles.heading2,
+            ),
+            const SizedBox(height: AppDimensions.marginMedium),
+            Flexible(
+              child: Form(
+                key: _formKey,
+                child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,30 +268,38 @@ class _BulkLevelCreateDialogState extends State<BulkLevelCreateDialog> {
             ),
           ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _isLoading ? null : () => Navigator.pop(context),
-          child: const Text('Hủy'),
-        ),
-        ElevatedButton(
-          onPressed: _isLoading || _previewLevels.isEmpty ? null : _submit,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.textWhite,
-          ),
-          child: _isLoading
-              ? const SizedBox(
-                  width: AppDimensions.iconMedium,
-                  height: AppDimensions.iconMedium,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.textWhite),
+            ),
+            const SizedBox(height: AppDimensions.marginMedium),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: _isLoading ? null : () => Navigator.pop(context),
+                  child: const Text('Hủy'),
+                ),
+                const SizedBox(width: AppDimensions.spaceSmall),
+                ElevatedButton(
+                  onPressed: _isLoading || _previewLevels.isEmpty ? null : _submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.textWhite,
                   ),
-                )
-              : Text('Tạo ${_previewLevels.length} level'),
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: AppDimensions.iconMedium,
+                          height: AppDimensions.iconMedium,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(AppColors.textWhite),
+                          ),
+                        )
+                      : Text('Tạo ${_previewLevels.length} level'),
+                ),
+              ],
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 

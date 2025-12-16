@@ -10,6 +10,7 @@ import '../../widgets/admin/admin_levels_section.dart';
 import '../../widgets/admin/admin_lessons_section.dart';
 import '../../widgets/admin/admin_classes_section.dart';
 import '../../widgets/admin/admin_users_section.dart';
+import '../../widgets/admin/admin_seed_data_section.dart';
 
 /// Màn hình Dashboard dành cho Admin - Giao diện bảng web
 /// Chỉ admin mới có thể truy cập
@@ -27,7 +28,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final authProvider = context.read<AuthProvider>();
@@ -144,6 +145,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                     Tab(icon: Icon(Icons.class_), text: 'Lớp học'),
                     Tab(icon: Icon(Icons.flag), text: 'Nhiệm vụ'),
                     Tab(icon: Icon(Icons.military_tech), text: 'Level'),
+                    Tab(icon: Icon(Icons.data_array), text: 'Seed Data'),
                   ],
                 ),
               ],
@@ -159,6 +161,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen>
                 AdminClassesSection(),
                 AdminMissionsSection(),
                 AdminLevelsSection(),
+                AdminSeedDataSection(),
               ],
             ),
           ),
