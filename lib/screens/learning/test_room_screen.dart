@@ -88,32 +88,50 @@ class _TestRoomScreenState extends State<TestRoomScreen> {
           title: 'Phòng kiểm tra',
           showBackButton: true,
           onBack: () => _handleLeave(context, provider, isHost),
-          body: Column(
-            children: [
-              _buildRoomInfo(room),
-              const SizedBox(height: AppDimensions.spaceDefault),
-              _buildParticipantsList(provider.participants),
-              const Spacer(),
-              if (isHost) _buildHostControls(context, provider, room),
-              const SizedBox(height: AppDimensions.spaceLarge),
-            ],
+          body: SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isSmallScreen = constraints.maxWidth < 360;
+                return Column(
+                  children: [
+                    _buildRoomInfo(room, isSmallScreen),
+                    const SizedBox(height: AppDimensions.spaceDefault),
+                    _buildParticipantsList(provider.participants),
+                    const Spacer(),
+                    if (isHost) _buildHostControls(context, provider, room),
+                    const SizedBox(height: AppDimensions.spaceLarge),
+                  ],
+                );
+              },
+            ),
           ),
         );
       },
     );
   }
 
-  Widget _buildRoomInfo(TestRoomModel room) {
+  Widget _buildRoomInfo(TestRoomModel room, bool isSmallScreen) {
+    final qrSize = isSmallScreen ? 60.0 : 80.0;
+    final padding = isSmallScreen 
+        ? AppDimensions.paddingMedium 
+        : AppDimensions.paddingLarge;
+    
     return Container(
-      margin: const EdgeInsets.all(AppDimensions.paddingLarge),
-      padding: const EdgeInsets.all(AppDimensions.paddingLarge),
+      margin: EdgeInsets.all(padding),
+      padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
       ),
       child: Column(
         children: [
-          Text(room.lessonTitle, style: AppTextStyles.heading2),
+          Text(
+            room.lessonTitle, 
+            style: AppTextStyles.heading2,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+          ),
           const SizedBox(height: AppDimensions.spaceDefault),
           // QR Code nhỏ với nút phóng to
           Row(
@@ -131,7 +149,7 @@ class _TestRoomScreenState extends State<TestRoomScreen> {
                   child: QrImageView(
                     data: room.roomCode,
                     version: QrVersions.auto,
-                    size: 80,
+                    size: qrSize,
                     backgroundColor: Colors.white,
                     errorCorrectionLevel: QrErrorCorrectLevel.M,
                   ),
@@ -139,54 +157,62 @@ class _TestRoomScreenState extends State<TestRoomScreen> {
               ),
               const SizedBox(width: AppDimensions.spaceDefault),
               // Mã phòng và các nút
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Mã phòng', style: AppTextStyles.caption),
-                  Row(
-                    children: [
-                      Text(
-                        room.roomCode,
-                        style: AppTextStyles.heading1.copyWith(
-                          color: AppColors.primary,
-                          letterSpacing: 4,
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.copy, size: AppDimensions.iconSmall),
-                        color: AppColors.textSecondary,
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        onPressed: () {
-                          Clipboard.setData(ClipboardData(text: room.roomCode));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text('Đã sao chép mã phòng')),
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  GestureDetector(
-                    onTap: () => _showQRCodeDialog(room.roomCode),
-                    child: Row(
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Mã phòng', style: AppTextStyles.caption),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
-                          Icons.qr_code,
-                          size: 14,
-                          color: AppColors.primary,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Phóng to QR',
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.primary,
+                        Flexible(
+                          child: Text(
+                            room.roomCode,
+                            style: AppTextStyles.heading1.copyWith(
+                              color: AppColors.primary,
+                              letterSpacing: isSmallScreen ? 2 : 4,
+                              fontSize: isSmallScreen ? 20 : null,
+                            ),
+                            overflow: TextOverflow.ellipsis,
                           ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.copy, size: AppDimensions.iconSmall),
+                          color: AppColors.textSecondary,
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: room.roomCode));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text('Đã sao chép mã phòng')),
+                            );
+                          },
                         ),
                       ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    GestureDetector(
+                      onTap: () => _showQRCodeDialog(room.roomCode),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.qr_code,
+                            size: 14,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'Phóng to QR',
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

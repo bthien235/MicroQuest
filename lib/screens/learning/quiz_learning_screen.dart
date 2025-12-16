@@ -307,66 +307,85 @@ class _QuizLearningScreenState extends State<QuizLearningScreen> {
       showBackButton: true,
       onBack: () => NavigationService.pop(),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(AppDimensions.paddingLarge),
-          child: Column(
-            children: [
-              // Thanh tiến trình
-              QuizProgressBar(
-                currentIndex: _currentIndex,
-                totalCount: _shuffledCards.length,
-                correctCount: _correctCount,
-              ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isSmallScreen = constraints.maxHeight < 600;
+            final spacing = isSmallScreen
+                ? AppDimensions.spaceSmall
+                : AppDimensions.spaceLarge;
+            final padding = isSmallScreen
+                ? AppDimensions.paddingMedium
+                : AppDimensions.paddingLarge;
+            
+            // Tính childAspectRatio dựa trên available height
+            final availableHeight = constraints.maxHeight;
+            final gridHeight = availableHeight * 0.4; // 40% cho grid
+            final itemHeight = (gridHeight - AppDimensions.paddingMedium) / 2;
+            final itemWidth = (constraints.maxWidth - padding * 2 - AppDimensions.paddingMedium) / 2;
+            final childAspectRatio = itemWidth / itemHeight;
 
-              const SizedBox(height: AppDimensions.spaceLarge),
-
-              // Câu hỏi
-              Expanded(
-                flex: 2,
-                child: QuizQuestionWidget(
-                  questionText: questionText,
-                  questionLabel: questionLabel,
-                ),
-              ),
-
-              const SizedBox(height: AppDimensions.spaceLarge),
-
-              // Hướng dẫn
-              Text(
-                _showFrontAsQuestion ? 'Chọn nghĩa đúng' : 'Chọn từ vựng đúng',
-                style: AppTextStyles.body2.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-
-              const SizedBox(height: AppDimensions.spaceDefault),
-
-              // Các đáp án (Grid 2x2)
-              Expanded(
-                flex: 3,
-                child: GridView.builder(
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: AppDimensions.paddingMedium,
-                    mainAxisSpacing: AppDimensions.paddingMedium,
-                    childAspectRatio: 1.5,
+            return Padding(
+              padding: EdgeInsets.all(padding),
+              child: Column(
+                children: [
+                  // Thanh tiến trình
+                  QuizProgressBar(
+                    currentIndex: _currentIndex,
+                    totalCount: _shuffledCards.length,
+                    correctCount: _correctCount,
                   ),
-                  itemCount: _currentAnswers.length,
-                  itemBuilder: (context, index) {
-                    return QuizAnswerButton(
-                      answerText: _currentAnswers[index],
-                      index: index,
-                      isSelected: _selectedAnswerIndex == index,
-                      isCorrect: _currentAnswers[index] == _correctAnswer,
-                      showResult: _showResult,
-                      onTap: () => _onAnswerSelected(index),
-                    );
-                  },
-                ),
+
+                  SizedBox(height: spacing),
+
+                  // Câu hỏi
+                  Expanded(
+                    flex: 2,
+                    child: QuizQuestionWidget(
+                      questionText: questionText,
+                      questionLabel: questionLabel,
+                    ),
+                  ),
+
+                  SizedBox(height: isSmallScreen ? AppDimensions.spaceSmall : AppDimensions.spaceLarge),
+
+                  // Hướng dẫn
+                  Text(
+                    _showFrontAsQuestion ? 'Chọn nghĩa đúng' : 'Chọn từ vựng đúng',
+                    style: AppTextStyles.body2.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+
+                  SizedBox(height: isSmallScreen ? AppDimensions.spaceSmall : AppDimensions.spaceDefault),
+
+                  // Các đáp án (Grid 2x2)
+                  Expanded(
+                    flex: 3,
+                    child: GridView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: AppDimensions.paddingMedium,
+                        mainAxisSpacing: AppDimensions.paddingMedium,
+                        childAspectRatio: childAspectRatio.clamp(1.0, 2.0),
+                      ),
+                      itemCount: _currentAnswers.length,
+                      itemBuilder: (context, index) {
+                        return QuizAnswerButton(
+                          answerText: _currentAnswers[index],
+                          index: index,
+                          isSelected: _selectedAnswerIndex == index,
+                          isCorrect: _currentAnswers[index] == _correctAnswer,
+                          showResult: _showResult,
+                          onTap: () => _onAnswerSelected(index),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
