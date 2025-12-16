@@ -123,15 +123,19 @@ class _AISuggestionDialogState extends State<AISuggestionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+    final dialogWidth = (screenSize.width * 0.9).clamp(280.0, 500.0);
+    final dialogMaxHeight = (screenSize.height * 0.85).clamp(400.0, 700.0);
+
     return Dialog(
       backgroundColor: AppColors.primaryBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
       ),
       child: Container(
-        constraints: const BoxConstraints(
-          maxWidth: 500,
-          maxHeight: 700,
+        width: dialogWidth,
+        constraints: BoxConstraints(
+          maxHeight: dialogMaxHeight,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

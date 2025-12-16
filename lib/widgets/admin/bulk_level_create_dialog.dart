@@ -133,8 +133,10 @@ class _BulkLevelCreateDialogState extends State<BulkLevelCreateDialog> {
       ),
       content: Form(
         key: _formKey,
-        child: SizedBox(
-          width: 500,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.85,
+          ),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

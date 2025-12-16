@@ -119,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 Row(
                                   children: [
                                     Image.asset(
-                                      'assets/images/Logo_microquest.png',
+                                      'assets/images/1_logo_MicroQuest.png',
                                       width: 35,
                                       height: 35,
                                     ),

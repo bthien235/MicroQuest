@@ -173,13 +173,17 @@ class _EditUserDialogState extends State<EditUserDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+    final dialogWidth = (screenSize.width * 0.9).clamp(280.0, 500.0);
+
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
       ),
       child: Container(
-        constraints: const BoxConstraints(maxWidth: 500),
+        width: dialogWidth,
+        constraints: BoxConstraints(maxWidth: dialogWidth),
         child: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(AppDimensions.paddingLarge),

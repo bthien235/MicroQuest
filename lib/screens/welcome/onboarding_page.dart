@@ -43,7 +43,7 @@ class OnboardingPage extends StatelessWidget {
                                   height: 40,
                                   color: AppColors.textPrimary,
                                   child: Image.asset(
-                                    'assets/images/Logo_microquest.png',
+                                    'assets/images/1_logo_MicroQuest.png',
                                     fit: BoxFit.cover,
                                     width: 40,
                                     height: 40,

@@ -113,11 +113,14 @@ class _MissionFormDialogState extends State<MissionFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final screenSize = MediaQuery.of(context).size;
+    final dialogWidth = (screenSize.width * 0.9).clamp(320.0, 600.0);
+
     return Dialog(
       backgroundColor: AppColors.cardBackground,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Container(
-        width: 600,
+        width: dialogWidth,
         padding: const EdgeInsets.all(24),
         child: Form(
           key: _formKey,

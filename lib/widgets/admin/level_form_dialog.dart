@@ -125,8 +125,10 @@ class _LevelFormDialogState extends State<LevelFormDialog> {
       ),
       content: Form(
         key: _formKey,
-        child: SizedBox(
-          width: 400,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.85,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,

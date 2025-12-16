@@ -53,7 +53,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/images/Logo_microquest.png"
+  image_path: "assets/images/1_logo_MicroQuest.png"
 
 # Cấu hình dành riêng cho Flutter.
 flutter:

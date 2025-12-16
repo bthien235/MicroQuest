@@ -73,9 +73,11 @@ class _UserSelectionDialogState extends State<UserSelectionDialog> {
           Text(widget.title, style: AppTextStyles.heading2),
         ],
       ),
-      content: SizedBox(
-        width: 500,
-        height: 400,
+      content: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.85,
+          maxHeight: MediaQuery.of(context).size.height * 0.6,
+        ),
         child: Column(
           children: [
             // Search bar
