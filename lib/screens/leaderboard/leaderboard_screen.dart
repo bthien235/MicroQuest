@@ -67,21 +67,25 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Row(
-            children: [
-              Icon(Icons.leaderboard, color: Colors.white, size: 28),
-              SizedBox(width: 12),
-              Text(
-                'Bảng xếp hạng',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+          const Expanded(
+            child: Row(
+              children: [
+                Icon(Icons.leaderboard, color: Colors.white, size: 28),
+                SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    'Bảng xếp hạng',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           if (currentUser != null)
             Container(
@@ -91,6 +95,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
                     _getHeaderIcon(provider.selectedType),
@@ -233,14 +238,16 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
-            'Top 10',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
+          const Expanded(
+            child: Text(
+              'Top 10',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           Row(
@@ -459,6 +466,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
+          overflow: TextOverflow.ellipsis,
         ),
       ),
     );
@@ -783,6 +791,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         border: Border.all(color: color, width: 1),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: color, size: 24),
           const SizedBox(width: 12),
