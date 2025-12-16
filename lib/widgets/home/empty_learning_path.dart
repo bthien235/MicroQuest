@@ -31,7 +31,7 @@ class EmptyLearningPath extends StatelessWidget {
               size: AppDimensions.iconXLarge,
             ),
             const SizedBox(height: 12),
-            Text(
+            const Text(
               'Lộ trình học',
               style: AppTextStyles.heading3,
             ),

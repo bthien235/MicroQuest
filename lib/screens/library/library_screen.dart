@@ -177,7 +177,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   Navigator.pop(context);
                 },
               );
-            }).toList(),
+            }),
             const SizedBox(height: AppDimensions.spaceDefault),
           ],
         ),

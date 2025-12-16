@@ -85,9 +85,12 @@ class ClassCard extends StatelessWidget {
                     color: AppColors.textHint,
                   ),
                   const SizedBox(width: AppDimensions.paddingXSmall),
-                  Text(
-                    '${classModel.memberCount} thành viên',
-                    style: AppTextStyles.caption,
+                  Flexible(
+                    child: Text(
+                      '${classModel.memberCount} thành viên',
+                      style: AppTextStyles.caption,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                   const SizedBox(width: AppDimensions.spaceDefault),
                   const Icon(
@@ -96,9 +99,12 @@ class ClassCard extends StatelessWidget {
                     color: AppColors.textHint,
                   ),
                   const SizedBox(width: AppDimensions.paddingXSmall),
-                  Text(
-                    '${classModel.lessonCount} bộ thẻ',
-                    style: AppTextStyles.caption,
+                  Flexible(
+                    child: Text(
+                      '${classModel.lessonCount} bộ thẻ',
+                      style: AppTextStyles.caption,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ],
               ),

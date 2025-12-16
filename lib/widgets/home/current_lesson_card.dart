@@ -64,9 +64,12 @@ class CurrentLessonCard extends StatelessWidget {
       children: [
         const Icon(Icons.book, color: AppColors.textSecondary, size: 16),
         const SizedBox(width: 6),
-        Text(
-          subtitle,
-          style: AppTextStyles.body2,
+        Flexible(
+          child: Text(
+            subtitle,
+            style: AppTextStyles.body2,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ],
     );

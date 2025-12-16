@@ -15,10 +15,14 @@ class HomeGreetingSection extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            'Xin chào!',
-            style: AppTextStyles.heading1.copyWith(fontSize: 28),
+          Flexible(
+            child: Text(
+              'Xin chào!',
+              style: AppTextStyles.heading1.copyWith(fontSize: 28),
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
+          const SizedBox(width: 12),
           _buildScanButton(context),
         ],
       ),
@@ -36,7 +40,7 @@ class HomeGreetingSection extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppDimensions.radiusSmall),
           border: Border.all(color: AppColors.borderLight, width: 1),
         ),
-        child: Icon(
+        child: const Icon(
           Icons.qr_code_scanner,
           color: AppColors.textSecondary,
           size: 24,

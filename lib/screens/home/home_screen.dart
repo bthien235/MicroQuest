@@ -56,25 +56,34 @@ class _HomeScreenState extends State<HomeScreen> {
     return Container(
       color: AppColors.primaryBackground,
       child: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const HomeHeader(),
-              const HomeGreetingSection(),
-              const SizedBox(height: 16),
-              StreakSection(
-                streak: user?.streak ?? 0,
-                streakDays: streakDays,
-                onViewCalendar: () => _showStreakCalendarDialog(userProvider),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Adaptive spacing cho small screens
+            final isSmallScreen = constraints.maxHeight < 600;
+            final sectionSpacing = isSmallScreen ? 16.0 : 24.0;
+            final smallSpacing = isSmallScreen ? 12.0 : 16.0;
+
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const HomeHeader(),
+                  const HomeGreetingSection(),
+                  SizedBox(height: smallSpacing),
+                  StreakSection(
+                    streak: user?.streak ?? 0,
+                    streakDays: streakDays,
+                    onViewCalendar: () => _showStreakCalendarDialog(userProvider),
+                  ),
+                  SizedBox(height: sectionSpacing),
+                  _buildCurrentLessonCard(userProvider, lessonProvider),
+                  SizedBox(height: sectionSpacing),
+                  _buildLearningPathSection(userProvider),
+                  SizedBox(height: sectionSpacing),
+                ],
               ),
-              const SizedBox(height: 24),
-              _buildCurrentLessonCard(userProvider, lessonProvider),
-              const SizedBox(height: 24),
-              _buildLearningPathSection(userProvider),
-              const SizedBox(height: 24),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

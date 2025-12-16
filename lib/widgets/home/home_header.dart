@@ -14,19 +14,24 @@ class HomeHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Row(
-            children: [
-              Icon(Icons.home, color: AppColors.textPrimary, size: 28),
-              SizedBox(width: 12),
-              Text(
-                'Trang chủ',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
+          Expanded(
+            child: Row(
+              children: const [
+                Icon(Icons.home, color: AppColors.textPrimary, size: 28),
+                SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    'Trang chủ',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           _buildMissionButton(context),
         ],

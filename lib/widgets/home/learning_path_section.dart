@@ -179,7 +179,12 @@ class _LearningPathSectionState extends State<LearningPathSection>
                     children: [
                       Icon(Icons.play_circle, size: 16),
                       SizedBox(width: 4),
-                      Text('Đang học'),
+                      Flexible(
+                        child: Text(
+                          'Đang học',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -189,7 +194,12 @@ class _LearningPathSectionState extends State<LearningPathSection>
                     children: [
                       Icon(Icons.check_circle, size: 16),
                       SizedBox(width: 4),
-                      Text('Đã học'),
+                      Flexible(
+                        child: Text(
+                          'Đã học',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -199,7 +209,12 @@ class _LearningPathSectionState extends State<LearningPathSection>
                     children: [
                       Icon(Icons.list, size: 16),
                       SizedBox(width: 4),
-                      Text('Tất cả'),
+                      Flexible(
+                        child: Text(
+                          'Tất cả',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
                   ),
                 ),
