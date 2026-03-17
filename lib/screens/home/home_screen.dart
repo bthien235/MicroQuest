@@ -1,7 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:microquest/routes/app_router.dart';
+import 'package:provider/provider.dart';
+import 'package:microquest/core/constants/app_colors.dart';
+import 'package:microquest/models/card_model.dart';
+import 'package:microquest/models/enums/learning_mode.dart';
+import 'package:microquest/models/lesson_model.dart';
+import 'package:microquest/providers/auth_provider.dart';
+import 'package:microquest/providers/user_provider.dart';
+import 'package:microquest/providers/lesson_provider.dart';
+import 'package:microquest/providers/class_provider.dart';
+import 'package:microquest/routes/navigation_service.dart';
+import 'package:microquest/widgets/dialogs/pick_lesson_dialog.dart';
+import 'package:microquest/widgets/dialogs/streak_calendar_dialog.dart';
+import 'package:microquest/widgets/home/home_header.dart';
+import 'package:microquest/widgets/home/home_greeting_section.dart';
+import 'package:microquest/widgets/home/streak_section.dart';
+import 'package:microquest/widgets/home/current_lesson_card.dart';
+import 'package:microquest/widgets/home/empty_learning_path.dart';
+import 'package:microquest/widgets/home/learning_path_section.dart';
 
-
+/// Màn hình trang chủ hiển thị thông tin streak, bài học hiện tại và lộ trình học
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -9,683 +26,275 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  final List<bool> streakDays = [true, true, true, false, false, false, false];
-  final List<String> dayLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-  
-  late TabController _tabController;
-
+class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _loadStreakData();
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
+  void _loadStreakData() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final authProvider = context.read<AuthProvider>();
+      final userProvider = context.read<UserProvider>();
+      final uid = authProvider.user?.uid;
+      if (uid != null && uid.isNotEmpty) {
+        userProvider.fetchWeeklyStreakData(uid);
+      }
+    });
   }
-
-  // Function to get streak fire color based on days
-  Color _getStreakColor(int completedDays) {
-    if (completedDays == 0) return Colors.grey;
-    if (completedDays <= 2) return Colors.orange;
-    if (completedDays <= 4) return Colors.deepOrange;
-    return Colors.red;
-  }
-
-  int get _completedDays => streakDays.where((day) => day).length;
 
   @override
   Widget build(BuildContext context) {
+    final authProvider = context.watch<AuthProvider>();
+    final userProvider = context.watch<UserProvider>();
+    final lessonProvider = context.watch<LessonProvider>();
+    
+    final user = userProvider.user ?? authProvider.user;
+    final streakDays = userProvider.weeklyStreakData;
+
     return Container(
-      color: const Color(0xFF0A1628),
+      color: AppColors.primaryBackground,
       child: SafeArea(
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header
-              Padding(
-                padding: const EdgeInsets.all(20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Row(
-                      children: [
-                        Icon(Icons.home, color: Colors.white, size: 28),
-                        SizedBox(width: 12),
-                        Text(
-                          'Trang chủ',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1E2749),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.star, color: Colors.amber, size: 18),
-                          SizedBox(width: 4),
-                          Text(
-                            '1,240 XP',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Adaptive spacing cho small screens
+            final isSmallScreen = constraints.maxHeight < 600;
+            final sectionSpacing = isSmallScreen ? 16.0 : 24.0;
+            final smallSpacing = isSmallScreen ? 12.0 : 16.0;
+
+            return SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const HomeHeader(),
+                  const HomeGreetingSection(),
+                  SizedBox(height: smallSpacing),
+                  StreakSection(
+                    streak: user?.streak ?? 0,
+                    streakDays: streakDays,
+                    onViewCalendar: () => _showStreakCalendarDialog(userProvider),
+                  ),
+                  SizedBox(height: sectionSpacing),
+                  _buildCurrentLessonCard(userProvider, lessonProvider),
+                  SizedBox(height: sectionSpacing),
+                  _buildLearningPathSection(userProvider),
+                  SizedBox(height: sectionSpacing),
+                ],
               ),
-
-              // Greeting
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Xin chào!',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    InkWell(
-                      onTap: () {
-                        Navigator.pushNamed(context, AppRouter.quest);
-                      },
-                      borderRadius: BorderRadius.circular(10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.purple.shade600,
-                              Colors.purple.shade400,
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.purple.withOpacity(0.4),
-                              blurRadius: 8,
-                              spreadRadius: 0,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.stars_rounded,
-                              color: Colors.white,
-                              size: 18,
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              'Nhiệm vụ',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Streak Section với icon lửa hiển thị số ngày
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.grey.shade800,
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              // Stack để overlay số ngày lên icon lửa
-                              Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  // Gradient Fire Icon
-                                  ShaderMask(
-                                    shaderCallback: (bounds) => LinearGradient(
-                                      colors: [
-                                        _getStreakColor(_completedDays),
-                                        Colors.yellow.shade700,
-                                      ],
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                    ).createShader(bounds),
-                                    child: const Icon(
-                                      Icons.local_fire_department,
-                                      size: 40,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  // Số ngày streak
-                                  Positioned(
-                                    bottom: 2,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black.withOpacity(0.7),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Text(
-                                        '$_completedDays',
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(width: 12),
-                              const Text(
-                                'Chuỗi tuần',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Text(
-                            'Mục tiêu: 5 ngày',
-                            style: TextStyle(
-                              color: Colors.grey.shade400,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: List.generate(7, (index) {
-                          return Column(
-                            children: [
-                              Container(
-                                width: 36,
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  gradient: streakDays[index]
-                                      ? LinearGradient(
-                                          colors: [
-                                            Colors.green.shade400,
-                                            Colors.green.shade700,
-                                          ],
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                        )
-                                      : null,
-                                  color: streakDays[index] ? null : const Color(0xFF2D3748),
-                                  shape: BoxShape.circle,
-                                  boxShadow: streakDays[index]
-                                      ? [
-                                          BoxShadow(
-                                            color: Colors.green.withOpacity(0.4),
-                                            blurRadius: 8,
-                                            spreadRadius: 2,
-                                          ),
-                                        ]
-                                      : null,
-                                ),
-                                child: streakDays[index]
-                                    ? const Icon(
-                                        Icons.check,
-                                        color: Colors.white,
-                                        size: 20,
-                                      )
-                                    : null,
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                dayLabels[index],
-                                style: TextStyle(
-                                  color: streakDays[index]
-                                      ? Colors.white
-                                      : Colors.grey.shade600,
-                                  fontSize: 12,
-                                  fontWeight: streakDays[index] 
-                                      ? FontWeight.w600 
-                                      : FontWeight.normal,
-                                ),
-                              ),
-                            ],
-                          );
-                        }),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Current Lesson Card
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.grey.shade800,
-                      width: 1,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Chủ đề: Từ vựng cơ bản',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      const Row(
-                        children: [
-                          Icon(Icons.book, color: Colors.white70, size: 16),
-                          SizedBox(width: 6),
-                          Text(
-                            'Bài 3 • 14/20',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: const LinearProgressIndicator(
-                          value: 0.7,
-                          minHeight: 8,
-                          backgroundColor: Color(0xFF2D3748),
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.green),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                Navigator.pushNamed(context, AppRouter.learningModes);
-                              },
-                              icon: const Icon(Icons.play_arrow, size: 20),
-                              label: const Text(
-                                'Tiếp tục',
-                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.green,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1E2749),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: IconButton(
-                              onPressed: () {},
-                              icon: const Icon(Icons.change_circle_outlined, color: Colors.white),
-                              padding: const EdgeInsets.all(12),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-
-              // Learning Path Section
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  'Bộ lộ trình',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Modern TabBar với gradient và icon
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.3),
-                    borderRadius: BorderRadius.circular(25),
-                    border: Border.all(
-                      color: Colors.grey.shade800,
-                      width: 1,
-                    ),
-                  ),
-                  child: TabBar(
-                    controller: _tabController,
-                    indicator: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Colors.blue.shade600,
-                          Colors.blue.shade400,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(25),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.blue.withOpacity(0.4),
-                          blurRadius: 12,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    dividerColor: Colors.transparent,
-                    labelColor: Colors.white,
-                    unselectedLabelColor: Colors.grey.shade500,
-                    labelStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    unselectedLabelStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.normal,
-                    ),
-                    tabs: const [
-                      Tab(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.check_circle, size: 16),
-                            SizedBox(width: 6),
-                            Text('Đã học'),
-                          ],
-                        ),
-                      ),
-                      Tab(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.play_circle, size: 16),
-                            SizedBox(width: 6),
-                            Text('Đang học'),
-                          ],
-                        ),
-                      ),
-                      Tab(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.map, size: 16),
-                            SizedBox(width: 6),
-                            Text('Lộ trình'),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 12),
-
-              // Scrollable Lesson Cards
-              SizedBox(
-                height: 280,
-                child: ListView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  children: [
-                    _buildLessonCard(
-                      title: 'Bài 1: Chào hỏi',
-                      subtitle: 'Hoàn thành • 100%',
-                      progress: 1.0,
-                      isLocked: false,
-                      isCompleted: true,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 2: Giới thiệu bản thân',
-                      subtitle: 'Hoàn thành • 100%',
-                      progress: 1.0,
-                      isLocked: false,
-                      isCompleted: true,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 3: Đồ vật',
-                      subtitle: 'Tiến độ • 70%',
-                      progress: 0.7,
-                      isLocked: false,
-                      isCompleted: false,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 4: Cụm từ cơ bản',
-                      subtitle: 'Khóa • Yêu cầu: Bài 3',
-                      progress: 0.0,
-                      isLocked: true,
-                      isCompleted: false,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 5: Số đếm',
-                      subtitle: 'Khóa • Yêu cầu: Bài 4',
-                      progress: 0.0,
-                      isLocked: true,
-                      isCompleted: false,
-                    ),
-                    _buildLessonCard(
-                      title: 'Bài 6: Màu sắc',
-                      subtitle: 'Khóa • Yêu cầu: Bài 5',
-                      progress: 0.0,
-                      isLocked: true,
-                      isCompleted: false,
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Unlock Banner
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.green.withOpacity(0.2),
-                        Colors.green.withOpacity(0.1),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: Colors.green,
-                      width: 1,
-                    ),
-                  ),
-                  child: const Row(
-                    children: [
-                      Icon(Icons.emoji_events, color: Colors.green, size: 20),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Hoàn thành Bài 3 để mở khóa Bài 4',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 24),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
-  Widget _buildLessonCard({
-    required String title,
-    required String subtitle,
-    required double progress,
-    required bool isLocked,
-    required bool isCompleted,
-  }) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.black.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isCompleted 
-              ? Colors.green.withOpacity(0.5)
-              : Colors.grey.shade800,
-          width: 1,
-        ),
+  void _showStreakCalendarDialog(UserProvider userProvider) {
+    StreakCalendarDialog.show(context, userProvider);
+  }
+
+  Widget _buildCurrentLessonCard(
+    UserProvider userProvider,
+    LessonProvider lessonProvider,
+  ) {
+    final progress = userProvider.currentLearningProgress;
+    final hasProgress = progress != null;
+
+    String title;
+    String subtitle;
+    double progressValue;
+
+    if (hasProgress) {
+      title = 'Chủ đề: ${progress.lessonTitle}';
+      subtitle = '${progress.mode.displayName} • ${progress.currentIndex}/${progress.totalCards}';
+      progressValue = progress.progressPercent;
+    } else {
+      final userLessons = lessonProvider.userLessons;
+      if (userLessons.isNotEmpty) {
+        final randomLesson = userLessons.first;
+        title = 'Chủ đề: ${randomLesson.title}';
+        subtitle = 'Bài học • ${randomLesson.totalCards} thẻ';
+        progressValue = 0.0;
+      } else {
+        title = 'Chủ đề: Từ vựng cơ bản';
+        subtitle = 'Bài 3 • 14/20';
+        progressValue = 0.7;
+      }
+    }
+
+    return CurrentLessonCard(
+      title: title,
+      subtitle: subtitle,
+      progressValue: progressValue,
+      hasProgress: hasProgress,
+      onContinue: hasProgress ? _continueLearning : _startRandomLesson,
+      onChangeLesson: _showPickLessonDialog,
+    );
+  }
+
+  Widget _buildLearningPathSection(UserProvider userProvider) {
+    final progress = userProvider.currentLearningProgress;
+    final classProvider = context.watch<ClassProvider>();
+
+    if (progress != null &&
+        progress.classId != null &&
+        progress.classId!.isNotEmpty) {
+      try {
+        final classModel = classProvider.memberClasses.firstWhere(
+          (c) => c.id == progress.classId,
+          orElse: () => classProvider.teacherClasses.firstWhere(
+            (c) => c.id == progress.classId,
+          ),
+        );
+
+        return LearningPathSection(
+          classId: progress.classId,
+          lessonIds: classModel.lessonIds,
+        );
+      } catch (_) {
+        return EmptyLearningPath(onPickLesson: _showPickLessonDialog);
+      }
+    }
+
+    return EmptyLearningPath(onPickLesson: _showPickLessonDialog);
+  }
+
+
+  /// Navigate đến chế độ học tương ứng
+  Future<void> _continueLearning() async {
+    final userProvider = context.read<UserProvider>();
+    final lessonProvider = context.read<LessonProvider>();
+    final progress = userProvider.currentLearningProgress;
+
+    if (progress == null) return;
+
+    final lesson = await lessonProvider.getLessonById(progress.lessonId);
+    if (lesson == null) {
+      _showErrorSnackBar('Không tìm thấy bộ thẻ');
+      return;
+    }
+
+    final cards = await lessonProvider.getCards(progress.lessonId);
+    if (cards.isEmpty) {
+      _showErrorSnackBar('Bộ thẻ không có thẻ nào');
+      return;
+    }
+
+    _navigateToLearningMode(progress.mode, lesson, cards, progress.classId);
+  }
+
+  void _navigateToLearningMode(
+    LearningMode mode,
+    LessonModel lesson,
+    List<CardModel> cards,
+    String? classId,
+  ) {
+    switch (mode) {
+      case LearningMode.flashcard:
+        NavigationService.toFlashcardLearning(
+          lesson: lesson,
+          cards: cards,
+          classId: classId,
+        );
+        break;
+      case LearningMode.learn:
+        NavigationService.toQuizLearning(
+          lesson: lesson,
+          cards: cards,
+          classId: classId,
+        );
+        break;
+      case LearningMode.test:
+      case LearningMode.match:
+      case LearningMode.game:
+        final progress = context.read<UserProvider>().currentLearningProgress;
+        NavigationService.toLearningModes(
+          lesson,
+          fromClass: progress?.belongsToClass ?? false,
+          classId: classId,
+        );
+        break;
+    }
+  }
+
+  /// Bắt đầu học bài ngẫu nhiên khi không có tiến độ
+  Future<void> _startRandomLesson() async {
+    final lessonProvider = context.read<LessonProvider>();
+    final userLessons = lessonProvider.userLessons;
+
+    if (userLessons.isEmpty) {
+      _showWarningSnackBar('Bạn chưa có bộ thẻ nào');
+      return;
+    }
+
+    final lesson = userLessons.first;
+    NavigationService.toLearningModes(lesson);
+  }
+
+  /// Hiển thị dialog chọn Class và Lesson để đặt làm current learning
+  Future<void> _showPickLessonDialog() async {
+    final authProvider = context.read<AuthProvider>();
+    final userProvider = context.read<UserProvider>();
+    final lessonProvider = context.read<LessonProvider>();
+    final uid = authProvider.user?.uid;
+
+    if (uid == null || uid.isEmpty) return;
+
+    final result = await PickLessonDialog.show(context, userId: uid);
+
+    if (result != null && mounted) {
+      final classId = result['classId'] as String;
+      final lesson = result['lesson'] as LessonModel;
+
+      final cards = await lessonProvider.getCards(lesson.id);
+
+      if (cards.isEmpty) {
+        _showErrorSnackBar('Bộ thẻ không có thẻ nào');
+        return;
+      }
+
+      await userProvider.saveCurrentLearningProgress(
+        uid: uid,
+        lessonId: lesson.id,
+        lessonTitle: lesson.title,
+        mode: LearningMode.flashcard,
+        currentIndex: 0,
+        totalCards: cards.length,
+        classId: classId,
+      );
+
+      if (mounted) {
+        _showSuccessSnackBar('Đã chọn "${lesson.title}" làm bài học hiện tại');
+      }
+    }
+  }
+
+  void _showErrorSnackBar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.error,
       ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: isLocked
-                  ? Colors.grey.shade800
-                  : isCompleted
-                      ? Colors.green.withOpacity(0.2)
-                      : Colors.blue.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              isLocked 
-                  ? Icons.lock 
-                  : isCompleted 
-                      ? Icons.check_circle 
-                      : Icons.play_circle_outline,
-              color: isLocked 
-                  ? Colors.grey.shade600 
-                  : isCompleted 
-                      ? Colors.green 
-                      : Colors.blue,
-              size: 22,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    color: isLocked ? Colors.grey.shade600 : Colors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    color: Colors.grey.shade500,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (!isLocked && !isCompleted)
-            Text(
-              '${(progress * 100).toInt()}%',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-              ),
-            )
-          else if (isCompleted)
-            const Icon(
-              Icons.star,
-              color: Colors.amber,
-              size: 20,
-            )
-          else
-            Icon(
-              Icons.lock,
-              color: Colors.grey.shade600,
-              size: 18,
-            ),
-        ],
+    );
+  }
+
+  void _showWarningSnackBar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.warning,
+      ),
+    );
+  }
+
+  void _showSuccessSnackBar(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.success,
       ),
     );
   }

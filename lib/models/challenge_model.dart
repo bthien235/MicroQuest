@@ -21,9 +21,7 @@ class DailyChallengeModel {
 class UserChallengeModel {
   final Map<String, ChallengeProgress> challenges;
 
-  UserChallengeModel({
-    required this.challenges,
-  });
+  UserChallengeModel({required this.challenges});
 }
 
 class ChallengeProgress {

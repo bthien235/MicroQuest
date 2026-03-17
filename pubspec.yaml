@@ -20,13 +20,31 @@ dependencies:
   firebase_core: ^4.2.1
   firebase_auth: ^6.1.2
   cloud_firestore: ^6.1.0
+  firebase_storage: ^13.0.4
   google_sign_in: ^6.2.2
+  provider: ^6.1.2
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^5.2.3
+  intl: ^0.20.2
+  url_launcher: ^6.3.1
+  image_picker: ^1.1.2
+  cached_network_image: ^3.4.1
+  flutter_tts: ^4.2.0
+  google_generative_ai: ^0.4.6
+  file_picker: ^8.0.0+1
+  syncfusion_flutter_pdf: ^31.2.18
+  archive: ^3.6.1
+  xml: ^6.5.0
+  excel: ^4.0.6
+  flutter_dotenv: ^5.1.0
 
 # Phần khai báo các thư viện chỉ dùng trong quá trình phát triển (dev).
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_launcher_icons: "^0.13.1"
+  mockito: ^5.4.4
+  build_runner: ^2.4.13
 
   # Gói "flutter_lints" chứa các quy tắc để khuyến khích thực hành code tốt.
   flutter_lints: ^3.0.0
@@ -35,7 +53,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
-  image_path: "assets/images/Logo_microquest.png"
+  image_path: "assets/images/1_logo_MicroQuest.png"
 
 # Cấu hình dành riêng cho Flutter.
 flutter:
@@ -47,6 +65,7 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - .env
 
   # Để thêm fonts chữ tùy chỉnh, bạn có thể khai báo ở đây.
   # fonts:

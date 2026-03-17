@@ -121,6 +121,7 @@ app.*.symbols
 # Firebase - Sensitive Configuration Files
 lib/firebase_options.dart
 firebase_options.dart
+firebase.json
 **/android/**/google-services.json
 **/ios/**/GoogleService-Info.plist
 
@@ -143,3 +144,12 @@ local.properties
 # Sensitive files
 *.jks
 *.keystore
+
+# Firebase Service Account (QUAN TRỌNG - KHÔNG COMMIT)
+service-account-key.json
+**/service-account*.json
+
+.vscode
+.kiro
+.idea
+.cursor/

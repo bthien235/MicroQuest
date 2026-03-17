@@ -19,7 +19,7 @@ class LeaderboardModel {
 class Participant {
   final String userId;
   final String displayName;
-  final String photoURL;
+  final String? avatarUrl; // Đổi từ photoURL sang avatarUrl
   final int weeklyXP;
   final int rank;
   final bool isPromoted;
@@ -28,7 +28,7 @@ class Participant {
   Participant({
     required this.userId,
     required this.displayName,
-    required this.photoURL,
+    this.avatarUrl,
     required this.weeklyXP,
     required this.rank,
     required this.isPromoted,

@@ -1,0 +1,352 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import '../../providers/class_provider.dart';
+import '../../providers/user_provider.dart';
+import '../../models/class_model.dart';
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_text_styles.dart';
+import '../../core/constants/app_dimensions.dart';
+import 'admin_class_form_dialog.dart';
+import 'admin_common_widgets.dart';
+
+/// Admin section for managing all classes
+/// Displays list of classes with create/edit/delete functionality
+class AdminClassesSection extends StatefulWidget {
+  const AdminClassesSection({super.key});
+
+  @override
+  State<AdminClassesSection> createState() => _AdminClassesSectionState();
+}
+
+class _AdminClassesSectionState extends State<AdminClassesSection>
+    with AutomaticKeepAliveClientMixin {
+  String _searchQuery = '';
+  int _currentPage = 1;
+  static const int _itemsPerPage = 10;
+  bool _isInitialized = false;
+
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_isInitialized) {
+        context.read<ClassProvider>().fetchAllClasses();
+        context.read<UserProvider>().getAllUsers();
+        _isInitialized = true;
+      }
+    });
+  }
+
+  List<ClassModel> _getFilteredClasses(List<ClassModel> classes) {
+    var filtered = classes;
+
+    if (_searchQuery.isNotEmpty) {
+      filtered = filtered.where((c) {
+        return c.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+            c.description.toLowerCase().contains(_searchQuery.toLowerCase());
+      }).toList();
+    }
+
+    return filtered;
+  }
+
+  List<ClassModel> _getPaginatedClasses(List<ClassModel> classes) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    final endIndex = (startIndex + _itemsPerPage).clamp(0, classes.length);
+    return classes.sublist(startIndex, endIndex);
+  }
+
+  int _getTotalPages(int totalItems) {
+    return (totalItems / _itemsPerPage).ceil().clamp(1, double.infinity).toInt();
+  }
+
+  String _getTeacherName(String teacherId) {
+    final userProvider = context.read<UserProvider>();
+    try {
+      final user = userProvider.allUsers.firstWhere((u) => u.uid == teacherId);
+      return user.displayName;
+    } catch (e) {
+      return teacherId;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    
+    final classProvider = context.watch<ClassProvider>();
+    final filteredClasses = _getFilteredClasses(classProvider.classes);
+    final totalPages = _getTotalPages(filteredClasses.length);
+    final paginatedClasses = _getPaginatedClasses(filteredClasses);
+
+    // Reset page if out of bounds
+    if (_currentPage > totalPages && totalPages > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        setState(() => _currentPage = totalPages);
+      });
+    }
+
+    return Column(
+      children: [
+        // Header
+        AdminSectionHeader(
+          icon: Icons.class_,
+          iconColor: AppColors.primary,
+          title: 'Quản lý lớp học',
+          subtitle: 'Quản lý tất cả lớp học trong hệ thống',
+          stats: [
+            AdminStatChip(
+              icon: Icons.class_,
+              label: 'Tổng',
+              value: classProvider.classes.length.toString(),
+              color: AppColors.primary,
+            ),
+          ],
+          actions: [
+            AdminSearchBar(
+              hintText: 'Tìm kiếm lớp học...',
+              onChanged: (value) => setState(() {
+                _searchQuery = value;
+                _currentPage = 1;
+              }),
+            ),
+            IconButton(
+              onPressed: () => classProvider.fetchAllClasses(),
+              icon: const Icon(Icons.refresh),
+              color: AppColors.primary,
+              tooltip: 'Tải lại',
+            ),
+            ElevatedButton.icon(
+              onPressed: () => _showClassFormDialog(context),
+              icon: const Icon(Icons.add),
+              label: const Text('Tạo lớp học'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.textWhite,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppDimensions.paddingLarge,
+                  vertical: AppDimensions.paddingMedium,
+                ),
+              ),
+            ),
+          ],
+        ),
+        // Content
+        Expanded(
+          child: classProvider.isLoading && classProvider.classes.isEmpty
+              ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+              : filteredClasses.isEmpty
+                  ? AdminEmptyState(
+                      icon: Icons.class_outlined,
+                      title: 'Không tìm thấy lớp học',
+                      actionLabel: 'Tạo lớp học đầu tiên',
+                      onAction: () => _showClassFormDialog(context),
+                    )
+                  : SingleChildScrollView(
+                      scrollDirection: Axis.vertical,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: _buildClassTable(paginatedClasses),
+                      ),
+                    ),
+        ),
+        // Pagination
+        if (filteredClasses.isNotEmpty)
+          AdminPagination(
+            currentPage: _currentPage,
+            totalPages: totalPages,
+            totalItems: filteredClasses.length,
+            itemsPerPage: _itemsPerPage,
+            onPageChanged: (page) => setState(() => _currentPage = page),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildClassTable(List<ClassModel> classes) {
+    final startIndex = (_currentPage - 1) * _itemsPerPage;
+    
+    return Container(
+      margin: const EdgeInsets.all(AppDimensions.paddingLarge),
+      constraints: const BoxConstraints(minWidth: 1200),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        border: Border.all(color: AppColors.borderLight),
+      ),
+      child: Table(
+        columnWidths: const {
+          0: FlexColumnWidth(0.5),
+          1: FlexColumnWidth(2),
+          2: FlexColumnWidth(1.5),
+          3: FlexColumnWidth(0.8),
+          4: FlexColumnWidth(0.8),
+          5: FlexColumnWidth(1.2),
+          6: FlexColumnWidth(1.2),
+        },
+        border: const TableBorder(
+          horizontalInside: BorderSide(color: AppColors.borderLight, width: 1),
+        ),
+        children: [
+          const TableRow(
+            decoration: BoxDecoration(
+              color: AppColors.secondaryBackground,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(AppDimensions.radiusMedium),
+                topRight: Radius.circular(AppDimensions.radiusMedium),
+              ),
+            ),
+            children: [
+              AdminTableHeader(text: '#'),
+              AdminTableHeader(text: 'Tên lớp'),
+              AdminTableHeader(text: 'Giáo viên'),
+              AdminTableHeader(text: 'Thành viên'),
+              AdminTableHeader(text: 'Bộ thẻ'),
+              AdminTableHeader(text: 'Ngày tạo'),
+              AdminTableHeader(text: 'Thao tác'),
+            ],
+          ),
+          ...classes.asMap().entries.map((entry) {
+            return _buildTableRow(startIndex + entry.key + 1, entry.value);
+          }),
+        ],
+      ),
+    );
+  }
+
+  TableRow _buildTableRow(int index, ClassModel classModel) {
+    return TableRow(
+      children: [
+        AdminTableCell(text: index.toString()),
+        AdminTableCell(text: classModel.name, icon: Icons.class_),
+        AdminTableCell(text: _getTeacherName(classModel.teacherId)),
+        AdminTableCell(text: classModel.memberCount.toString()),
+        AdminTableCell(text: classModel.lessonCount.toString()),
+        AdminTableCell(text: DateFormat('dd/MM/yyyy').format(classModel.createdAt)),
+        _buildActionCell(classModel),
+      ],
+    );
+  }
+
+  Widget _buildActionCell(ClassModel classModel) {
+    return Padding(
+      padding: const EdgeInsets.all(AppDimensions.paddingSmall),
+      child: FittedBox(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: () => _showClassDetails(classModel),
+              icon: const Icon(Icons.info_outline, size: AppDimensions.iconSmall + 2),
+              color: AppColors.primary,
+              tooltip: 'Chi tiết',
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
+              constraints: const BoxConstraints(),
+            ),
+            const SizedBox(width: AppDimensions.spaceXSmall),
+            IconButton(
+              onPressed: () => _showClassFormDialog(context, classModel: classModel),
+              icon: const Icon(Icons.edit, size: AppDimensions.iconSmall + 2),
+              color: AppColors.warning,
+              tooltip: 'Sửa',
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
+              constraints: const BoxConstraints(),
+            ),
+            const SizedBox(width: AppDimensions.spaceXSmall),
+            IconButton(
+              onPressed: () => _showDeleteConfirmation(classModel),
+              icon: const Icon(Icons.delete, size: AppDimensions.iconSmall + 2),
+              color: AppColors.error,
+              tooltip: 'Xóa',
+              padding: const EdgeInsets.all(AppDimensions.paddingXSmall),
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showClassFormDialog(BuildContext context, {ClassModel? classModel}) {
+    showDialog(
+      context: context,
+      builder: (context) => AdminClassFormDialog(classModel: classModel),
+    );
+  }
+
+  void _showClassDetails(ClassModel classModel) {
+    final userProvider = context.read<UserProvider>();
+    final memberNames = classModel.memberIds.map((id) {
+      try {
+        return userProvider.allUsers.firstWhere((u) => u.uid == id).displayName;
+      } catch (e) {
+        return id;
+      }
+    }).toList();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBackground,
+        title: Text(classModel.name, style: AppTextStyles.heading2),
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AdminDetailRow(label: 'ID', value: classModel.id),
+              AdminDetailRow(label: 'Mô tả', value: classModel.description),
+              AdminDetailRow(label: 'Giáo viên', value: _getTeacherName(classModel.teacherId)),
+              AdminDetailRow(label: 'Số thành viên', value: classModel.memberCount.toString()),
+              AdminDetailRow(label: 'Số bộ thẻ', value: classModel.lessonCount.toString()),
+              AdminDetailRow(label: 'Thành viên', value: memberNames.join(', ')),
+              if (classModel.shareCode != null) AdminDetailRow(label: 'Mã chia sẻ', value: classModel.shareCode!),
+              AdminDetailRow(label: 'Ngày tạo', value: DateFormat('dd/MM/yyyy HH:mm').format(classModel.createdAt)),
+              AdminDetailRow(label: 'Cập nhật', value: DateFormat('dd/MM/yyyy HH:mm').format(classModel.updatedAt)),
+            ],
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Đóng'))],
+      ),
+    );
+  }
+
+  void _showDeleteConfirmation(ClassModel classModel) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBackground,
+        title: const Text('Xác nhận xóa', style: AppTextStyles.heading2),
+        content: Text('Bạn có chắc chắn muốn xóa lớp học "${classModel.name}"?', style: AppTextStyles.body1),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Hủy')),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _deleteClass(classModel.id);
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error, foregroundColor: AppColors.textWhite),
+            child: const Text('Xóa'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _deleteClass(String classId) {
+    final classProvider = context.read<ClassProvider>();
+    classProvider.deleteClass(classId).then((success) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(success ? 'Đã xóa lớp học thành công' : 'Lỗi: ${classProvider.errorMessage}'),
+          backgroundColor: success ? AppColors.success : AppColors.error,
+        ),
+      );
+    });
+  }
+}

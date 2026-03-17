@@ -14,4 +14,28 @@ class CardModel {
     required this.order,
     required this.difficulty,
   });
+
+  // Create from JSON
+  factory CardModel.fromJson(Map<String, dynamic> json) {
+    return CardModel(
+      id: json['id'] ?? '',
+      front: json['front'] ?? '',
+      back: json['back'] ?? '',
+      imageURL: json['imageURL'],
+      order: json['order'] ?? 0,
+      difficulty: json['difficulty'] ?? 'easy',
+    );
+  }
+
+  // Convert to JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'front': front,
+      'back': back,
+      'imageURL': imageURL,
+      'order': order,
+      'difficulty': difficulty,
+    };
+  }
 }

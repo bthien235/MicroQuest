@@ -2,10 +2,7 @@ class UserProgressModel {
   final Map<String, LessonProgress> lessons;
   final Map<String, CardStats> cardStats;
 
-  UserProgressModel({
-    required this.lessons,
-    required this.cardStats,
-  });
+  UserProgressModel({required this.lessons, required this.cardStats});
 }
 
 class LessonProgress {
@@ -24,6 +21,17 @@ class LessonProgress {
     required this.masteryLevel,
     required this.xpEarned,
   });
+
+  // Calculate completion percentage
+  double get completionPercentage {
+    if (totalCards == 0) return 0.0;
+    return completedCards / totalCards;
+  }
+
+  @override
+  String toString() {
+    return 'LessonProgress(lessonId: $lessonId, completedCards: $completedCards, totalCards: $totalCards, masteryLevel: $masteryLevel)';
+  }
 }
 
 class CardStats {
@@ -44,4 +52,21 @@ class CardStats {
     required this.nextReviewDate,
     required this.easeFactor,
   });
+
+  // Calculate success rate
+  double get successRate {
+    final total = correctCount + incorrectCount;
+    if (total == 0) return 0.0;
+    return correctCount / total;
+  }
+
+  // Check if card is due for review
+  bool get isDueForReview {
+    return DateTime.now().isAfter(nextReviewDate);
+  }
+
+  @override
+  String toString() {
+    return 'CardStats(cardId: $cardId, lessonId: $lessonId, correctCount: $correctCount, incorrectCount: $incorrectCount)';
+  }
 }
